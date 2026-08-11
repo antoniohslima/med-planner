@@ -1,1 +1,165 @@
-export {};
+import { sql } from 'drizzle-orm';
+import {
+  type AnyPgColumn,
+  boolean,
+  check,
+  date,
+  integer,
+  jsonb,
+  numeric,
+  pgTable,
+  primaryKey,
+  serial,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from 'drizzle-orm/pg-core';
+
+export const user = pgTable('user', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  email: text('email').notNull(),
+  timezone: text('timezone').notNull().default('America/Sao_Paulo'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const preferences = pgTable('preferences', {
+  userId: uuid('user_id')
+    .notNull()
+    .unique()
+    .references(() => user.id),
+  dailyGoal: integer('daily_goal').notNull().default(30),
+  focusAreas: text('focus_areas').array(),
+  journeyStage: text('journey_stage'),
+});
+
+export const catalogVersion = pgTable('catalog_version', {
+  number: serial('number').primaryKey(),
+  publishedAt: timestamp('published_at'),
+  fileHash: text('file_hash'),
+});
+
+export const catalogNode = pgTable('catalog_node', {
+  id: text('id').primaryKey(),
+  parentId: text('parent_id').references((): AnyPgColumn => catalogNode.id),
+  name: text('name'),
+  level: integer('level'),
+  weight: integer('weight'),
+  incidence: numeric('incidence'),
+  archived: boolean('archived').notNull().default(false),
+  catalogVersion: integer('catalog_version')
+    .notNull()
+    .references(() => catalogVersion.number),
+});
+
+export const activeSet = pgTable(
+  'active_set',
+  {
+    userId: uuid('user_id').notNull(),
+    subjectId: text('subject_id').notNull(),
+    entryDay: date('entry_day'),
+    active: boolean('active').notNull().default(true),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.subjectId] })],
+);
+
+export const reviewLog = pgTable(
+  'review_log',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull(),
+    subjectId: text('subject_id').notNull(),
+    logicalDay: date('logical_day').notNull(),
+    correctCount: integer('correct_count').notNull(),
+    origin: text('origin').$type<'planned' | 'free'>().notNull(),
+    idempotencyKey: text('idempotency_key').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [
+    unique('review_log_user_id_idempotency_key_unique').on(
+      table.userId,
+      table.idempotencyKey,
+    ),
+    check(
+      'review_log_correct_count_range',
+      sql`${table.correctCount} between 0 and 5`,
+    ),
+  ],
+);
+
+export const subjectProgress = pgTable(
+  'subject_progress',
+  {
+    userId: uuid('user_id').notNull(),
+    subjectId: text('subject_id').notNull(),
+    recentScores: integer('recent_scores').array(),
+    lastReviewDay: date('last_review_day'),
+    reviewCount: integer('review_count'),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.subjectId] })],
+);
+
+export const dayPlan = pgTable(
+  'day_plan',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull(),
+    logicalDay: date('logical_day').notNull(),
+    engineVersion: text('engine_version'),
+    snapshotVersion: integer('snapshot_version'),
+    snapshotFactors: jsonb('snapshot_factors'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [
+    unique('day_plan_user_id_logical_day_unique').on(
+      table.userId,
+      table.logicalDay,
+    ),
+  ],
+);
+
+export const planItem = pgTable('plan_item', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  planId: uuid('plan_id')
+    .notNull()
+    .references(() => dayPlan.id),
+  subjectId: text('subject_id').notNull(),
+  blocks: integer('blocks'),
+  origin: text('origin'),
+  factors: jsonb('factors'),
+  status: text('status').$type<'pending' | 'done' | 'deferred' | 'discarded'>(),
+});
+
+export const dayLedger = pgTable(
+  'day_ledger',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull(),
+    logicalDay: date('logical_day').notNull(),
+    outcome: text('outcome').$type<'kept' | 'frozen' | 'broken'>(),
+    streakAfter: integer('streak_after'),
+    goalMet: boolean('goal_met'),
+  },
+  (table) => [
+    unique('day_ledger_user_id_logical_day_unique').on(
+      table.userId,
+      table.logicalDay,
+    ),
+  ],
+);
+
+export const streakState = pgTable(
+  'streak_state',
+  {
+    userId: uuid('user_id').primaryKey(),
+    currentStreak: integer('current_streak'),
+    recordStreak: integer('record_streak'),
+    totalGoalsMet: integer('total_goals_met'),
+    freezeStock: integer('freeze_stock').notNull().default(0),
+    lastClosedDay: date('last_closed_day'),
+    lastGrantWeek: date('last_grant_week'),
+  },
+  (table) => [
+    check('streak_state_freeze_stock_range', sql`${table.freezeStock} between 0 and 2`),
+  ],
+);

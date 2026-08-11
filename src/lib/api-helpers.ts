@@ -1,1 +1,36 @@
-export {};
+import type { ZodType } from 'zod';
+
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+export function validateRequestBody<T>(schema: ZodType<T>, body: unknown): T {
+  const result = schema.safeParse(body);
+
+  if (!result.success) {
+    const message = result.error.issues
+      .map((issue) => {
+        const path = issue.path.join('.');
+        return path ? `${path}: ${issue.message}` : issue.message;
+      })
+      .join('; ');
+
+    throw new ApiError(400, message);
+  }
+
+  return result.data;
+}
+
+export function createErrorResponse(status: number, message: string): Response {
+  return Response.json({ error: message }, { status });
+}
+
+export function createSuccessResponse<T>(data: T, status = 200): Response {
+  return Response.json({ data }, { status });
+}

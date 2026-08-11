@@ -18,19 +18,19 @@ adaptive-planner/
 │
 ├── src/
 │   ├── engine/                       # ← PURE ZONE — zero external imports
-│   │   ├── priority.ts               # I × D × T × F
-│   │   ├── bayesian-shrinkage.ts     # effective accuracy
+│   │   ├── calculate-priority.ts     # importance × deficit × urgency × focusBoost
+│   │   ├── effective-accuracy.ts     # bayesian shrinkage for accuracy
 │   │   ├── compose-plan.ts           # builds plan under constraints
 │   │   ├── types.ts                  # Snapshot, GeneratedPlan, etc.
 │   │   └── __tests__/
-│   │       ├── priority.test.ts
+│   │       ├── calculate-priority.test.ts
 │   │       ├── compose-plan.test.ts
 │   │       ├── compose-plan.prop.ts  # property-based (fast-check)
 │   │       └── fixtures/             # static snapshots
 │   │
 │   ├── shared/                       # shared kernel
 │   │   ├── logical-clock.ts          # logical day (03:00 cutoff, timezone)
-│   │   ├── leaf-identity.ts          # opaque leaf_id type
+│   │   ├── subject-identity.ts       # opaque SubjectId type
 │   │   └── __tests__/
 │   │
 │   ├── modules/                      # business logic with I/O
@@ -41,12 +41,12 @@ adaptive-planner/
 │   │   ├── active-set/
 │   │   │   ├── active-set.service.ts
 │   │   │   └── active-set.repository.ts
-│   │   ├── records/
-│   │   │   ├── records.service.ts
-│   │   │   └── records.repository.ts
-│   │   ├── subject-state/
-│   │   │   ├── subject-state.service.ts
-│   │   │   └── subject-state.repository.ts
+│   │   ├── review-log/
+│   │   │   ├── review-log.service.ts
+│   │   │   └── review-log.repository.ts
+│   │   ├── subject-progress/
+│   │   │   ├── subject-progress.service.ts
+│   │   │   └── subject-progress.repository.ts
 │   │   ├── day-plan/
 │   │   │   ├── day-plan.service.ts   # builds snapshot, calls engine, persists
 │   │   │   ├── day-plan.repository.ts
@@ -84,7 +84,7 @@ adaptive-planner/
 │   │   │   │   └── items/[id]/
 │   │   │   │       ├── defer/route.ts
 │   │   │   │       └── discard/route.ts
-│   │   │   ├── records/
+│   │   │   ├── reviews/
 │   │   │   │   ├── route.ts          # POST
 │   │   │   │   └── last/route.ts     # DELETE
 │   │   │   └── progress/route.ts     # GET
@@ -115,12 +115,13 @@ adaptive-planner/
 ├── package.json
 ├── .env.example
 ├── ARCHITECTURE.md                   # paste the docx here as reference
-└── BOUNDARY_RULES.md                 # boundary rules (for AI agents)
+├── BOUNDARY_RULES.md                 # boundary rules (for AI agents)
+└── NAMING_CONVENTIONS.md             # domain glossary + naming decisions
 ```
 
-### Critical file: `BOUNDARY_RULES.md`
 
-This file exists so Claude Code (and you) respect the purity boundary. Paste this at the root:
+
+### Critical file: `BOUNDARY_RULES.md`
 
 ```markdown
 # Boundary Rules — read before any PR
@@ -139,24 +140,86 @@ This file exists so Claude Code (and you) respect the purity boundary. Paste thi
 5. The engine receives a typed Snapshot and returns a GeneratedPlan.
    If it needs new data, the Snapshot gains a field — never pass
    a repository or accessor function to the engine.
+
+6. Read NAMING_CONVENTIONS.md before creating any type, variable,
+   table, or file. No abbreviations for domain concepts.
+```
+
+
+
+### Critical file: `NAMING_CONVENTIONS.md`
+
+```markdown
+# Naming Conventions
+
+## Core Principle
+
+Every name must be understandable by a developer who has NOT read the
+architecture document. No abbreviations for domain concepts. No single-letter
+variable names. Name things by WHAT they represent, not HOW they're implemented.
+
+## Domain Glossary
+
+| Concept | Name in code | NEVER use |
+|---|---|---|
+| A study topic at the deepest level of the tree (the atomic unit that gets reviewed) | `subject` | `leaf`, `node`, `item`, `topic` |
+| The unique, immutable identifier of a subject | `subject_id` / `SubjectId` | `leaf_id`, `node_id` |
+| A group of 5 questions on one subject | `block` | `batch`, `set`, `round` |
+| The logical day (03:00 to 03:00) | `logical_day` / `LogicalDay` | `day`, `date` (alone) |
+| The subjects currently in a user's rotation | `active_set` | `rotation`, `pool` |
+| A single block review entry (append-only truth) | `review` (table: `review_log`) | `record`, `entry`, `log` |
+| Derived/cached performance data per subject | `subject_progress` | `subject_state`, `stats` |
+| The materialized daily study plan | `day_plan` | `plan`, `schedule` |
+| Each subject assigned in a day plan | `plan_item` | `task`, `assignment` |
+| Daily accounting of streak maintenance | `day_ledger` | `day_log`, `day_record` |
+
+## Priority Factors
+
+The priority formula is: `priority = importance × deficit × urgency × focusBoost`
+
+| Factor | Full name | What it measures | NEVER use |
+|---|---|---|---|
+| How critical the subject is (from weight 1-5) | `importance` | Normalized subject weight | `I`, `imp`, `weight_factor` |
+| How poorly the student is performing | `deficit` | 1 − effectiveAccuracy | `D`, `def`, `gap` |
+| How overdue the subject is for review | `urgency` | daysSinceReview ÷ targetInterval | `T`, `time`, `overdue` |
+| Multiplier for subjects in focus areas | `focusBoost` | 1.5 if in focus, 1.0 otherwise | `F`, `focus`, `boost` |
+
+## Accuracy Calculations
+
+| Concept | Name in code | NEVER use |
+|---|---|---|
+| Bayesian-adjusted accuracy | `effectiveAccuracy` | `shrunk_accuracy`, `adjusted` |
+| Correct answers in the recent window | `recentCorrect` | `hits`, `window_hits` |
+| Total questions in the recent window | `recentAttempted` | `window_total`, `total` |
+
+## File Naming
+
+- Files use kebab-case: `calculate-priority.ts`, `subject-progress.service.ts`
+- Types/interfaces use PascalCase: `SubjectSnapshot`, `GeneratedPlan`
+- Variables/functions use camelCase: `calculatePriority`, `effectiveAccuracy`
+- DB columns use snake_case: `subject_id`, `days_since_review`
+- Constants use SCREAMING_SNAKE_CASE: `MAX_FREEZE_STOCK`, `DAY_CUTOFF_HOUR`
 ```
 
 ---
 
+
+
 ## 2. Work Order — Phase by Phase
 
-The architecture document defines 5 phases (0–4) ordered by risk. Follow this order. Below is the breakdown of each with what to build and prompts for Claude.
-
 ---
+
+
 
 ### PHASE 0 — The Pure Engine (no database, no UI, no deploy)
 
 **Goal:** Validate that the prioritization formula and plan composition work under all constraints, before any infrastructure exists.
 
 **What to build:**
+
 - `src/engine/types.ts` — Snapshot and GeneratedPlan types
-- `src/engine/priority.ts` — I × D × T × F calculation
-- `src/engine/bayesian-shrinkage.ts` — effective accuracy
+- `src/engine/calculate-priority.ts` — importance × deficit × urgency × focusBoost
+- `src/engine/effective-accuracy.ts` — bayesian shrinkage
 - `src/engine/compose-plan.ts` — composition under 3 constraints
 - Unit tests and property-based tests with fast-check
 
@@ -175,124 +238,163 @@ PROMPT 1 — Project initialization
 > Configure vitest.config.ts to run tests in `src/**/*.test.ts` and `src/**/*.prop.ts`.
 
 ```
+PROMPT 1.5 — Apply naming conventions (run this if you already ran Prompt 1)
+```
+
+> I need to apply naming convention corrections across the project. Read BOUNDARY_RULES.md first.
+>
+> 1. Rename the file `src/shared/leaf-identity.ts` → `src/shared/subject-identity.ts`
+> 2. If directories `src/modules/records/` exist, rename to `src/modules/review-log/`. If `src/modules/subject-state/` exists, rename to `src/modules/subject-progress/`.
+> 3. If a file `src/engine/priority.ts` exists, rename to `src/engine/calculate-priority.ts`. If `src/engine/bayesian-shrinkage.ts` exists, rename to `src/engine/effective-accuracy.ts`.
+> 4. Create a new file `NAMING_CONVENTIONS.md` at the project root with the following content:
+>
+> [paste the NAMING_CONVENTIONS.md content above]
+>
+> 1. Update `BOUNDARY_RULES.md` — add this as rule 6:
+>
+> "
+>
+> 1. Read NAMING_CONVENTIONS.md before creating any type, variable, table, or file. No abbreviations for domain concepts."
+> 2. Search all existing `.ts` files for any occurrence of `leaf`, `LeafId`, `leaf_id`, or the single letters I, D, T, F used as variable/type names, and replace them per the NAMING_CONVENTIONS.md glossary. This includes imports, type definitions, function parameters, and test files.
+>
+> Going forward, every prompt in this project assumes NAMING_CONVENTIONS.md as the authoritative reference for all naming.
+
+```
 PROMPT 2 — Engine types
 ```
 
-> Read the BOUNDARY_RULES.md and ARCHITECTURE.md files before starting.
+> Read BOUNDARY_RULES.md, NAMING_CONVENTIONS.md, and ARCHITECTURE.md before starting.
 >
 > Create `src/engine/types.ts` with the following types, all exported:
 >
-> - `LeafSnapshot`: { leaf_id: string, weight: 1|2|3|4|5, window_hits: number, window_total: number, days_since_review: number, in_focus: boolean }
-> - `Snapshot`: { snapshot_version: number, logical_day: string (ISO date), daily_goal: number, catalog_version: number, leaves: LeafSnapshot[] }
-> - `PlanItem`: { leaf_id: string, blocks: number, origin: "priority" | "mandatory", priority: number, I: number, D: number, T: number, F: number, effective_accuracy: number, days_since_review: number }
-> - `GeneratedPlan`: { engine_version: string, items: PlanItem[], constraints_applied: ("mandatory_cap_40" | "out_of_focus_floor_50" | "minimum_4_subjects")[] }
+> - `SubjectSnapshot`: { subjectId: SubjectId, weight: 1|2|3|4|5, recentCorrect: number, recentAttempted: number, daysSinceReview: number, inFocus: boolean }
+> - `Snapshot`: { snapshotVersion: number, logicalDay: string (ISO date), dailyGoal: number, catalogVersion: number, subjects: SubjectSnapshot[] }
+> - `PriorityFactors`: { importance: number, deficit: number, urgency: number, focusBoost: number }
+> - `PlanItem`: { subjectId: SubjectId, blocks: number, origin: "priority" | "mandatory", priority: number, factors: PriorityFactors, effectiveAccuracy: number, daysSinceReview: number }
+> - `AppliedConstraint`: "mandatory_cap_40" | "out_of_focus_floor_50" | "minimum_4_subjects"
+> - `GeneratedPlan`: { engineVersion: string, items: PlanItem[], constraintsApplied: AppliedConstraint[] }
 >
-> Use branded types for leaf_id. Zero imports from outside src/engine/.
+> Use a branded type for SubjectId (opaque string). Zero imports from outside src/engine/.
 
 ```
-PROMPT 3 — Priority formula
+PROMPT 3 — Priority calculation
 ```
 
-> Create `src/engine/priority.ts` and `src/engine/bayesian-shrinkage.ts`.
+> Read NAMING_CONVENTIONS.md before starting.
 >
-> Calculation rules (all from the architecture document):
+> Create `src/engine/calculate-priority.ts` and `src/engine/effective-accuracy.ts`.
 >
-> **Effective accuracy (D — deficit):**
+> **effective-accuracy.ts:**
+> Exports `calculateEffectiveAccuracy(recentCorrect, recentAttempted)`:
+>
 > - Bayesian shrinkage: prior of 60%, window of last ≤4 blocks (≤20 questions)
-> - effective_accuracy = (window_hits + prior * prior_weight) / (window_total + prior_weight)
-> - prior_weight = 4 (equivalent to 1 block of evidence)
-> - D = 1 - effective_accuracy (worse performance → higher D)
+> - effectiveAccuracy = (recentCorrect + PRIOR_RATE * PRIOR_WEIGHT) / (recentAttempted + PRIOR_WEIGHT)
+> - PRIOR_RATE = 0.6, PRIOR_WEIGHT = 4 (equivalent to 1 block of evidence)
+> - Named constants, not magic numbers.
 >
-> **Factor I (importance):** normalize weight 1-5 to a multiplicatively meaningful range. Suggestion: I = weight / 3 (weight 3 = neutral, weight 5 = 1.67x, weight 1 = 0.33x).
+> **calculate-priority.ts:**
+> Exports `calculatePriority(subject: SubjectSnapshot): { priority: number, factors: PriorityFactors }`:
 >
-> **Factor T (time):** T = days_since_review / target_interval(weight). Target intervals by weight: { 1: 45, 2: 35, 3: 25, 4: 15, 5: 10 } (adjustable). T > 1 = overdue.
+> - `importance` = weight / 3 (weight 3 = neutral, weight 5 = 1.67×, weight 1 = 0.33×)
+> - `deficit` = 1 − effectiveAccuracy (worse performance → higher deficit)
+> - `urgency` = daysSinceReview / targetInterval(weight)
+>   - TARGET_INTERVALS: { 1: 45, 2: 35, 3: 25, 4: 15, 5: 10 }
+> - `focusBoost` = inFocus ? 1.5 : 1.0
+> - `priority` = importance × deficit × urgency × focusBoost
 >
-> **Factor F (focus):** F = in_focus ? 1.5 : 1.0
+> Exports `isMandatory(subject: SubjectSnapshot): boolean`:
 >
-> **Priority:** priority = I × D × T × F
+> - True when daysSinceReview > maxInterval(weight)
+> - MAX_INTERVALS: { 1: 90, 2: 70, 3: 50, 4: 30, 5: 20 }
 >
-> **Mandatory bucket:** leaf with days_since_review > max_interval(weight) is mandatory. Max intervals: { 1: 90, 2: 70, 3: 50, 4: 30, 5: 20 }.
->
+> All constants exported as named constants (TARGET_INTERVALS, MAX_INTERVALS, PRIOR_RATE, etc.).
 > All functions must be pure — no I/O, no side effects, no imports from outside engine.
-> Create unit tests in `src/engine/__tests__/priority.test.ts` covering: new leaf (prior dominates), leaf with long history, leaf overdue in mandatory bucket, focus effect.
+>
+> Create tests in `src/engine/__tests__/calculate-priority.test.ts` covering:
+>
+> - New subject with no history (prior dominates, effectiveAccuracy ≈ 0.6, deficit ≈ 0.4)
+> - Subject with long review history (prior has minimal effect)
+> - Subject overdue past max interval (isMandatory returns true)
+> - Effect of focusBoost on final priority
+> - Importance scaling: weight 5 subject gets ~5× priority vs weight 1 (all else equal)
 
 ```
 PROMPT 4 — Plan composition (the most critical part)
 ```
 
-> Create `src/engine/compose-plan.ts` — the function that receives a Snapshot and returns a GeneratedPlan.
+> Read NAMING_CONVENTIONS.md before starting.
 >
-> BEFORE IMPLEMENTING: the precedence order between the 3 constraints must be defined. Use this order:
-> 1. Minimum 4 subjects (never violable)
-> 2. Mandatory cap of 40%
-> 3. Out-of-focus floor of 50%
+> Create `src/engine/compose-plan.ts` — the function `composePlan(snapshot: Snapshot): GeneratedPlan`.
+>
+> CONSTRAINT PRECEDENCE (from highest to lowest):
+>
+> 1. `minimum_4_subjects` — never violable
+> 2. `mandatory_cap_40` — mandatory subjects can take at most 40% of total blocks
+> 3. `out_of_focus_floor_50` — at least 50% of blocks must go to subjects NOT in focus
 >
 > Algorithm:
-> 1. Calculate priority for all leaves in the snapshot
-> 2. Separate into mandatory bucket (days_since_review > max_interval) and normal bucket
-> 3. Convert daily_goal to blocks (goal / 5, rounding up)
-> 4. Allocate mandatory first, respecting 40% cap
-> 5. Fill the rest by priority, respecting 50% out-of-focus floor
+>
+> 1. Calculate priority for all subjects using calculatePriority
+> 2. Separate into mandatory bucket (isMandatory = true) and normal bucket
+> 3. Convert dailyGoal to totalBlocks (dailyGoal / 5, rounding up)
+> 4. Allocate mandatory subjects first, respecting the 40% cap
+> 5. Fill remaining slots by priority, respecting the 50% out-of-focus floor
 > 6. Ensure minimum 4 distinct subjects — fragment blocks if needed
-> 7. Record which constraints were actually applied
+> 7. Record which constraints were actually applied in constraintsApplied
 >
 > The function is PURE: same Snapshot → same GeneratedPlan, always.
 >
 > Create tests in `src/engine/__tests__/compose-plan.test.ts` for:
-> - Goal 20 (4 blocks, tight case)
-> - Goal 60 (12 blocks, relaxed case)
-> - 8 mandatory leaves with 40% cap
-> - All leaves in focus (50% out-of-focus floor impossible — how does it degrade?)
-> - Fewer than 4 active leaves
-> - Empty snapshot
+>
+> - dailyGoal = 20 (4 blocks — the tightest case)
+> - dailyGoal = 60 (12 blocks — relaxed case)
+> - 8 mandatory subjects with 40% cap
+> - All subjects inFocus (50% out-of-focus floor impossible — how does it degrade gracefully?)
+> - Fewer than 4 active subjects
+> - Empty snapshot (zero subjects)
 >
 > And property tests in `src/engine/__tests__/compose-plan.prop.ts` with fast-check:
-> - For any valid snapshot with goal 20-60 and 10-350 leaves:
->   - Total blocks ≤ goal/5
->   - Minimum of min(4, active_leaves) subjects
+>
+> - For any valid snapshot with dailyGoal 20-60 and 10-350 subjects:
+>   - Total blocks ≤ dailyGoal / 5
+>   - Minimum of min(4, activeSubjects) distinct subjects
 >   - Mandatory ≤ 40% of blocks (when possible)
 >   - Out of focus ≥ 50% (when possible)
->   - Deterministic (run 2x with same input = same output)
+>   - Deterministic (run 2× with same input = same output)
 
 ---
+
+
 
 ### PHASE 1 — Walking Skeleton
 
 **Goal:** A real user closes the loop: receives plan → registers block → next day's plan changes. Ugly interface on purpose.
 
-**What to build:**
-- Database schema (Drizzle)
-- Authentication (Clerk or Supabase Auth)
-- Catalog publication (1 area: Internal Medicine ~70 leaves)
-- Onboarding
-- POST /day/open (with minimal reconciliation)
-- POST /records
-- Minimal day plan screen
-
 ```
 PROMPT 5 — Database schema
 ```
 
-> Read BOUNDARY_RULES.md and ARCHITECTURE.md.
+> Read BOUNDARY_RULES.md, NAMING_CONVENTIONS.md, and ARCHITECTURE.md.
 >
 > Create `src/db/schema.ts` with Drizzle ORM for Postgres. Tables:
 >
-> - user: id (uuid, pk), email, timezone (default 'America/Sao_Paulo'), created_at
-> - preferences: user_id (fk, unique), daily_goal (int, default 30), focus_areas (text[]), journey_stage (text)
-> - catalog_version: number (serial, pk), published_at, file_hash
-> - catalog_node: id (text, pk), parent_id (text, nullable), name, level (int), weight (int, nullable), incidence (numeric, nullable), archived (boolean, default false), catalog_version (int, fk)
-> - active_set: user_id + leaf_id (composite pk), entry_day (date), active (boolean, default true)
-> - record: id (uuid, pk), user_id, leaf_id, logical_day (date), hits (int 0-5), origin (text: 'planned'|'free'), idempotency_key (text), created_at
-> - subject_state: user_id + leaf_id (composite pk), recent_blocks (int[]), last_review_day (date), total_blocks (int)
-> - day_plan: id (uuid, pk), user_id, logical_day (date), engine_version (text), snapshot_version (int), snapshot_factors (jsonb), created_at
-> - plan_item: id (uuid, pk), plan_id (fk), leaf_id, blocks (int), origin (text), factors (jsonb), status (text: 'pending'|'done'|'deferred'|'discarded')
-> - day_ledger: id (uuid, pk), user_id, logical_day (date), outcome (text: 'kept'|'frozen'|'broken'), streak_after (int), goal_met (boolean)
-> - streak_state: user_id (pk), current_streak (int), record_streak (int), total_goals_met (int), freeze_stock (int, default 0, max 2), last_closed_day (date), last_grant_week (date)
+> - **user**: id (uuid, pk), email, timezone (default 'America/Sao_Paulo'), created_at
+> - **preferences**: user_id (fk, unique), daily_goal (int, default 30), focus_areas (text[]), journey_stage (text)
+> - **catalog_version**: number (serial, pk), published_at, file_hash
+> - **catalog_node**: id (text, pk), parent_id (text, nullable), name, level (int), weight (int, nullable), incidence (numeric, nullable), archived (boolean, default false), catalog_version (int, fk)
+> - **active_set**: user_id + subject_id (composite pk), entry_day (date), active (boolean, default true)
+> - **review_log**: id (uuid, pk), user_id, subject_id, logical_day (date), correct_count (int 0-5), origin (text: 'planned'|'free'), idempotency_key (text), created_at
+> - **subject_progress**: user_id + subject_id (composite pk), recent_scores (int[]), last_review_day (date), review_count (int)
+> - **day_plan**: id (uuid, pk), user_id, logical_day (date), engine_version (text), snapshot_version (int), snapshot_factors (jsonb), created_at
+> - **plan_item**: id (uuid, pk), plan_id (fk), subject_id, blocks (int), origin (text), factors (jsonb), status (text: 'pending'|'done'|'deferred'|'discarded')
+> - **day_ledger**: id (uuid, pk), user_id, logical_day (date), outcome (text: 'kept'|'frozen'|'broken'), streak_after (int), goal_met (boolean)
+> - **streak_state**: user_id (pk), current_streak (int), record_streak (int), total_goals_met (int), freeze_stock (int, default 0, max 2), last_closed_day (date), last_grant_week (date)
 >
 > CRITICAL UNIQUENESS CONSTRAINTS (these are the idempotency mechanism):
+>
 > - UNIQUE (user_id, logical_day) on day_plan
 > - UNIQUE (user_id, logical_day) on day_ledger
-> - UNIQUE (user_id, idempotency_key) on record
+> - UNIQUE (user_id, idempotency_key) on review_log
 >
 > Generate the initial migration with drizzle-kit.
 
@@ -302,7 +404,12 @@ PROMPT 6 — Logical Clock
 
 > Create `src/shared/logical-clock.ts` — the only place in the codebase with date arithmetic.
 >
+> Named constants:
+>
+> - `DAY_CUTOFF_HOUR = 3` — the 03:00 boundary
+>
 > Pure functions:
+>
 > - `toLogicalDay(instant: Date, timezone: string): string` — returns the ISO date of the logical day (03:00 local cutoff)
 > - `enumerateDays(from: string, to: string): string[]` — list of logical days between two dates
 > - `weekStart(logicalDay: string): string` — for freeze granting
@@ -318,63 +425,71 @@ PROMPT 7 — Authentication and Middleware
 > Set up authentication with [Clerk OR Supabase Auth — pick one].
 >
 > Create `src/lib/auth.ts` with:
-> - `getAuthUser(request)` — returns { userId, email } or throws 401
+>
+> - `getAuthenticatedUser(request)` — returns { userId, email } or throws 401
 > - `withAuth(handler)` — wrapper for route handlers
 >
 > Create `src/lib/middleware.ts`:
+>
 > - All /api/v1/* routes except /api/v1/catalog require authentication
 >
 > Create `src/lib/api-helpers.ts`:
-> - `validateBody<T>(schema: ZodSchema<T>, body: unknown): T` — validates or throws 400
-> - `apiError(status, message)` — standardized response
-> - `apiSuccess(data, status?)` — standardized response
+>
+> - `validateRequestBody<T>(schema: ZodSchema<T>, body: unknown): T` — validates or throws 400
+> - `createErrorResponse(status, message)` — standardized error response
+> - `createSuccessResponse(data, status?)` — standardized success response
 
 ```
 PROMPT 8 — Catalog module + Publication script
 ```
 
-> Create `catalog/tree.json` with a complete Internal Medicine area (~20 leaves to start). Each node:
+> Create `catalog/tree.json` with a complete Internal Medicine area (~20 subjects to start). Each node:
 > { "id": "im-cardio-af", "parent_id": "im-cardio-arr", "name": "Atrial fibrillation", "weight": 4, "incidence": 3.2 }
 >
 > Create `scripts/validate-catalog.ts` that:
+>
 > - Reads tree.json
-> - Validates with Zod: depth ≤ 4, leaves have weight 1-5 and incidence, unique IDs, intermediate nodes without weight
+> - Validates with Zod: depth ≤ 4, subjects (nodes without children) have weight 1-5 and incidence, unique IDs, intermediate nodes without weight
 > - Compares against current live version in DB (if exists): detects split/merge and fails
 >
 > Create `src/modules/catalog/catalog.service.ts` and `.repository.ts`:
+>
 > - `getCatalogTree()` — returns tree of the current version
-> - `getLeaves(catalogVersion)` — returns only active leaves
+> - `getActiveSubjects(catalogVersion)` — returns only non-archived subjects (nodes without children)
 > - `publishVersion(nodes)` — validates and persists new version
 
 ```
-PROMPT 9 — Records and Day Plan modules
+PROMPT 9 — Review Log and Day Plan modules
 ```
 
-> Read BOUNDARY_RULES.md and ARCHITECTURE.md.
+> Read BOUNDARY_RULES.md, NAMING_CONVENTIONS.md, and ARCHITECTURE.md.
 >
-> **Records module (`src/modules/records/`):**
-> - `registerBlock(userId, leafId, hits, idempotencyKey)`:
->   - Inserts into record (append-only). If key is duplicate, return existing.
->   - Updates subject_state (projection): recalculate recent_blocks, last_review_day
->   - Marks plan_item as 'done' (if a pending item exists for this leaf)
+> **Review Log module (**`src/modules/review-log/`**):**
+>
+> - `registerBlock(userId, subjectId, correctCount, idempotencyKey)`:
+>   - Inserts into review_log (append-only). If idempotencyKey is duplicate, return existing.
+>   - Updates subject_progress (projection): recalculate recent_scores, last_review_day
+>   - Marks plan_item as 'done' (if a pending item exists for this subject)
 >   - Updates streak: first block of the day → day kept; plan complete → goal met
 >   - ALL in a single transaction
->   - Returns: { record, current_streak, remaining_items }
+>   - Returns: { review, currentStreak, remainingItems }
 >
-> **Day Plan module (`src/modules/day-plan/`):**
+> **Day Plan module (**`src/modules/day-plan/`**):**
+>
 > - `ensure-day-open.ts` — THE SINGLE GATE:
->   1. Calculate current logical_day with the Logical Clock
->   2. Find last closed day
+>   1. Calculate current logicalDay with the Logical Clock
+>   2. Find lastClosedDay
 >   3. Close missing days IN ORDER (delegate to reconciliation)
 >   4. Check if plan exists for today
->   5. If not: build Snapshot, call engine, persist plan + factors
+>   5. If not: build Snapshot, call engine's composePlan, persist plan + factors
 >   6. Return { plan, streak, summary }
->
-> - `openDay` is idempotent: if day_plan already exists for (user, logical_day), return existing (uniqueness constraint in DB guarantees this)
+> - `openDay` is idempotent: if day_plan already exists for (user, logicalDay), return existing (uniqueness constraint in DB guarantees this)
 >
 > **Routes (~10-line adapters each):**
+>
 > - POST /api/v1/day/open → calls ensureDayOpen
-> - POST /api/v1/records → calls registerBlock (validate body with Zod: { leaf_id: string, hits: z.number().min(0).max(5), idempotency_key: string })
+> - POST /api/v1/reviews → calls registerBlock
+>   - Zod schema: { subject_id: string, correct_count: z.number().int().min(0).max(5), idempotency_key: string }
 
 ```
 PROMPT 10 — Minimal UI
@@ -383,19 +498,23 @@ PROMPT 10 — Minimal UI
 > Create minimal pages in `src/app/(app)/`. UGLY ON PURPOSE — no design, no fancy components. The goal is to close the loop.
 >
 > **Main page (page.tsx):**
+>
 > - On mount, POST /api/v1/day/open
-> - Show list of plan items with: leaf name, pending blocks, status
-> - For each item, a "Register" button that opens a mini-form: hits (0-5), submit button
+> - Show list of plan items with: subject name, pending blocks, status
+> - For each item, a "Register" button that opens a mini-form: correctCount (0-5), submit button
 > - Show current streak at the top
-> - Generate idempotency_key with crypto.randomUUID() on the client
+> - Generate idempotencyKey with crypto.randomUUID() on the client
 >
 > **Catalog page (catalog/page.tsx):**
+>
 > - GET /api/v1/catalog — show expandable tree
 > - Checkbox to mark/unmark nodes (POST /api/v1/active-set/mark)
 >
 > Use native fetch, no React Query for now. No SSR for authenticated calls — client components.
 
 ---
+
+
 
 ### PHASE 2 — Time Passes
 
@@ -407,28 +526,32 @@ PROMPT 11 — Reconciliation and Streak
 
 > Create `src/modules/reconciliation/reconciliation.service.ts`:
 >
-> `reconcileDays(userId, currentDay)`:
-> 1. Read streak_state.last_closed_day
+> `reconcileMissedDays(userId, currentDay)`:
+>
+> 1. Read streakState.lastClosedDay
 > 2. Enumerate missing days with the Logical Clock
 > 3. For EACH missing day, IN CHRONOLOGICAL ORDER:
->    a. Was there a record on this day? (ask records.repository)
->    b. Yes → day kept, current_streak++
+>   a. Was there a review on this day? (ask reviewLog.repository)
+>    b. Yes → day kept, currentStreak++
 >    c. No → freeze in stock? Consume → day frozen. Otherwise → streak broken (reset to 0)
->    d. Week boundary? → grant 1 freeze (cap at 2)
->    e. Persist in day_ledger (idempotent via uniqueness)
+>    d. Week boundary? → grant 1 freeze (cap at MAX_FREEZE_STOCK = 2)
+>    e. Persist in day_ledger (idempotent via uniqueness constraint)
 >    f. Update streak_state
-> 4. Return days processed
+> 4. Return processedDays
 >
 > CRITICAL: step 3 is SEQUENTIAL. Freeze is granted per week and consumed per day. Out of order = different result.
 >
 > Tests:
+>
 > - User absent 1 day without freeze → streak breaks
-> - User absent 3 days with 1 freeze → consumed on first day without record, breaks on second
+> - User absent 3 days with 1 freeze → consumed on first day without review, breaks on second
 > - Absent 8 days crossing week boundary → earns freeze at boundary
 > - Process dies on day 4 of 7 → next access resumes from 5
 > - Idempotency: reconcile same period twice = same result
 
 ---
+
+
 
 ### PHASE 3 — Visibility
 
@@ -439,30 +562,36 @@ PROMPT 12 — Progress and remaining features
 ```
 
 > **Progress module:**
-> - `getProgress(userId)`: per leaf and per area (intermediate node)
->   - Effective accuracy, total blocks, last review, status (on track/overdue/mandatory)
->   - Estimated cycle = total active leaves / daily goal in blocks
->   - Alert when a weight-1 leaf exceeds max interval (90 days)
 >
-> **Undo record:**
-> - DELETE /api/v1/records/last
->   - Remove the last record of the current day
->   - Recompute subject_state for that leaf from the full log
+> - `getProgressOverview(userId)`: per subject and per area (intermediate node)
+>   - effectiveAccuracy, reviewCount, lastReviewDay, reviewStatus ('onTrack' | 'overdue' | 'mandatory')
+>   - estimatedCycleDays = totalActiveSubjects / dailyGoalInBlocks
+>   - Alert when a weight-1 subject exceeds MAX_INTERVALS[1] (90 days)
+>
+> **Undo review:**
+>
+> - DELETE /api/v1/reviews/last
+>   - Remove the last review_log entry of the current day
+>   - Recompute subject_progress for that subject from the full log
 >   - Revert plan_item from 'done' to 'pending'
 >   - Recalculate streak if needed
 >
 > **Defer/Discard:**
+>
 > - POST /api/v1/day/items/{id}/defer → change status to 'deferred'
 > - POST /api/v1/day/items/{id}/discard → change status to 'discarded'
 > - Neither affects the next day's plan (plan is recalculated from scratch)
 >
 > **Onboarding:**
+>
 > - POST /api/v1/onboarding: { journey_stage, daily_goal?, focus_areas?, timezone? }
 > - Only journey_stage is required
-> - Creates preferences and populates active_set with all leaves
-> - Staggers entry_day deterministically across the first cycle
+> - Creates preferences and populates active_set with all subjects
+> - Staggers entryDay deterministically across the first cycle
 
 ---
+
+
 
 ### PHASE 4 — Polish (Frontend)
 
@@ -477,20 +606,24 @@ PROMPT 13 — Design system and UI
 > The audience is medical residency candidates — short sessions, often late at night, mobile-first.
 >
 > Create a minimal design system in `src/app/globals.css` + components in `src/components/ui/`:
+>
 > - Palette: neutral tones + one accent color (medical blue or green)
 > - Typography: Inter or system fonts, clear hierarchy
 > - Components: Button, Card, ProgressBar, Badge, TreeView, Modal
 >
 > Pages to implement:
+>
 > 1. **Day Plan** (home): item cards, 2-tap registration, streak at top, day progress bar
 > 2. **Catalog**: navigable tree with checkboxes for active set, search
 > 3. **Progress**: per area, effective accuracy, estimated cycle, alerts
 > 4. **Preferences**: daily goal (slider 20-60), focus areas, timezone
 > 5. **Onboarding**: 4-screen wizard with only the first required
 >
-> Mobile-first. 2-tap registration means: tap on item → tap on hits (0-5 as large buttons) → done.
+> Mobile-first. 2-tap registration means: tap on item → tap on correctCount (0-5 as large buttons) → done.
 
 ---
+
+
 
 ## 3. Deploy
 
@@ -501,16 +634,19 @@ PROMPT 14 — Deploy
 > Configure the application deploy:
 >
 > **Option A — Vercel + Neon:**
+>
 > - Vercel for Next.js (one deploy, zero config)
 > - Neon for serverless Postgres
 > - Clerk for auth
 > - Environment variables: DATABASE_URL, CLERK_SECRET_KEY, etc.
 >
 > **Option B — Vercel + Supabase:**
+>
 > - Vercel for Next.js
 > - Supabase for Postgres + Auth (2 in 1)
 >
 > Configure:
+>
 > 1. `vercel.json` if necessary
 > 2. GitHub Action in `.github/workflows/ci.yml`: lint, typecheck, vitest
 > 3. GitHub Action in `.github/workflows/publish-catalog.yml`: runs validate-catalog.ts on push to catalog/
@@ -519,13 +655,13 @@ PROMPT 14 — Deploy
 
 ---
 
+
+
 ## 4. General Tips for Claude Prompts
 
 **Always start each session like this:**
 
-> Read the BOUNDARY_RULES.md and ARCHITECTURE.md files at the project root before making any changes.
-
-This ensures Claude Code respects the purity boundary.
+> Read the BOUNDARY_RULES.md, NAMING_CONVENTIONS.md, and ARCHITECTURE.md files at the project root before making any changes.
 
 **When asking for tests:**
 
@@ -537,99 +673,144 @@ This ensures Claude Code respects the purity boundary.
 
 **For code review:**
 
-> Check whether this code respects the boundary rules:
+> Check whether this code respects the boundary rules and naming conventions:
+>
 > 1. Does engine/ import anything external?
 > 2. Does any route touch the database directly?
 > 3. Does any module read another module's table?
+> 4. Are there any single-letter variable names for domain concepts?
+> 5. Does any file use "leaf" instead of "subject"?
 
 ---
 
+
+
 ## 5. Checklist per Phase
 
+
+
 ### Phase 0 ✓ when:
-- [ ] `compose-plan` passes property tests with goal 20-60, 10-350 leaves
+
+- [ ] `composePlan` passes property tests with dailyGoal 20-60, 10-350 subjects
 - [ ] Deterministic: same snapshot = same plan, 1000 times
-- [ ] Edge cases documented: constraint conflicts, 0 leaves, 3 leaves
+- [ ] Edge cases documented: constraint conflicts, 0 subjects, 3 subjects
+
+
 
 ### Phase 1 ✓ when:
+
 - [ ] A user logs in, sees plan, registers block, plan changes next day
-- [ ] Idempotent record: send 2x with same key = 1 record
+- [ ] Idempotent review: send 2× with same idempotencyKey = 1 review_log entry
 - [ ] Idempotent plan: open 2 tabs = same plan
 
+
+
 ### Phase 2 ✓ when:
+
 - [ ] User absent 5 days: on return, days are closed correctly
 - [ ] Freeze granted at week boundary, consumed automatically
-- [ ] Streak breaks when there's no freeze and no record was made
+- [ ] Streak breaks when there's no freeze and no review was made
+
+
 
 ### Phase 3 ✓ when:
-- [ ] Progress per area shows aggregated effective accuracy
-- [ ] Estimated cycle is reasonable
-- [ ] Undo record recomputes state correctly
+
+- [ ] Progress per area shows aggregated effectiveAccuracy
+- [ ] estimatedCycleDays is reasonable
+- [ ] Undo review recomputes subject_progress correctly
 - [ ] Defer/discard item works without affecting next day
 
+
+
 ### Phase 4 ✓ when:
+
 - [ ] 2-tap registration on mobile
 - [ ] Smooth navigation between plan, catalog, and progress
 - [ ] Onboarding complete and functional
 
 ---
 
-## 6. Naming Convention Reference
 
-Quick mapping from the architecture document (Portuguese) to codebase (English):
 
-| Documento | Codebase |
-|---|---|
-| folha / folha_id | leaf / leaf_id |
-| nó | node |
-| dia lógico | logical_day |
-| bloco | block |
-| conjunto ativo | active_set |
-| registro | record |
-| acertos | hits |
-| acerto efetivo | effective_accuracy |
-| dias sem revisar | days_since_review |
-| plano do dia | day_plan |
-| item do plano | plan_item |
-| motor | engine |
-| peso | weight |
-| incidência | incidence |
-| meta diária | daily_goal |
-| fuso horário | timezone |
-| livro de dias | day_ledger |
-| estado do streak | streak_state |
-| estado por assunto | subject_state |
-| catálogo | catalog |
-| versão do catálogo | catalog_version |
-| nó do catálogo | catalog_node |
-| chave de idempotência | idempotency_key |
-| em foco | in_focus |
-| áreas de foco | focus_areas |
-| momento da jornada | journey_stage |
-| snapshot | snapshot |
-| prioridade | priority |
-| obrigatório | mandatory |
+## 6. Complete Naming Reference
+
+
+
+### Architecture Document (PT) → Codebase (EN)
+
+
+| Documento                        | Codebase                        |
+| -------------------------------- | ------------------------------- |
+| folha / folha_id                 | **subject** / **subject_id**    |
+| nó                               | node                            |
+| nó intermediário                 | intermediate node               |
+| dia lógico                       | logical_day                     |
+| bloco                            | block                           |
+| conjunto ativo                   | active_set                      |
+| registro                         | review (table: review_log)      |
+| acertos                          | correct_count                   |
+| acerto efetivo                   | effective_accuracy              |
+| dias sem revisar                 | days_since_review               |
+| plano do dia                     | day_plan                        |
+| item do plano                    | plan_item                       |
+| motor                            | engine                          |
+| peso                             | weight                          |
+| incidência                       | incidence                       |
+| meta diária                      | daily_goal                      |
+| fuso horário                     | timezone                        |
+| livro de dias                    | day_ledger                      |
+| estado do streak                 | streak_state                    |
+| estado por assunto               | **subject_progress**            |
+| catálogo                         | catalog                         |
+| versão do catálogo               | catalog_version                 |
+| nó do catálogo                   | catalog_node                    |
+| chave de idempotência            | idempotency_key                 |
+| em foco                          | in_focus                        |
+| áreas de foco                    | focus_areas                     |
+| momento da jornada               | journey_stage                   |
+| snapshot                         | snapshot                        |
+| prioridade                       | priority                        |
+| obrigatório                      | mandatory                       |
 | pendente/feito/adiado/descartado | pending/done/deferred/discarded |
-| mantido/congelado/quebrado | kept/frozen/broken |
-| intervalo-alvo | target_interval |
-| intervalo máximo | max_interval |
-| janela | window |
-| porta única | single gate |
-| reconciliação | reconciliation |
+| mantido/congelado/quebrado       | kept/frozen/broken              |
+| intervalo-alvo                   | target_interval                 |
+| intervalo máximo                 | max_interval                    |
+| janela                           | window (recent_*)               |
+| porta única                      | single gate                     |
+| reconciliação                    | reconciliation                  |
+
+
+
+
+### Priority Factors (NEVER abbreviate)
+
+
+| Documento       | Codebase       | What it measures                       |
+| --------------- | -------------- | -------------------------------------- |
+| I (importância) | **importance** | Normalized subject weight (weight / 3) |
+| D (déficit)     | **deficit**    | 1 − effectiveAccuracy                  |
+| T (tempo)       | **urgency**    | daysSinceReview ÷ targetInterval       |
+| F (foco)        | **focusBoost** | 1.5 if inFocus, 1.0 otherwise          |
+
+
+
 
 ### API Routes
 
-| Documento | Codebase |
-|---|---|
-| /v1/catalogo | /v1/catalog |
-| /v1/me | /v1/me |
-| /v1/me/preferencias | /v1/me/preferences |
-| /v1/onboarding | /v1/onboarding |
-| /v1/conjunto-ativo | /v1/active-set |
-| /v1/conjunto-ativo/marcar | /v1/active-set/mark |
-| /v1/dia/abrir | /v1/day/open |
-| /v1/registros | /v1/records |
-| /v1/registros/ultimo | /v1/records/last |
-| /v1/dia/itens/{id}/adiar | /v1/day/items/{id}/defer |
+
+| Documento                    | Codebase                   |
+| ---------------------------- | -------------------------- |
+| /v1/catalogo                 | /v1/catalog                |
+| /v1/me                       | /v1/me                     |
+| /v1/me/preferencias          | /v1/me/preferences         |
+| /v1/onboarding               | /v1/onboarding             |
+| /v1/conjunto-ativo           | /v1/active-set             |
+| /v1/conjunto-ativo/marcar    | /v1/active-set/mark        |
+| /v1/dia/abrir                | /v1/day/open               |
+| /v1/registros                | /v1/reviews                |
+| /v1/registros/ultimo         | /v1/reviews/last           |
+| /v1/dia/itens/{id}/adiar     | /v1/day/items/{id}/defer   |
 | /v1/dia/itens/{id}/descartar | /v1/day/items/{id}/discard |
-| /v1/progresso | /v1/progress |
+| /v1/progresso                | /v1/progress               |
+
+
