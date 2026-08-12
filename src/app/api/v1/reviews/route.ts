@@ -1,0 +1,27 @@
+import { z } from 'zod';
+
+import { createSuccessResponse, validateRequestBody } from '@/lib/api-helpers';
+import { withAuth } from '@/lib/auth';
+import { registerBlock } from '@/modules/container';
+
+export const runtime = 'nodejs';
+
+const registerReviewSchema = z.object({
+  subject_id: z.string().min(1),
+  correct_count: z.number().int().min(0).max(5),
+  idempotency_key: z.string().min(1),
+});
+
+// POST /api/v1/reviews — register one block review (idempotent on idempotency_key).
+export const POST = withAuth(async (request, user) => {
+  const body = await request.json().catch(() => null);
+  const input = validateRequestBody(registerReviewSchema, body);
+
+  const result = await registerBlock(user.userId, {
+    subjectId: input.subject_id,
+    correctCount: input.correct_count,
+    idempotencyKey: input.idempotency_key,
+  });
+
+  return createSuccessResponse(result);
+});

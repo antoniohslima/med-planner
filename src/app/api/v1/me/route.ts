@@ -1,5 +1,23 @@
-// Adapter placeholder — validate with Zod, call the module service, serialize.
-// Implemented in a later phase (see Spec/init-prompt.md).
-export async function GET(): Promise<Response> {
-  return Response.json({ error: 'not_implemented' }, { status: 501 });
-}
+import { createSuccessResponse } from '@/lib/api-helpers';
+import { withAuth } from '@/lib/auth';
+import { getServices } from '@/modules/container';
+
+export const runtime = 'nodejs';
+
+// GET /api/v1/me — current user, preferences, and streak snapshot.
+export const GET = withAuth(async (_request, user) => {
+  const services = getServices();
+  await services.account.ensureUser(user.userId, user.email);
+
+  const [profile, streak] = await Promise.all([
+    services.account.getProfile(user.userId),
+    services.streak.getSnapshot(user.userId),
+  ]);
+
+  return createSuccessResponse({
+    user: profile?.user ?? { id: user.userId, email: user.email, timezone: null },
+    preferences: profile?.preferences ?? null,
+    streak,
+    onboarded: profile?.preferences !== null && profile?.preferences !== undefined,
+  });
+});

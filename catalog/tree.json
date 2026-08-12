@@ -1,5 +1,41 @@
 {
   "$schema": "./tree.schema.json",
-  "catalog_version": 0,
-  "nodes": []
+  "catalog_version": 1,
+  "nodes": [
+    { "id": "im", "parent_id": null, "name": "Internal Medicine" },
+
+    { "id": "im-cardio", "parent_id": "im", "name": "Cardiology" },
+    { "id": "im-cardio-arr", "parent_id": "im-cardio", "name": "Arrhythmias" },
+    { "id": "im-cardio-af", "parent_id": "im-cardio-arr", "name": "Atrial fibrillation", "weight": 4, "incidence": 3.2 },
+    { "id": "im-cardio-svt", "parent_id": "im-cardio-arr", "name": "Supraventricular tachycardia", "weight": 3, "incidence": 1.4 },
+    { "id": "im-cardio-hf", "parent_id": "im-cardio", "name": "Heart failure" },
+    { "id": "im-cardio-hfref", "parent_id": "im-cardio-hf", "name": "Heart failure with reduced ejection fraction", "weight": 5, "incidence": 4.1 },
+    { "id": "im-cardio-hfpef", "parent_id": "im-cardio-hf", "name": "Heart failure with preserved ejection fraction", "weight": 3, "incidence": 2.0 },
+    { "id": "im-cardio-acs", "parent_id": "im-cardio", "name": "Acute coronary syndrome", "weight": 5, "incidence": 5.0 },
+
+    { "id": "im-pulmo", "parent_id": "im", "name": "Pulmonology" },
+    { "id": "im-pulmo-copd", "parent_id": "im-pulmo", "name": "Chronic obstructive pulmonary disease", "weight": 4, "incidence": 3.6 },
+    { "id": "im-pulmo-asthma", "parent_id": "im-pulmo", "name": "Asthma", "weight": 3, "incidence": 2.8 },
+    { "id": "im-pulmo-pe", "parent_id": "im-pulmo", "name": "Pulmonary embolism", "weight": 5, "incidence": 3.9 },
+    { "id": "im-pulmo-pna", "parent_id": "im-pulmo", "name": "Community-acquired pneumonia", "weight": 4, "incidence": 4.3 },
+
+    { "id": "im-gastro", "parent_id": "im", "name": "Gastroenterology" },
+    { "id": "im-gastro-gib", "parent_id": "im-gastro", "name": "Gastrointestinal bleeding", "weight": 4, "incidence": 2.5 },
+    { "id": "im-gastro-cirrhosis", "parent_id": "im-gastro", "name": "Cirrhosis and its complications", "weight": 3, "incidence": 2.1 },
+    { "id": "im-gastro-ibd", "parent_id": "im-gastro", "name": "Inflammatory bowel disease", "weight": 2, "incidence": 1.2 },
+
+    { "id": "im-nephro", "parent_id": "im", "name": "Nephrology" },
+    { "id": "im-nephro-aki", "parent_id": "im-nephro", "name": "Acute kidney injury", "weight": 4, "incidence": 3.0 },
+    { "id": "im-nephro-ckd", "parent_id": "im-nephro", "name": "Chronic kidney disease", "weight": 3, "incidence": 2.6 },
+    { "id": "im-nephro-lytes", "parent_id": "im-nephro", "name": "Electrolyte and acid-base disorders", "weight": 4, "incidence": 3.4 },
+
+    { "id": "im-endo", "parent_id": "im", "name": "Endocrinology" },
+    { "id": "im-endo-dm", "parent_id": "im-endo", "name": "Diabetes mellitus", "weight": 5, "incidence": 4.8 },
+    { "id": "im-endo-thyroid", "parent_id": "im-endo", "name": "Thyroid disorders", "weight": 3, "incidence": 2.2 },
+    { "id": "im-endo-adrenal", "parent_id": "im-endo", "name": "Adrenal insufficiency", "weight": 2, "incidence": 0.9 },
+
+    { "id": "im-id", "parent_id": "im", "name": "Infectious Disease" },
+    { "id": "im-id-sepsis", "parent_id": "im-id", "name": "Sepsis and septic shock", "weight": 5, "incidence": 4.5 },
+    { "id": "im-id-endocarditis", "parent_id": "im-id", "name": "Infective endocarditis", "weight": 3, "incidence": 1.1 }
+  ]
 }

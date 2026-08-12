@@ -1,5 +1,15 @@
-// Adapter placeholder — validate with Zod, call the module service, serialize.
-// Implemented in a later phase (see Spec/init-prompt.md).
-export async function POST(): Promise<Response> {
-  return Response.json({ error: 'not_implemented' }, { status: 501 });
-}
+import { createErrorResponse, createSuccessResponse } from '@/lib/api-helpers';
+import { withAuth } from '@/lib/auth';
+import { getServices } from '@/modules/container';
+
+export const runtime = 'nodejs';
+
+// POST /api/v1/day/items/[id]/defer — mark a plan item deferred.
+export const POST = withAuth(
+  async (_request, user, context: RouteContext<'/api/v1/day/items/[id]/defer'>) => {
+    const { id } = await context.params;
+    const ok = await getServices().dayPlan.updateItemStatus(user.userId, id, 'deferred');
+    if (!ok) return createErrorResponse(404, 'not_found');
+    return createSuccessResponse({ id, status: 'deferred' });
+  },
+);

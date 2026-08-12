@@ -26,17 +26,26 @@ jobs:
       - name: Validate catalog
         run: npm run validate:catalog
 
-  # Publishing to the database is wired up in Phase 1 (needs DATABASE_URL).
-  # publish:
-  #   needs: validate
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - uses: actions/checkout@v4
-  #     - uses: actions/setup-node@v4
-  #       with:
-  #         node-version-file: '.nvmrc'
-  #         cache: npm
-  #     - run: npm ci
-  #     - run: npm run publish:catalog
-  #       env:
-  #         DATABASE_URL: ${{ secrets.DATABASE_URL }}
+  # Publish the validated catalog to the database. Runs only on push to main
+  # (not workflow_dispatch previews) and only when DATABASE_URL is configured.
+  publish:
+    name: publish catalog
+    needs: validate
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Publish catalog
+        run: npm run publish:catalog
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}

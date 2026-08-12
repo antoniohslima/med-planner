@@ -1,1 +1,256 @@
-export {};
+import { BLOCK_SIZE, composePlan } from '@/engine/compose-plan';
+import type { Snapshot, SubjectId, SubjectSnapshot } from '@/engine/types';
+import { differenceInDays } from '@/shared/logical-clock';
+
+import type { AccountService } from '@/modules/account/account.service';
+import type { ActiveSetService } from '@/modules/active-set/active-set.service';
+import type { CatalogService } from '@/modules/catalog/catalog.service';
+import type { SubjectProgressService } from '@/modules/subject-progress/subject-progress.service';
+
+import type {
+  DayPlanRepository,
+  PlanItemRow,
+  PlanItemStatus,
+} from './day-plan.repository';
+
+/** Version of the snapshot-building logic; bump when its shape/semantics change. */
+export const SNAPSHOT_VERSION = 1;
+
+/** Per-item factors persisted to plan_item.factors (jsonb). */
+export interface StoredPlanFactors {
+  importance: number;
+  deficit: number;
+  urgency: number;
+  focusBoost: number;
+  priority: number;
+  effectiveAccuracy: number;
+  daysSinceReview: number;
+}
+
+export interface PlanItemView {
+  id: string;
+  subjectId: string;
+  subjectName: string;
+  blocks: number;
+  origin: PlanItemRow['origin'];
+  status: PlanItemStatus;
+  priority: number;
+  effectiveAccuracy: number;
+  daysSinceReview: number;
+}
+
+export interface DayPlanView {
+  planId: string;
+  logicalDay: string;
+  items: PlanItemView[];
+  totalBlocks: number;
+  doneBlocks: number;
+  pendingBlocks: number;
+  complete: boolean;
+}
+
+export interface DayPlanServiceDeps {
+  repository: DayPlanRepository;
+  catalog: CatalogService;
+  activeSet: ActiveSetService;
+  subjectProgress: SubjectProgressService;
+  account: AccountService;
+}
+
+export interface DayPlanService {
+  buildSnapshot(userId: string, logicalDay: string): Promise<Snapshot>;
+  openDay(userId: string, logicalDay: string): Promise<DayPlanView>;
+  getPlanView(userId: string, logicalDay: string): Promise<DayPlanView | null>;
+  getItemsForDay(
+    userId: string,
+    logicalDay: string,
+  ): Promise<{ planId: string; items: PlanItemRow[] } | null>;
+  setItemStatus(itemId: string, status: PlanItemStatus): Promise<void>;
+  /** Change an item's status only if it belongs to `userId`. Returns success. */
+  updateItemStatus(userId: string, itemId: string, status: PlanItemStatus): Promise<boolean>;
+}
+
+const clampWeight = (weight: number): SubjectSnapshot['weight'] => {
+  const rounded = Math.round(weight);
+  const bounded = Math.min(5, Math.max(1, rounded));
+  return bounded as SubjectSnapshot['weight'];
+};
+
+export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
+  const { repository, catalog, activeSet, subjectProgress, account } = deps;
+
+  async function subjectNames(): Promise<Map<string, string>> {
+    const version = await catalog.getCurrentVersion();
+    if (version === null) return new Map();
+    const subjects = await catalog.getActiveSubjects(version);
+    return new Map(subjects.map((subject) => [subject.subjectId, subject.name]));
+  }
+
+  async function buildSnapshot(userId: string, logicalDay: string): Promise<Snapshot> {
+    const [preferences, catalogVersion, activeEntries] = await Promise.all([
+      account.getEffectivePreferences(userId),
+      catalog.getCurrentVersion(),
+      activeSet.listActive(userId),
+    ]);
+
+    if (catalogVersion === null || activeEntries.length === 0) {
+      return {
+        snapshotVersion: SNAPSHOT_VERSION,
+        logicalDay,
+        dailyGoal: preferences.dailyGoal,
+        catalogVersion: catalogVersion ?? 0,
+        subjects: [],
+      };
+    }
+
+    const catalogSubjects = await catalog.getActiveSubjects(catalogVersion);
+    const catalogById = new Map(catalogSubjects.map((subject) => [subject.subjectId, subject]));
+    const focusAreas = new Set(preferences.focusAreas);
+
+    const subjectIds = activeEntries
+      .map((entry) => entry.subjectId)
+      .filter((id) => catalogById.has(id));
+    const progressRows = await subjectProgress.getForSubjects(userId, subjectIds);
+    const progressById = new Map(progressRows.map((row) => [row.subjectId, row]));
+
+    const subjects: SubjectSnapshot[] = [];
+    for (const entry of activeEntries) {
+      const catalogSubject = catalogById.get(entry.subjectId);
+      if (!catalogSubject) continue; // archived or not a subject in the live version
+
+      const progress = progressById.get(entry.subjectId);
+      const recentScores = progress?.recentScores ?? [];
+      const recentCorrect = recentScores.reduce((sum, score) => sum + score, 0);
+      const recentAttempted = recentScores.length * BLOCK_SIZE;
+
+      const lastDay = progress?.lastReviewDay ?? entry.entryDay ?? logicalDay;
+      const daysSinceReview = Math.max(0, differenceInDays(lastDay, logicalDay));
+
+      const inFocus =
+        focusAreas.has(entry.subjectId) ||
+        catalogSubject.ancestorIds.some((ancestor) => focusAreas.has(ancestor));
+
+      subjects.push({
+        subjectId: entry.subjectId as SubjectId,
+        weight: clampWeight(catalogSubject.weight),
+        recentCorrect,
+        recentAttempted,
+        daysSinceReview,
+        inFocus,
+      });
+    }
+
+    return {
+      snapshotVersion: SNAPSHOT_VERSION,
+      logicalDay,
+      dailyGoal: preferences.dailyGoal,
+      catalogVersion,
+      subjects,
+    };
+  }
+
+  function toView(
+    planId: string,
+    logicalDay: string,
+    items: PlanItemRow[],
+    names: Map<string, string>,
+  ): DayPlanView {
+    const itemViews: PlanItemView[] = items.map((item) => {
+      const factors = (item.factors ?? {}) as Partial<StoredPlanFactors>;
+      return {
+        id: item.id,
+        subjectId: item.subjectId,
+        subjectName: names.get(item.subjectId) ?? item.subjectId,
+        blocks: item.blocks,
+        origin: item.origin,
+        status: item.status,
+        priority: factors.priority ?? 0,
+        effectiveAccuracy: factors.effectiveAccuracy ?? 0,
+        daysSinceReview: factors.daysSinceReview ?? 0,
+      };
+    });
+
+    const totalBlocks = itemViews.reduce((sum, item) => sum + item.blocks, 0);
+    const doneBlocks = itemViews
+      .filter((item) => item.status === 'done')
+      .reduce((sum, item) => sum + item.blocks, 0);
+    const pendingBlocks = itemViews
+      .filter((item) => item.status === 'pending')
+      .reduce((sum, item) => sum + item.blocks, 0);
+    const complete = itemViews.every((item) => item.status !== 'pending');
+
+    return { planId, logicalDay, items: itemViews, totalBlocks, doneBlocks, pendingBlocks, complete };
+  }
+
+  async function openDay(userId: string, logicalDay: string): Promise<DayPlanView> {
+    const names = await subjectNames();
+
+    const existing = await repository.findPlan(userId, logicalDay);
+    if (existing) {
+      return toView(existing.id, logicalDay, await repository.getItems(existing.id), names);
+    }
+
+    const snapshot = await buildSnapshot(userId, logicalDay);
+    const generated = composePlan(snapshot);
+    const { id, created } = await repository.insertPlan({
+      userId,
+      logicalDay,
+      engineVersion: generated.engineVersion,
+      snapshotVersion: snapshot.snapshotVersion,
+      snapshotFactors: {
+        dailyGoal: snapshot.dailyGoal,
+        catalogVersion: snapshot.catalogVersion,
+        constraintsApplied: generated.constraintsApplied,
+      },
+    });
+
+    if (created) {
+      await repository.insertItems(
+        generated.items.map((item) => ({
+          planId: id,
+          subjectId: item.subjectId,
+          blocks: item.blocks,
+          origin: item.origin,
+          status: 'pending' as const,
+          factors: {
+            ...item.factors,
+            priority: item.priority,
+            effectiveAccuracy: item.effectiveAccuracy,
+            daysSinceReview: item.daysSinceReview,
+          } satisfies StoredPlanFactors,
+        })),
+      );
+    }
+
+    return toView(id, logicalDay, await repository.getItems(id), names);
+  }
+
+  return {
+    buildSnapshot,
+    openDay,
+
+    async getPlanView(userId, logicalDay) {
+      const plan = await repository.findPlan(userId, logicalDay);
+      if (!plan) return null;
+      const names = await subjectNames();
+      return toView(plan.id, logicalDay, await repository.getItems(plan.id), names);
+    },
+
+    async getItemsForDay(userId, logicalDay) {
+      const plan = await repository.findPlan(userId, logicalDay);
+      if (!plan) return null;
+      return { planId: plan.id, items: await repository.getItems(plan.id) };
+    },
+
+    setItemStatus(itemId, status) {
+      return repository.setItemStatus(itemId, status);
+    },
+
+    async updateItemStatus(userId, itemId, status) {
+      const owner = await repository.getItemOwner(itemId);
+      if (!owner || owner.userId !== userId) return false;
+      await repository.setItemStatus(itemId, status);
+      return true;
+    },
+  };
+}

@@ -60,6 +60,27 @@ export function enumerateDays(from: string, to: string): string[] {
 }
 
 /**
+ * Whole logical days from `from` to `to` (`to - from`). Negative when `from` is
+ * after `to`; zero for the same day. Used to derive `daysSinceReview`.
+ *
+ * @param from Earlier logical day, ISO date string (`YYYY-MM-DD`).
+ * @param to   Later logical day, ISO date string (`YYYY-MM-DD`).
+ */
+export function differenceInDays(from: string, to: string): number {
+  return Math.round((utcFromIso(to) - utcFromIso(from)) / MS_PER_DAY);
+}
+
+/**
+ * The logical day `delta` days away from `logicalDay` (negative goes backward).
+ *
+ * @param logicalDay A logical day, ISO date string (`YYYY-MM-DD`).
+ * @param delta      Whole number of days to shift.
+ */
+export function addDays(logicalDay: string, delta: number): string {
+  return isoFromUtc(utcFromIso(logicalDay) + delta * MS_PER_DAY);
+}
+
+/**
  * Start of the ISO week (Monday) containing `logicalDay` — the granularity at
  * which review freezes are granted.
  *

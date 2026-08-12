@@ -1,0 +1,149 @@
+/**
+ * Composition root. Wires each module's repository to its service for a given
+ * executor, and exposes the transactional entry points the API routes call.
+ *
+ * Keeping the wiring here (rather than importing one module's service from
+ * another) preserves the boundary rule: modules depend only on the interfaces
+ * declared in their own files, never on a sibling module's concrete wiring.
+ */
+import { getDatabase, type Executor } from '@/db/client';
+import { toLogicalDay } from '@/shared/logical-clock';
+
+import { createAccountRepository } from './account/account.repository';
+import { createAccountService, type AccountService } from './account/account.service';
+import { createActiveSetRepository } from './active-set/active-set.repository';
+import { createActiveSetService, type ActiveSetService } from './active-set/active-set.service';
+import { createCatalogRepository } from './catalog/catalog.repository';
+import { createCatalogService, type CatalogService } from './catalog/catalog.service';
+import { createDayPlanRepository } from './day-plan/day-plan.repository';
+import { createDayPlanService, type DayPlanService } from './day-plan/day-plan.service';
+import { ensureDayOpen, type DayOpenResult } from './day-plan/ensure-day-open';
+import { createOnboardingService, type OnboardingService } from './onboarding/onboarding.service';
+import { createProgressService, type ProgressService } from './progress/progress.service';
+import {
+  createReconciliationService,
+  type ReconciliationService,
+} from './reconciliation/reconciliation.service';
+import { createReviewLogRepository, type ReviewLogRepository } from './review-log/review-log.repository';
+import {
+  registerBlock as performRegisterBlock,
+  undoLastReview as performUndoLastReview,
+  type RegisterBlockResult,
+  type ReviewLogDeps,
+  type UndoLastReviewResult,
+} from './review-log/review-log.service';
+import { createStreakRepository } from './streak/streak.repository';
+import { createStreakService, type StreakService } from './streak/streak.service';
+import { createSubjectProgressRepository } from './subject-progress/subject-progress.repository';
+import {
+  createSubjectProgressService,
+  type SubjectProgressService,
+} from './subject-progress/subject-progress.service';
+
+export interface Services {
+  catalog: CatalogService;
+  activeSet: ActiveSetService;
+  subjectProgress: SubjectProgressService;
+  account: AccountService;
+  streak: StreakService;
+  dayPlan: DayPlanService;
+  reconciliation: ReconciliationService;
+  reviewLogRepository: ReviewLogRepository;
+  progress: ProgressService;
+  onboarding: OnboardingService;
+}
+
+/** Build every service bound to a single executor (the db or a transaction). */
+export function buildServices(exec: Executor): Services {
+  const catalog = createCatalogService(createCatalogRepository(exec));
+  const activeSet = createActiveSetService(createActiveSetRepository(exec));
+  const subjectProgress = createSubjectProgressService(createSubjectProgressRepository(exec));
+  const account = createAccountService(createAccountRepository(exec));
+  const streak = createStreakService(createStreakRepository(exec));
+  const reviewLogRepository = createReviewLogRepository(exec);
+
+  const dayPlan = createDayPlanService({
+    repository: createDayPlanRepository(exec),
+    catalog,
+    activeSet,
+    subjectProgress,
+    account,
+  });
+
+  const reconciliation = createReconciliationService({
+    streak,
+    reviewLog: reviewLogRepository,
+  });
+
+  const now = () => new Date();
+  const progress = createProgressService({ account, catalog, activeSet, subjectProgress, now });
+  const onboarding = createOnboardingService({ account, catalog, activeSet, now });
+
+  return {
+    catalog,
+    activeSet,
+    subjectProgress,
+    account,
+    streak,
+    dayPlan,
+    reconciliation,
+    reviewLogRepository,
+    progress,
+    onboarding,
+  };
+}
+
+/** Services bound to the pooled database, for read/simple-write endpoints. */
+export function getServices(): Services {
+  return buildServices(getDatabase());
+}
+
+function reviewLogDeps(services: Services): ReviewLogDeps {
+  return {
+    reviewLog: services.reviewLogRepository,
+    subjectProgress: services.subjectProgress,
+    dayPlan: services.dayPlan,
+    streak: services.streak,
+  };
+}
+
+async function resolveLogicalDay(userId: string): Promise<string> {
+  const preferences = await getServices().account.getEffectivePreferences(userId);
+  return toLogicalDay(new Date(), preferences.timezone);
+}
+
+// ── Transactional entry points ───────────────────────────────────────────────
+
+/** THE SINGLE GATE — reconcile missed days and open today's plan. */
+export function openDay(userId: string): Promise<DayOpenResult> {
+  return getDatabase().transaction((tx) => {
+    const services = buildServices(tx);
+    return ensureDayOpen(
+      {
+        account: services.account,
+        reconciliation: services.reconciliation,
+        dayPlan: services.dayPlan,
+        streak: services.streak,
+        now: () => new Date(),
+      },
+      userId,
+    );
+  });
+}
+
+export async function registerBlock(
+  userId: string,
+  params: { subjectId: string; correctCount: number; idempotencyKey: string },
+): Promise<RegisterBlockResult> {
+  const logicalDay = await resolveLogicalDay(userId);
+  return getDatabase().transaction((tx) =>
+    performRegisterBlock(reviewLogDeps(buildServices(tx)), { userId, logicalDay, ...params }),
+  );
+}
+
+export async function undoLastReview(userId: string): Promise<UndoLastReviewResult> {
+  const logicalDay = await resolveLogicalDay(userId);
+  return getDatabase().transaction((tx) =>
+    performUndoLastReview(reviewLogDeps(buildServices(tx)), { userId, logicalDay }),
+  );
+}

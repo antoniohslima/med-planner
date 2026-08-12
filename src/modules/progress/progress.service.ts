@@ -1,1 +1,171 @@
-export {};
+import { BLOCK_SIZE } from '@/engine/compose-plan';
+import { MAX_INTERVALS, TARGET_INTERVALS } from '@/engine/calculate-priority';
+import { calculateEffectiveAccuracy } from '@/engine/effective-accuracy';
+import type { SubjectSnapshot } from '@/engine/types';
+import { differenceInDays, toLogicalDay } from '@/shared/logical-clock';
+
+import type { AccountService } from '@/modules/account/account.service';
+import type { ActiveSetService } from '@/modules/active-set/active-set.service';
+import type { CatalogService } from '@/modules/catalog/catalog.service';
+import type { SubjectProgressService } from '@/modules/subject-progress/subject-progress.service';
+
+export type ReviewStatus = 'onTrack' | 'overdue' | 'mandatory';
+
+export interface SubjectProgressView {
+  subjectId: string;
+  name: string;
+  weight: number;
+  effectiveAccuracy: number;
+  reviewCount: number;
+  lastReviewDay: string | null;
+  daysSinceReview: number | null;
+  reviewStatus: ReviewStatus;
+  alert: boolean;
+}
+
+export interface AreaProgressView {
+  areaId: string;
+  name: string;
+  effectiveAccuracy: number;
+  subjectCount: number;
+  reviewedCount: number;
+  subjects: SubjectProgressView[];
+}
+
+export interface ProgressOverview {
+  areas: AreaProgressView[];
+  totalActiveSubjects: number;
+  dailyGoalBlocks: number;
+  estimatedCycleDays: number;
+  alerts: string[];
+}
+
+export interface ProgressServiceDeps {
+  account: AccountService;
+  catalog: CatalogService;
+  activeSet: ActiveSetService;
+  subjectProgress: SubjectProgressService;
+  now: () => Date;
+}
+
+export interface ProgressService {
+  getProgressOverview(userId: string): Promise<ProgressOverview>;
+}
+
+const clampWeight = (weight: number): SubjectSnapshot['weight'] =>
+  Math.min(5, Math.max(1, Math.round(weight))) as SubjectSnapshot['weight'];
+
+function statusFor(weight: SubjectSnapshot['weight'], daysSinceReview: number | null): ReviewStatus {
+  if (daysSinceReview === null) return 'onTrack';
+  if (daysSinceReview > MAX_INTERVALS[weight]) return 'mandatory';
+  if (daysSinceReview > TARGET_INTERVALS[weight]) return 'overdue';
+  return 'onTrack';
+}
+
+/** The level-2 node (area) that a subject belongs to. */
+function areaIdOf(subjectId: string, ancestorIds: string[]): string {
+  // ancestorIds is [parent, grandparent, …, root]; the area is the node just
+  // below the root, i.e. the second-to-last ancestor.
+  if (ancestorIds.length >= 2) return ancestorIds[ancestorIds.length - 2];
+  return ancestorIds[0] ?? subjectId;
+}
+
+export function createProgressService(deps: ProgressServiceDeps): ProgressService {
+  return {
+    async getProgressOverview(userId) {
+      const preferences = await deps.account.getEffectivePreferences(userId);
+      const today = toLogicalDay(deps.now(), preferences.timezone);
+      const dailyGoalBlocks = Math.max(1, Math.round(preferences.dailyGoal / BLOCK_SIZE));
+
+      const version = await deps.catalog.getCurrentVersion();
+      const emptyOverview: ProgressOverview = {
+        areas: [],
+        totalActiveSubjects: 0,
+        dailyGoalBlocks,
+        estimatedCycleDays: 0,
+        alerts: [],
+      };
+      if (version === null) return emptyOverview;
+
+      const [catalogSubjects, labels, activeEntries] = await Promise.all([
+        deps.catalog.getActiveSubjects(version),
+        deps.catalog.getNodeLabels(version),
+        deps.activeSet.listActive(userId),
+      ]);
+      const catalogById = new Map(catalogSubjects.map((subject) => [subject.subjectId, subject]));
+
+      const activeSubjectIds = activeEntries
+        .map((entry) => entry.subjectId)
+        .filter((id) => catalogById.has(id));
+      if (activeSubjectIds.length === 0) return emptyOverview;
+
+      const progressRows = await deps.subjectProgress.getForSubjects(userId, activeSubjectIds);
+      const progressById = new Map(progressRows.map((row) => [row.subjectId, row]));
+      const entryById = new Map(activeEntries.map((entry) => [entry.subjectId, entry]));
+
+      const alerts: string[] = [];
+      const areaAccumulator = new Map<
+        string,
+        { subjects: SubjectProgressView[]; correct: number; attempted: number }
+      >();
+
+      for (const subjectId of activeSubjectIds) {
+        const catalogSubject = catalogById.get(subjectId)!;
+        const weight = clampWeight(catalogSubject.weight);
+        const progress = progressById.get(subjectId);
+        const recentScores = progress?.recentScores ?? [];
+        const recentCorrect = recentScores.reduce((sum, score) => sum + score, 0);
+        const recentAttempted = recentScores.length * BLOCK_SIZE;
+        const effectiveAccuracy = calculateEffectiveAccuracy(recentCorrect, recentAttempted);
+
+        const lastReviewDay = progress?.lastReviewDay ?? null;
+        const referenceDay = lastReviewDay ?? entryById.get(subjectId)?.entryDay ?? null;
+        const daysSinceReview =
+          referenceDay === null ? null : Math.max(0, differenceInDays(referenceDay, today));
+        const reviewStatus = statusFor(weight, daysSinceReview);
+        const alert = weight === 1 && daysSinceReview !== null && daysSinceReview > MAX_INTERVALS[1];
+
+        const view: SubjectProgressView = {
+          subjectId,
+          name: catalogSubject.name,
+          weight,
+          effectiveAccuracy,
+          reviewCount: progress?.reviewCount ?? 0,
+          lastReviewDay,
+          daysSinceReview,
+          reviewStatus,
+          alert,
+        };
+
+        if (alert) {
+          alerts.push(
+            `${catalogSubject.name} (low priority) has not been reviewed in ${daysSinceReview} days.`,
+          );
+        }
+
+        const areaId = areaIdOf(subjectId, catalogSubject.ancestorIds);
+        const bucket = areaAccumulator.get(areaId) ?? { subjects: [], correct: 0, attempted: 0 };
+        bucket.subjects.push(view);
+        bucket.correct += recentCorrect;
+        bucket.attempted += recentAttempted;
+        areaAccumulator.set(areaId, bucket);
+      }
+
+      const areas: AreaProgressView[] = [...areaAccumulator.entries()]
+        .map(([areaId, bucket]) => ({
+          areaId,
+          name: labels.get(areaId) ?? areaId,
+          effectiveAccuracy: calculateEffectiveAccuracy(bucket.correct, bucket.attempted),
+          subjectCount: bucket.subjects.length,
+          reviewedCount: bucket.subjects.filter((subject) => subject.reviewCount > 0).length,
+          subjects: bucket.subjects.sort((a, b) => a.name.localeCompare(b.name)),
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      const totalActiveSubjects = activeSubjectIds.length;
+      const estimatedCycleDays = Math.ceil(totalActiveSubjects / dailyGoalBlocks);
+
+      return { areas, totalActiveSubjects, dailyGoalBlocks, estimatedCycleDays, alerts };
+    },
+  };
+}
