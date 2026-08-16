@@ -10,6 +10,7 @@ function makeSubject(
   return {
     subjectId: id as SubjectId,
     weight: 3,
+    incidence: 2.5,
     recentCorrect: 5,
     recentAttempted: 20,
     daysSinceReview: 10,

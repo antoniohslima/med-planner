@@ -13,6 +13,7 @@ import type { Snapshot, SubjectId, SubjectSnapshot } from "../types";
 const subjectConfigArb = fc.integer({ min: 0, max: 40 }).chain((recentAttempted) =>
   fc.record({
     weight: fc.constantFrom<SubjectSnapshot["weight"]>(1, 2, 3, 4, 5),
+    incidence: fc.constantFrom(1, 2, 3, 4),
     recentAttempted: fc.constant(recentAttempted),
     recentCorrect: fc.integer({ min: 0, max: recentAttempted }),
     daysSinceReview: fc.integer({ min: 0, max: 200 }),

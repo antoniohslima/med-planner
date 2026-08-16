@@ -14,7 +14,7 @@ import type {
 } from './day-plan.repository';
 
 /** Version of the snapshot-building logic; bump when its shape/semantics change. */
-export const SNAPSHOT_VERSION = 1;
+export const SNAPSHOT_VERSION = 2;
 
 /** Per-item factors persisted to plan_item.factors (jsonb). */
 export interface StoredPlanFactors {
@@ -133,6 +133,7 @@ export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
       subjects.push({
         subjectId: entry.subjectId as SubjectId,
         weight: clampWeight(catalogSubject.weight),
+        incidence: catalogSubject.incidence,
         recentCorrect,
         recentAttempted,
         daysSinceReview,

@@ -11,9 +11,10 @@ is organized as a single Next.js monorepo, separated **by directory, not by
 deploy**:
 
 - **`src/engine/`** — a PURE ZONE. Given a typed `Snapshot`, it computes a
-  `GeneratedPlan` (priority `importance × deficit × urgency × focusBoost`,
-  effective accuracy, plan composition under three constraints). No I/O, no
-  clock, no env.
+  `GeneratedPlan` (priority `importance × deficit × urgency × focusBoost`, where
+  `importance` is driven by a subject's exam `incidence` and `weight` sets its
+  review cadence; effective accuracy; plan composition under three constraints).
+  No I/O, no clock, no env.
 - **`src/shared/`** — shared kernel (logical clock with a 03:00 cutoff, opaque
   `subject_id` identity).
 - **`src/modules/`** — business logic with I/O (catalog, active-set, review-log,

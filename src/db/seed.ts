@@ -36,7 +36,7 @@ async function seedUser(userId: string): Promise<void> {
   await services.onboarding.onboard(userId, `${userId}@seed.local`, {
     journeyStage: 'dedicated',
     dailyGoal: 30,
-    focusAreas: ['im-cardio'],
+    focusAreas: ['ped-cardiologia'],
     timezone: 'America/Sao_Paulo',
   });
   console.log(`✓ Onboarded seed user ${userId}.`);

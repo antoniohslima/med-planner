@@ -11,6 +11,7 @@ function makeSubject(overrides: Partial<SubjectSnapshot> = {}): SubjectSnapshot 
   return {
     subjectId: "subject-1" as SubjectId,
     weight: 3,
+    incidence: 2.5,
     recentCorrect: 0,
     recentAttempted: 0,
     daysSinceReview: 0,
@@ -48,26 +49,36 @@ describe("calculatePriority", () => {
     );
   });
 
-  it("scales priority with importance, roughly 5x for weight 5 vs weight 1", () => {
-    const shared = { recentCorrect: 5, recentAttempted: 20, inFocus: false };
+  it("scales importance with incidence, 4x for incidence 4 vs incidence 1", () => {
+    // Equal weight keeps urgency identical, isolating the incidence-driven importance.
+    const shared = { weight: 3 as const, recentCorrect: 5, recentAttempted: 20, inFocus: false };
 
-    const weightOne = makeSubject({
+    const lowIncidence = makeSubject({
       ...shared,
-      weight: 1,
-      daysSinceReview: TARGET_INTERVALS[1],
+      incidence: 1,
+      daysSinceReview: TARGET_INTERVALS[3],
     });
-    const weightFive = makeSubject({
+    const highIncidence = makeSubject({
       ...shared,
-      weight: 5,
-      daysSinceReview: TARGET_INTERVALS[5],
+      incidence: 4,
+      daysSinceReview: TARGET_INTERVALS[3],
     });
 
-    const low = calculatePriority(weightOne);
-    const high = calculatePriority(weightFive);
+    const low = calculatePriority(lowIncidence);
+    const high = calculatePriority(highIncidence);
 
     expect(low.factors.urgency).toBeCloseTo(1, 10);
     expect(high.factors.urgency).toBeCloseTo(1, 10);
-    expect(high.priority / low.priority).toBeCloseTo(5, 10);
+    expect(high.priority / low.priority).toBeCloseTo(4, 10);
+  });
+
+  it("ranks a higher-incidence subject above an equal-weight lower-incidence one", () => {
+    const shared = { weight: 3 as const, recentCorrect: 5, recentAttempted: 20, daysSinceReview: 20 };
+
+    const rare = calculatePriority(makeSubject({ ...shared, incidence: 1 }));
+    const frequent = calculatePriority(makeSubject({ ...shared, incidence: 4 }));
+
+    expect(frequent.priority).toBeGreaterThan(rare.priority);
   });
 
   it("applies the focusBoost multiplier to the final priority", () => {

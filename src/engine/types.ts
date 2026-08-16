@@ -5,6 +5,7 @@ export type SubjectId = string & { readonly [subjectIdBrand]: true };
 export type SubjectSnapshot = {
   subjectId: SubjectId;
   weight: 1 | 2 | 3 | 4 | 5;
+  incidence: number;
   recentCorrect: number;
   recentAttempted: number;
   daysSinceReview: number;

@@ -1,7 +1,7 @@
 import type { SubjectSnapshot, PriorityFactors } from "./types";
 import { calculateEffectiveAccuracy } from "./effective-accuracy";
 
-export const NEUTRAL_WEIGHT = 3;
+export const NEUTRAL_INCIDENCE = 2.5;
 export const PERFECT_ACCURACY = 1;
 export const FOCUS_BOOST_MULTIPLIER = 1.5;
 export const NO_FOCUS_MULTIPLIER = 1.0;
@@ -25,7 +25,7 @@ export const MAX_INTERVALS: Record<SubjectSnapshot["weight"], number> = {
 export function calculatePriority(
   subject: SubjectSnapshot,
 ): { priority: number; factors: PriorityFactors } {
-  const importance = subject.weight / NEUTRAL_WEIGHT;
+  const importance = subject.incidence / NEUTRAL_INCIDENCE;
   const effectiveAccuracy = calculateEffectiveAccuracy(subject.recentCorrect, subject.recentAttempted);
   const deficit = PERFECT_ACCURACY - effectiveAccuracy;
   const urgency = subject.daysSinceReview / TARGET_INTERVALS[subject.weight];

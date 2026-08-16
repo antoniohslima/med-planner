@@ -4,25 +4,29 @@
 CI ([validate-catalog](../scripts/validate-catalog.ts)) and published to the
 database by [publish-catalog](../scripts/publish-catalog.ts).
 
-> Placeholder — full rules land in PROMPT 8. The intent below is fixed.
+The current tree is generated from the curated incidence documents in
+[`sources/`](./sources) — see [AUTHORING.md](./AUTHORING.md) for the full pattern
+(font-size → level mapping, tier → weight/incidence, slug scheme, how to add an
+area). Hand edits to `tree.json` are also allowed and must obey the rules below.
 
 ## Node shape
 
 ```json
 {
-  "id": "im-cardio-af",
-  "parent_id": "im-cardio-arr",
-  "name": "Atrial fibrillation",
-  "weight": 4,
-  "incidence": 3.2
+  "id": "ped-cardiologia-cardiopatias-congenitas",
+  "parent_id": "ped-cardiologia",
+  "name": "Cardiopatias Congênitas",
+  "weight": 5,
+  "incidence": 4
 }
 ```
 
 ## Rules
 
-1. **Depth ≤ 4.** Area → system → topic → subject.
-2. **Subjects** must have a `weight` (1–5) and an `incidence`.
-3. **Intermediate nodes** must NOT have a `weight`.
+1. **Depth ≤ 4.** Área → sistema → subgrupo → subject.
+2. **Subjects** must have a `weight` (1–5, review cadence) and an `incidence`
+   (exam frequency, drives `importance` in the engine).
+3. **Intermediate nodes** must NOT have a `weight` or `incidence`.
 4. **IDs are unique** and stable — they are opaque `subject_id`s once published.
 5. **No split/merge across versions.** Renaming a subject's meaning breaks user
    history; validation compares against the live version and fails on
@@ -31,6 +35,7 @@ database by [publish-catalog](../scripts/publish-catalog.ts).
 
 ## Workflow
 
-1. Edit `tree.json`.
+1. Add/curate content — drop a same-format `.docx` in `sources/` and run
+   `npx tsx scripts/import-incidence-catalog.ts`, or hand-edit `tree.json`.
 2. `npm run validate:catalog` (also runs in CI on any `catalog/**` change).
 3. Merge → `publish-catalog` loads the new version into the database.
