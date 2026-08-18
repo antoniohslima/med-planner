@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "med-planner-dev",
+      "runtimeExecutable": "/Users/antoniohenrique/.nvm/versions/node/v22.17.1/bin/node",
+      "runtimeArgs": ["node_modules/next/dist/bin/next", "dev", "-p", "3000"],
+      "port": 3000
+    }
+  ]
+}

@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "local:up": "bash scripts/dev-local.sh",
+    "local:down": "bash scripts/dev-local-stop.sh",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
