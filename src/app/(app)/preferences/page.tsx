@@ -85,16 +85,16 @@ export default function PreferencesPage() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-xl font-bold tracking-tight">Settings</h1>
+      <h1 className="text-xl font-bold tracking-tight">Ajustes</h1>
 
       <Card className="p-5">
         <div className="flex items-baseline justify-between">
           <label htmlFor="daily-goal" className="text-sm font-medium">
-            Daily goal
+            Meta diária
           </label>
           <span className="tnum text-sm text-[var(--muted)]">
-            <strong className="text-[var(--text)]">{dailyGoal}</strong> questions ·{' '}
-            {Math.round(dailyGoal / 5)} blocks
+            <strong className="text-[var(--text)]">{dailyGoal}</strong> questões ·{' '}
+            {Math.round(dailyGoal / 5)} blocos
           </span>
         </div>
         <input
@@ -115,15 +115,15 @@ export default function PreferencesPage() {
 
       <Card className="p-5">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium">Focus areas</span>
+          <span className="text-sm font-medium">Áreas de foco</span>
           <Button variant="secondary" size="sm" onClick={() => setPickerOpen(true)}>
-            Choose
+            Escolher
           </Button>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
           {focusAreas.length === 0 ? (
             <span className="text-sm text-[var(--muted)]">
-              None — priority weights subjects evenly.
+              Nenhuma — a prioridade distribui os assuntos igualmente.
             </span>
           ) : (
             focusAreas.map((id) => (
@@ -137,10 +137,10 @@ export default function PreferencesPage() {
 
       <Card className="p-5">
         <label htmlFor="timezone" className="text-sm font-medium">
-          Timezone
+          Fuso horário
         </label>
         <p className="mt-1 text-xs text-[var(--muted)]">
-          Your study day rolls over at 03:00 local time.
+          Seu dia de estudos reinicia às 03:00 no horário local.
         </p>
         <select
           id="timezone"
@@ -158,20 +158,20 @@ export default function PreferencesPage() {
 
       <div className="flex items-center gap-3">
         <Button onClick={save} disabled={status === 'saving'}>
-          {status === 'saving' ? 'Saving…' : 'Save changes'}
+          {status === 'saving' ? 'Salvando…' : 'Salvar'}
         </Button>
-        {status === 'saved' && <span className="text-sm text-[var(--success)]">Saved ✓</span>}
-        {status === 'error' && <span className="text-sm text-[var(--danger)]">Couldn’t save</span>}
+        {status === 'saved' && <span className="text-sm text-[var(--success)]">Salvo ✓</span>}
+        {status === 'error' && <span className="text-sm text-[var(--danger)]">Não foi possível salvar</span>}
       </div>
 
       <Modal
         open={pickerOpen}
         onClose={() => setPickerOpen(false)}
-        title="Focus areas"
-        footer={<Button onClick={() => setPickerOpen(false)}>Done</Button>}
+        title="Áreas de foco"
+        footer={<Button onClick={() => setPickerOpen(false)}>Concluído</Button>}
       >
         <p className="mb-3 text-sm text-[var(--muted)]">
-          Subjects in focus areas get a 1.5× priority boost.
+          Assuntos nas áreas de foco recebem 1,5× de prioridade.
         </p>
         <ul className="space-y-1">
           {areas.map((area) => {

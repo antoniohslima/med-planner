@@ -13,7 +13,6 @@ import {
   CheckCircleIcon,
   ClockIcon,
   FlameIcon,
-  SnowflakeIcon,
   TargetIcon,
   UndoIcon,
 } from '@/components/ui/icons';
@@ -55,7 +54,7 @@ export default function DayPlanPage() {
         router.push('/login');
         return;
       }
-      setError(e instanceof Error ? e.message : 'Something went wrong');
+      setError(e instanceof Error ? e.message : 'Algo deu errado');
     }
   }, [router]);
 
@@ -78,7 +77,7 @@ export default function DayPlanPage() {
       setDidReview(true);
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not save review');
+      setError(e instanceof Error ? e.message : 'Não foi possível salvar a revisão');
     } finally {
       setBusy(false);
     }
@@ -108,10 +107,10 @@ export default function DayPlanPage() {
   if (error) {
     return (
       <Card className="p-6 text-sm text-[var(--danger)]">
-        <p className="font-medium">Couldn’t load today’s plan.</p>
+        <p className="font-medium">Não foi possível carregar o plano de hoje.</p>
         <p className="mt-1 text-[var(--muted)]">{error}</p>
         <Button variant="secondary" size="sm" className="mt-4" onClick={() => void load()}>
-          Try again
+          Tentar novamente
         </Button>
       </Card>
     );
@@ -132,7 +131,7 @@ export default function DayPlanPage() {
       ) : (
         <>
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[var(--muted)]">Today’s blocks</h2>
+            <h2 className="text-sm font-semibold text-[var(--muted)]">Blocos de hoje</h2>
             {didReview && (
               <button
                 type="button"
@@ -140,7 +139,7 @@ export default function DayPlanPage() {
                 disabled={busy}
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-[var(--text)]"
               >
-                <UndoIcon size={15} /> Undo last
+                <UndoIcon size={15} /> Desfazer
               </button>
             )}
           </div>
@@ -160,14 +159,16 @@ export default function DayPlanPage() {
           </ul>
 
           {allDone && (
-            <Card className="rise flex flex-col items-center gap-2 p-6 text-center">
-              <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--success-soft)] text-[var(--success)]">
-                <CheckCircleIcon size={24} />
+            <Card className="rise flex items-center gap-4 p-5">
+              <span className="grid h-9 w-9 flex-none place-items-center rounded-[--radius-sm] bg-[var(--success-soft)]">
+                <CheckCircleIcon size={18} className="text-[var(--success)]" />
               </span>
-              <p className="font-semibold">Day complete</p>
-              <p className="text-sm text-[var(--muted)]">
-                Every block reviewed. Tomorrow’s plan adapts to what you just did.
-              </p>
+              <div>
+                <p className="text-sm font-semibold">Dia concluído</p>
+                <p className="mt-0.5 text-xs text-[var(--muted)]">
+                  O plano de amanhã se adapta ao que você fez hoje.
+                </p>
+              </div>
             </Card>
           )}
         </>
@@ -185,39 +186,44 @@ function StreakHeader({
   plan: DayOpen['plan'];
   logicalDay: string;
 }) {
+  const pct = plan.totalBlocks > 0 ? Math.round((plan.doneBlocks / plan.totalBlocks) * 100) : 0;
+
   return (
-    <Card className="rise overflow-hidden p-5">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-[var(--faint)]">Current streak</p>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-[var(--accent-text)]">
-              <FlameIcon size={26} />
-            </span>
-            <span className="tnum text-4xl font-bold leading-none">{streak.currentStreak}</span>
-            <span className="text-sm text-[var(--muted)]">days</span>
+    <Card className="rise p-5">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <span className="grid h-10 w-10 flex-none place-items-center rounded-[--radius] bg-[var(--accent-soft)]">
+            <FlameIcon size={20} className="text-[var(--accent)]" />
+          </span>
+          <div>
+            <p className="text-[0.6875rem] font-medium uppercase tracking-widest text-[var(--faint)]">Sequência</p>
+            <div className="flex items-baseline gap-1.5">
+              <span className="tnum text-2xl font-bold tracking-tight">{streak.currentStreak}</span>
+              <span className="text-xs text-[var(--muted)]">dias</span>
+            </div>
           </div>
         </div>
-        <div className="flex flex-col items-end gap-1.5 text-right">
-          <Badge tone={streak.freezeStock > 0 ? 'accent' : 'neutral'}>
-            <SnowflakeIcon size={13} /> {streak.freezeStock} freeze{streak.freezeStock === 1 ? '' : 's'}
-          </Badge>
-          <span className="text-xs text-[var(--faint)]">Best {streak.recordStreak}</span>
+        <div className="text-right">
+          <p className="text-[0.6875rem] font-medium uppercase tracking-widest text-[var(--faint)]">Recorde</p>
+          <span className="tnum text-2xl font-bold tracking-tight">{streak.recordStreak}</span>
         </div>
       </div>
 
-      <div className="mt-5">
-        <div className="mb-1.5 flex items-center justify-between text-xs">
-          <span className="font-medium text-[var(--muted)]">
-            {plan.doneBlocks} / {plan.totalBlocks} blocks
+      <div className="mt-4 space-y-1.5">
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-[var(--muted)]">
+            <span className="tnum font-semibold text-[var(--text)]">{plan.doneBlocks}</span>
+            {' '}/{' '}
+            <span className="tnum">{plan.totalBlocks}</span>
+            {' '}blocos
           </span>
-          <span className="text-[var(--faint)]">{formatDay(logicalDay)}</span>
+          <span className="text-[var(--faint)]">{pct}% · {formatDay(logicalDay)}</span>
         </div>
         <ProgressBar
           value={plan.doneBlocks}
           max={plan.totalBlocks}
           tone={plan.complete ? 'success' : 'accent'}
-          aria-label="Day progress"
+          aria-label="Progresso do dia"
         />
       </div>
     </Card>
@@ -244,70 +250,71 @@ function PlanItemCard({
 
   return (
     <li>
-      <Card
-        interactive={!done}
-        className={cn('overflow-hidden', done && 'opacity-70')}
-      >
+      <Card className={cn('overflow-hidden', done && 'opacity-60')}>
         <button
           type="button"
           onClick={done ? undefined : onOpen}
           disabled={done}
-          className="flex w-full items-center gap-3 p-4 text-left"
+          className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
         >
           <span
             className={cn(
-              'grid h-10 w-10 flex-none place-items-center rounded-full',
-              done ? 'bg-[var(--success-soft)] text-[var(--success)]' : 'bg-[var(--accent-soft)] text-[var(--accent-text)]',
+              'grid h-8 w-8 flex-none place-items-center rounded-[--radius-sm] text-xs',
+              done
+                ? 'bg-[var(--success-soft)] text-[var(--success)]'
+                : 'bg-[var(--accent-soft)] text-[var(--accent-text)]',
             )}
           >
-            {done ? <CheckCircleIcon size={22} /> : <span className="tnum text-sm font-semibold">{item.blocks}</span>}
+            {done ? <CheckCircleIcon size={16} /> : <span className="tnum font-bold">{item.blocks}</span>}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate font-medium">{item.subjectName}</span>
-            <span className="mt-0.5 flex items-center gap-2 text-xs text-[var(--muted)]">
+            <span className="block truncate text-sm font-medium text-[var(--text)]">{item.subjectName}</span>
+            <span className="mt-0.5 flex items-center gap-2.5 text-xs text-[var(--faint)]">
               <span className="tnum inline-flex items-center gap-1">
-                <TargetIcon size={13} /> {accuracyPct}%
+                <TargetIcon size={11} /> {accuracyPct}%
               </span>
               <span className="tnum inline-flex items-center gap-1">
-                <ClockIcon size={13} /> {item.daysSinceReview}d
+                <ClockIcon size={11} /> {item.daysSinceReview}d
               </span>
-              {done && <Badge tone="success">Done</Badge>}
             </span>
           </span>
+          {done && (
+            <span className="text-xs font-medium text-[var(--success)]">Feito</span>
+          )}
         </button>
 
         {active && !done && (
-          <div className="border-t border-[var(--border)] p-4">
-            <p className="mb-2 text-xs font-medium text-[var(--muted)]">How many of 5 correct?</p>
-            <div className="grid grid-cols-6 gap-2">
+          <div className="border-t border-[var(--border)] bg-[var(--canvas)] px-4 py-4">
+            <p className="mb-3 text-xs font-medium text-[var(--muted)]">Quantas de 5 corretas?</p>
+            <div className="flex gap-2">
               {SCORES.map((score) => (
                 <button
                   key={score}
                   type="button"
                   disabled={busy}
                   onClick={() => onScore(score)}
-                  className="tnum flex h-11 items-center justify-center rounded-[--radius-md] border border-[var(--border-strong)] bg-[var(--surface)] text-base font-semibold transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)] active:translate-y-px disabled:opacity-50"
+                  className="tnum flex h-10 flex-1 items-center justify-center rounded-[--radius-sm] border border-[var(--border)] bg-[var(--surface)] text-sm font-semibold transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)] active:scale-95 disabled:opacity-50"
                 >
                   {score}
                 </button>
               ))}
             </div>
-            <div className="mt-3 flex justify-end gap-3 text-xs">
+            <div className="mt-3 flex justify-end gap-4 text-xs">
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => onAction('defer')}
-                className="font-medium text-[var(--muted)] hover:text-[var(--text)]"
+                className="font-medium text-[var(--faint)] hover:text-[var(--muted)] transition-colors"
               >
-                Defer
+                Adiar
               </button>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => onAction('discard')}
-                className="font-medium text-[var(--muted)] hover:text-[var(--danger)]"
+                className="font-medium text-[var(--faint)] hover:text-[var(--danger)] transition-colors"
               >
-                Skip today
+                Pular hoje
               </button>
             </div>
           </div>
@@ -319,20 +326,16 @@ function PlanItemCard({
 
 function EmptyState() {
   return (
-    <Card className="rise flex flex-col items-center gap-3 p-8 text-center">
-      <span className="grid h-12 w-12 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)]">
-        <TargetIcon size={26} />
-      </span>
-      <div>
-        <p className="font-semibold">Let’s build your rotation</p>
-        <p className="mt-1 text-sm text-[var(--muted)]">
-          Tell us where you are and we’ll assemble your first adaptive study day.
-        </p>
+    <Card className="rise p-8 text-center">
+      <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-[--radius] bg-[var(--accent-soft)]">
+        <TargetIcon size={22} className="text-[var(--accent)]" />
       </div>
-      <Link href="/onboarding" className="w-full">
-        <Button block size="lg">
-          Get started
-        </Button>
+      <p className="font-semibold tracking-tight">Monte sua rotação</p>
+      <p className="mt-1.5 text-sm text-[var(--muted)]">
+        Diga onde você está e montaremos seu primeiro dia de estudo adaptativo.
+      </p>
+      <Link href="/onboarding" className="mt-5 block">
+        <Button block>Começar</Button>
       </Link>
     </Card>
   );
@@ -340,11 +343,11 @@ function EmptyState() {
 
 function PlanSkeleton() {
   return (
-    <div className="space-y-5">
-      <div className="h-32 animate-pulse rounded-[--radius-lg] bg-[var(--surface-2)]" />
-      <div className="space-y-3">
+    <div className="space-y-4">
+      <div className="h-28 animate-pulse rounded-[--radius-lg] bg-[var(--border)]" />
+      <div className="space-y-2">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-[72px] animate-pulse rounded-[--radius-lg] bg-[var(--surface-2)]" />
+          <div key={i} className="h-14 animate-pulse rounded-[--radius-lg] bg-[var(--border)]" />
         ))}
       </div>
     </div>
@@ -353,7 +356,7 @@ function PlanSkeleton() {
 
 function formatDay(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(undefined, {
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('pt-BR', {
     weekday: 'short',
     month: 'short',
     day: 'numeric',

@@ -13,6 +13,11 @@ import { createAccountRepository } from './account/account.repository';
 import { createAccountService, type AccountService } from './account/account.service';
 import { createActiveSetRepository } from './active-set/active-set.repository';
 import { createActiveSetService, type ActiveSetService } from './active-set/active-set.service';
+import { createCustomSubjectRepository } from './custom-subject/custom-subject.repository';
+import {
+  createCustomSubjectService,
+  type CustomSubjectService,
+} from './custom-subject/custom-subject.service';
 import { createCatalogRepository } from './catalog/catalog.repository';
 import { createCatalogService, type CatalogService } from './catalog/catalog.service';
 import { createDayPlanRepository } from './day-plan/day-plan.repository';
@@ -51,6 +56,7 @@ export interface Services {
   reviewLogRepository: ReviewLogRepository;
   progress: ProgressService;
   onboarding: OnboardingService;
+  customSubject: CustomSubjectService;
 }
 
 /** Build every service bound to a single executor (the db or a transaction). */
@@ -78,6 +84,7 @@ export function buildServices(exec: Executor): Services {
   const now = () => new Date();
   const progress = createProgressService({ account, catalog, activeSet, subjectProgress, now });
   const onboarding = createOnboardingService({ account, catalog, activeSet, now });
+  const customSubject = createCustomSubjectService(createCustomSubjectRepository(exec));
 
   return {
     catalog,
@@ -90,6 +97,7 @@ export function buildServices(exec: Executor): Services {
     reviewLogRepository,
     progress,
     onboarding,
+    customSubject,
   };
 }
 

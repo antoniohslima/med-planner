@@ -25,7 +25,7 @@ export function ProgressBar({
   const pct = max <= 0 ? 0 : Math.min(100, Math.max(0, (value / max) * 100));
   return (
     <div
-      className={cn('h-2 w-full overflow-hidden rounded-full bg-[var(--surface-2)]', className)}
+      className={cn('h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-2)]', className)}
       role="progressbar"
       aria-valuenow={Math.round(pct)}
       aria-valuemin={0}

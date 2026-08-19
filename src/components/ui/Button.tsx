@@ -19,14 +19,14 @@ const base =
 
 const variants: Record<Variant, string> = {
   primary:
-    'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-[var(--shadow-1)] ' +
-    'hover:bg-[var(--accent-hover)] hover:shadow-[var(--shadow-2)]',
+    'bg-[var(--accent)] text-[var(--accent-contrast)] ' +
+    'hover:bg-[var(--accent-hover)]',
   secondary:
     'bg-[var(--surface)] text-[var(--text)] border border-[var(--border-strong)] ' +
-    'hover:bg-[var(--surface-2)]',
+    'hover:bg-[var(--surface-2)] hover:border-[var(--border-strong)]',
   ghost: 'bg-transparent text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]',
   danger:
-    'bg-transparent text-[var(--danger)] border border-[var(--border-strong)] ' +
+    'bg-transparent text-[var(--danger)] border border-[var(--border)] ' +
     'hover:bg-[var(--danger-soft)] hover:border-[var(--danger)]',
 };
 

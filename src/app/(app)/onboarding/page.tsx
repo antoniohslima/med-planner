@@ -64,7 +64,7 @@ export default function OnboardingPage() {
       router.push('/');
       router.refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not finish setup');
+      setError(e instanceof Error ? e.message : 'Não foi possível concluir a configuração');
       setBusy(false);
     }
   }
@@ -89,7 +89,7 @@ export default function OnboardingPage() {
 
       <div key={step} className="rise flex-1">
         {step === 0 && (
-          <StepShell title="Where are you in your prep?" subtitle="This sets the tone for your plan.">
+          <StepShell title="Em que fase está sua preparação?" subtitle="Isso define o ritmo do seu plano.">
             <div className="space-y-3">
               {JOURNEY_STAGES.map((stage) => {
                 const selected = journeyStage === stage.value;
@@ -127,12 +127,12 @@ export default function OnboardingPage() {
         )}
 
         {step === 1 && (
-          <StepShell title="How much per day?" subtitle="You can change this anytime.">
+          <StepShell title="Quantas questões por dia?" subtitle="Você pode alterar isso a qualquer momento.">
             <Card className="p-5">
               <div className="text-center">
                 <span className="tnum text-4xl font-bold">{dailyGoal}</span>
-                <span className="ml-2 text-sm text-[var(--muted)]">questions / day</span>
-                <p className="mt-1 text-xs text-[var(--faint)]">≈ {Math.round(dailyGoal / 5)} blocks</p>
+                <span className="ml-2 text-sm text-[var(--muted)]">questões / dia</span>
+                <p className="mt-1 text-xs text-[var(--faint)]">≈ {Math.round(dailyGoal / 5)} blocos</p>
               </div>
               <input
                 type="range"
@@ -149,11 +149,11 @@ export default function OnboardingPage() {
 
         {step === 2 && (
           <StepShell
-            title="Anything to prioritize?"
-            subtitle="Optional — focus areas get a 1.5× priority boost."
+            title="Alguma área para priorizar?"
+            subtitle="Opcional — áreas de foco recebem 1,5× de prioridade."
           >
             <div className="flex flex-wrap gap-2">
-              {areas.length === 0 && <p className="text-sm text-[var(--muted)]">No areas available.</p>}
+              {areas.length === 0 && <p className="text-sm text-[var(--muted)]">Nenhuma área disponível.</p>}
               {areas.map((area) => {
                 const selected = focusAreas.includes(area.id);
                 return (
@@ -181,7 +181,7 @@ export default function OnboardingPage() {
         )}
 
         {step === 3 && (
-          <StepShell title="Where do you study?" subtitle="Your day rolls over at 03:00 local time.">
+          <StepShell title="De onde você estuda?" subtitle="Seu dia reinicia às 03:00 no horário local.">
             <Card className="p-5">
               <select
                 value={timezone}
@@ -203,18 +203,18 @@ export default function OnboardingPage() {
       <div className="mt-6 flex items-center justify-between gap-3">
         {step > 0 ? (
           <Button variant="ghost" onClick={() => setStep((s) => s - 1)}>
-            Back
+            Voltar
           </Button>
         ) : (
           <span />
         )}
         {isLast ? (
           <Button onClick={finish} disabled={busy || !journeyStage} size="lg">
-            {busy ? 'Setting up…' : 'Start studying'}
+            {busy ? 'Configurando…' : 'Começar'}
           </Button>
         ) : (
           <Button onClick={() => setStep((s) => s + 1)} disabled={!canAdvance} size="lg">
-            Continue <ArrowRightIcon size={18} />
+            Continuar <ArrowRightIcon size={18} />
           </Button>
         )}
       </div>

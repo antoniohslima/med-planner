@@ -163,3 +163,10 @@ export const streakState = pgTable(
     check('streak_state_freeze_stock_range', sql`${table.freezeStock} between 0 and 2`),
   ],
 );
+
+export const customSubject = pgTable('custom_subject', {
+  id: text('id').primaryKey(), // format: "custom:{uuid}"
+  userId: uuid('user_id').notNull().references(() => user.id),
+  name: text('name').notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});

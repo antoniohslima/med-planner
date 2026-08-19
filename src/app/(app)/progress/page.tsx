@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
+import { StudyChart } from '@/components/ui/StudyChart';
 import { cn } from '@/components/ui/cn';
 import { AlertIcon, ChevronDownIcon, ClockIcon } from '@/components/ui/icons';
 import { apiGet } from '@/lib/api-client';
@@ -39,28 +40,39 @@ interface Overview {
   alerts: string[];
 }
 
+interface DayHistory {
+  date: string;
+  blocksReviewed: number;
+}
+
 const statusTone: Record<ReviewStatus, 'success' | 'warning' | 'danger'> = {
   onTrack: 'success',
   overdue: 'warning',
   mandatory: 'danger',
 };
 const statusLabel: Record<ReviewStatus, string> = {
-  onTrack: 'On track',
-  overdue: 'Overdue',
-  mandatory: 'Due now',
+  onTrack: 'Em dia',
+  overdue: 'Atrasado',
+  mandatory: 'Urgente',
 };
 
 export default function ProgressPage() {
   const [data, setData] = useState<Overview | null>(null);
+  const [history, setHistory] = useState<DayHistory[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
       try {
-        setData(await apiGet<Overview>('/api/v1/progress'));
+        const [overview, hist] = await Promise.all([
+          apiGet<Overview>('/api/v1/progress'),
+          apiGet<{ days: DayHistory[] }>('/api/v1/reviews/history').catch(() => ({ days: [] })),
+        ]);
+        setData(overview);
+        setHistory(hist.days);
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Failed to load progress');
+        setError(e instanceof Error ? e.message : 'Falha ao carregar progresso');
       }
     }
     void load();
@@ -72,31 +84,39 @@ export default function ProgressPage() {
   if (data.totalActiveSubjects === 0) {
     return (
       <Card className="p-8 text-center text-sm text-[var(--muted)]">
-        No progress yet. Activate subjects and review a few blocks to see your coverage here.
+        Nenhum progresso ainda. Ative assuntos e revise alguns blocos para ver sua cobertura aqui.
       </Card>
     );
   }
 
   return (
     <div className="space-y-5">
-      <h1 className="text-xl font-bold tracking-tight">Progress</h1>
+      <h1 className="text-xl font-bold tracking-tight">Progresso</h1>
+
+      {history.length > 0 && (
+        <Card className="p-5">
+          <p className="mb-3 text-xs font-medium uppercase tracking-wide text-[var(--faint)]">
+            Últimos 7 dias
+          </p>
+          <StudyChart days={history} />
+        </Card>
+      )}
 
       <Card className="flex items-center gap-4 p-5">
         <span className="grid h-11 w-11 flex-none place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)]">
           <ClockIcon size={22} />
         </span>
         <p className="text-sm leading-relaxed text-[var(--muted)]">
-          Reviewing <strong className="text-[var(--text)]">{data.totalActiveSubjects}</strong> subjects
-          at <strong className="text-[var(--text)]">{data.dailyGoalBlocks}</strong> blocks/day — a full
-          cycle takes about{' '}
-          <strong className="tnum text-[var(--text)]">{data.estimatedCycleDays}</strong> days.
+          Revisando <strong className="text-[var(--text)]">{data.totalActiveSubjects}</strong> assuntos
+          a <strong className="text-[var(--text)]">{data.dailyGoalBlocks}</strong> blocos/dia — um ciclo completo leva cerca de{' '}
+          <strong className="tnum text-[var(--text)]">{data.estimatedCycleDays}</strong> dias.
         </p>
       </Card>
 
       {data.alerts.length > 0 && (
         <Card className="border-[var(--warning)] bg-[var(--warning-soft)] p-4">
           <div className="flex items-center gap-2 text-sm font-semibold text-[var(--warning)]">
-            <AlertIcon size={18} /> Needs attention
+            <AlertIcon size={18} /> Atenção necessária
           </div>
           <ul className="mt-2 space-y-1 text-sm text-[var(--muted)]">
             {data.alerts.map((alert) => (
@@ -154,8 +174,8 @@ export default function ProgressPage() {
                         <span className="block truncate text-sm">{subject.name}</span>
                         <span className="tnum mt-0.5 block text-xs text-[var(--faint)]">
                           {Math.round(subject.effectiveAccuracy * 100)}% ·{' '}
-                          {subject.reviewCount} reviews
-                          {subject.daysSinceReview !== null && ` · ${subject.daysSinceReview}d ago`}
+                          {subject.reviewCount} revisões
+                          {subject.daysSinceReview !== null && ` · ${subject.daysSinceReview}d atrás`}
                         </span>
                       </span>
                       <Badge tone={statusTone[subject.reviewStatus]}>

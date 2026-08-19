@@ -25,7 +25,7 @@ export default function LoginPage() {
       if (mode === 'signup') {
         const { error } = await supabase.auth.signUp({ email, password });
         if (error) throw error;
-        setMessage('Account created. Confirm your email if required, then sign in.');
+        setMessage('Conta criada. Confirme seu e-mail se necessário, depois entre.');
         setMode('signin');
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -34,7 +34,7 @@ export default function LoginPage() {
         router.refresh();
       }
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Authentication failed');
+      setMessage(error instanceof Error ? error.message : 'Falha na autenticação');
     } finally {
       setBusy(false);
     }
@@ -46,49 +46,51 @@ export default function LoginPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-6">
       <div className="rise">
-        <div className="mb-6 flex items-center gap-2.5">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--accent)] text-[var(--accent-contrast)]">
-            <CalendarIcon size={20} />
+        {/* Brand */}
+        <div className="mb-8 flex items-center gap-2.5">
+          <span className="grid h-8 w-8 place-items-center rounded-[--radius-sm] bg-[var(--accent)]">
+            <CalendarIcon size={16} className="text-white" />
           </span>
-          <span className="text-lg font-semibold tracking-tight">Adaptive Planner</span>
+          <span className="text-base font-semibold tracking-[-0.02em]">Med Planner</span>
         </div>
 
-        <Card className="p-6">
-          <h1 className="text-xl font-bold tracking-tight">
-            {mode === 'signin' ? 'Welcome back' : 'Create your account'}
+        {/* Heading outside card — more breathing room */}
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold tracking-[-0.03em]">
+            {mode === 'signin' ? 'Bem-vindo de volta' : 'Crie sua conta'}
           </h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">
+          <p className="mt-1.5 text-sm text-[var(--muted)]">
             {mode === 'signin'
-              ? 'Sign in to pick up today’s plan.'
-              : 'A few seconds, then we’ll build your first day.'}
+              ? 'Entre para retomar o plano de hoje.'
+              : 'Alguns segundos e montaremos seu primeiro dia.'}
           </p>
+        </div>
 
-          <form onSubmit={submit} className="mt-5 space-y-3">
-            <input
-              type="email"
-              placeholder="Email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className={inputClass}
-            />
-            <input
-              type="password"
-              placeholder="Password"
-              autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className={inputClass}
-            />
-            <Button type="submit" block size="lg" disabled={busy}>
-              {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
-            </Button>
-          </form>
+        <form onSubmit={submit} className="space-y-3">
+          <input
+            type="email"
+            placeholder="E-mail"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            className={inputClass}
+          />
+          <input
+            type="password"
+            placeholder="Senha"
+            autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            className={inputClass}
+          />
+          <Button type="submit" block size="lg" disabled={busy}>
+            {busy ? 'Aguarde…' : mode === 'signin' ? 'Entrar' : 'Criar conta'}
+          </Button>
+        </form>
 
-          {message && <p className="mt-3 text-sm text-[var(--danger)]">{message}</p>}
-        </Card>
+        {message && <p className="mt-3 text-sm text-[var(--danger)]">{message}</p>}
 
         <button
           type="button"
@@ -96,11 +98,11 @@ export default function LoginPage() {
             setMode(mode === 'signin' ? 'signup' : 'signin');
             setMessage(null);
           }}
-          className="mt-4 w-full text-center text-sm text-[var(--muted)] hover:text-[var(--text)]"
+          className="mt-5 w-full text-center text-sm text-[var(--muted)] transition-colors hover:text-[var(--text)]"
         >
           {mode === 'signin'
-            ? 'New here? Create an account'
-            : 'Already have an account? Sign in'}
+            ? 'Novo aqui? Crie uma conta'
+            : 'Já tem conta? Entre'}
         </button>
       </div>
     </main>
