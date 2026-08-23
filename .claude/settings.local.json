@@ -5,7 +5,9 @@
       "Bash(npm run:*)",
       "Bash(npx tsc:*)",
       "Skill(impeccable)",
-      "Bash(node:*)"
+      "Bash(node:*)",
+      "Bash(nvm ls-remote:*)",
+      "Bash(nvm alias:*)"
     ]
   }
 }
