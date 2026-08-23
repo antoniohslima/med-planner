@@ -22,6 +22,32 @@ function Icon({ size = 20, children, ...props }: IconProps & { children: React.R
   );
 }
 
+export const ActivityIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3 12h4l3 8 4-16 3 8h4" />
+  </Icon>
+);
+
+export const HomeIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 11 12 4l8 7" />
+    <path d="M6 10v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-9" />
+  </Icon>
+);
+
+export const EyeIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+    <circle cx="12" cy="12" r="3" />
+  </Icon>
+);
+
+export const ChevronUpIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m6 15 6-6 6 6" />
+  </Icon>
+);
+
 export const FlameIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M12 3c.5 2.5-1.5 3.6-2.6 5.1a5.5 5.5 0 1 0 8.3 4.6c0-3.2-2-4.7-2.9-6.4-1 .9-1.9 1-2.1-.2C12.5 4.8 12.3 3.8 12 3Z" />
@@ -141,16 +167,9 @@ export const ArrowRightIcon = (p: IconProps) => (
   </Icon>
 );
 
-export const SunIcon = (p: IconProps) => (
+export const ArrowLeftIcon = (p: IconProps) => (
   <Icon {...p}>
-    <circle cx="12" cy="12" r="4" />
-    <path d="M12 3v2M12 19v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M3 12h2M19 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-  </Icon>
-);
-
-export const MoonIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
+    <path d="M19 12H5M11 6l-6 6 6 6" />
   </Icon>
 );
 
@@ -163,5 +182,33 @@ export const PlusIcon = (p: IconProps) => (
 export const TrashIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
+  </Icon>
+);
+
+export const CalendarPlusIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="3.5" y="4.5" width="17" height="16" rx="2.5" />
+    <path d="M3.5 9h17M8 3v3M16 3v3" />
+    <path d="M12 12v5M9.5 14.5h5" />
+  </Icon>
+);
+
+export const SparklesIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 4c.6 3.5 1.5 4.4 5 5-3.5.6-4.4 1.5-5 5-.6-3.5-1.5-4.4-5-5 3.5-.6 4.4-1.5 5-5Z" />
+    <path d="M18 14c.3 1.6.7 2 2.3 2.3-1.6.3-2 .7-2.3 2.3-.3-1.6-.7-2-2.3-2.3 1.6-.3 2-.7 2.3-2.3Z" />
+  </Icon>
+);
+
+export const LineChartIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 4v16h16" />
+    <path d="m4 15 4-5 4 3 5-7" />
+  </Icon>
+);
+
+export const PlayIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M7 5.5v13l11-6.5-11-6.5Z" />
   </Icon>
 );

@@ -1,6 +1,6 @@
 import { cn } from './cn';
 
-type Tone = 'accent' | 'success';
+type Tone = 'accent' | 'success' | 'warning' | 'danger';
 
 export interface ProgressBarProps {
   value: number;
@@ -13,6 +13,8 @@ export interface ProgressBarProps {
 const fills: Record<Tone, string> = {
   accent: 'bg-[var(--accent)]',
   success: 'bg-[var(--success)]',
+  warning: 'bg-[var(--warning)]',
+  danger: 'bg-[var(--danger)]',
 };
 
 export function ProgressBar({

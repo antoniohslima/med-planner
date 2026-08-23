@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { cn } from '@/components/ui/cn';
 import { PlusIcon, SearchIcon, TrashIcon } from '@/components/ui/icons';
 import { TreeView, type TreeNodeData } from '@/components/ui/TreeView';
 import { apiGet, apiSend } from '@/lib/api-client';
@@ -43,6 +44,19 @@ function filterTree(nodes: TreeNodeData[], query: string): TreeNodeData[] {
     return null;
   };
   return nodes.map(walk).filter((n): n is TreeNodeData => n !== null);
+}
+
+function Toggle({ checked }: { checked: boolean }) {
+  return (
+    <span
+      className={cn(
+        'relative inline-flex h-6 w-10 flex-none items-center rounded-full p-[3px] transition-colors',
+        checked ? 'justify-end bg-[var(--accent)]' : 'justify-start bg-[var(--border-strong)]',
+      )}
+    >
+      <span className="h-[18px] w-[18px] rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.2)]" />
+    </span>
+  );
 }
 
 export default function CatalogPage() {
@@ -140,122 +154,129 @@ export default function CatalogPage() {
   const totalActive = active.size;
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold tracking-tight">Catálogo</h1>
+    <div className="mx-auto flex max-w-[1180px] flex-col gap-6">
+      <div className="flex items-center gap-3">
+        <h1 className="text-2xl font-bold tracking-[-0.02em]">Catálogo</h1>
         <Badge tone="accent">{totalActive} ativos</Badge>
       </div>
 
-      {/* Custom subjects section */}
-      <div>
-        <div className="mb-2 flex items-center justify-between">
-          <span className="text-sm font-medium text-[var(--muted)]">Meus assuntos</span>
-          <button
-            type="button"
-            onClick={() => {
-              setAddingCustom(true);
-              setTimeout(() => customInputRef.current?.focus(), 50);
-            }}
-            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-text)] hover:text-[var(--accent)]"
-          >
-            <PlusIcon size={14} /> Adicionar
-          </button>
-        </div>
+      <div className="grid items-start gap-6 md:grid-cols-2">
+        {/* ===== Meus assuntos ===== */}
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[0.9375rem] font-bold">Meus assuntos</span>
+            <button
+              type="button"
+              onClick={() => {
+                setAddingCustom(true);
+                setTimeout(() => customInputRef.current?.focus(), 50);
+              }}
+              className="inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-[var(--accent-text)] transition-colors hover:text-[var(--accent)]"
+            >
+              <PlusIcon size={15} /> Adicionar
+            </button>
+          </div>
 
-        {(customSubjects.length > 0 || addingCustom) && (
-          <Card className="overflow-hidden divide-y divide-[var(--border)]">
-            {customSubjects.map((subject) => (
-              <div key={subject.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                <span className="text-sm">{subject.name}</span>
-                <div className="flex items-center gap-3">
+          {customSubjects.length > 0 || addingCustom ? (
+            <Card className="overflow-hidden">
+              {addingCustom && (
+                <div className="flex items-center gap-2.5 border-b border-[var(--border)] bg-[var(--accent-soft)] px-4 py-3">
+                  <input
+                    ref={customInputRef}
+                    type="text"
+                    value={customName}
+                    onChange={(e) => setCustomName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') void createCustomSubject();
+                      if (e.key === 'Escape') {
+                        setAddingCustom(false);
+                        setCustomName('');
+                      }
+                    }}
+                    placeholder="Nome do assunto"
+                    className="h-[38px] flex-1 rounded-[9px] border border-[var(--accent)] bg-[var(--surface)] px-3 text-[0.8125rem] outline-none placeholder:text-[var(--faint)]"
+                  />
+                  <Button size="sm" disabled={savingCustom || !customName.trim()} onClick={() => void createCustomSubject()}>
+                    {savingCustom ? '…' : 'Salvar'}
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddingCustom(false);
+                      setCustomName('');
+                    }}
+                    className="text-[0.8125rem] font-medium text-[var(--muted)] hover:text-[var(--text)]"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              )}
+
+              {customSubjects.map((subject, i) => (
+                <div
+                  key={subject.id}
+                  className={cn(
+                    'flex items-center gap-3 px-4 py-3.5',
+                    i > 0 && 'border-t border-[var(--border)]',
+                  )}
+                >
+                  <span className="flex-1 text-sm font-medium">{subject.name}</span>
                   <button
                     type="button"
                     role="switch"
                     aria-checked={active.has(subject.id)}
                     onClick={() => toggle(subject.id, !active.has(subject.id))}
-                    className={`relative inline-flex h-5 w-9 flex-none cursor-pointer items-center rounded-full transition-colors ${
-                      active.has(subject.id) ? 'bg-[var(--accent)]' : 'bg-[var(--border-strong)]'
-                    }`}
+                    aria-label={`Ativar ${subject.name}`}
                   >
-                    <span
-                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
-                        active.has(subject.id) ? 'translate-x-4' : 'translate-x-1'
-                      }`}
-                    />
+                    <Toggle checked={active.has(subject.id)} />
                   </button>
                   <button
                     type="button"
                     onClick={() => void deleteCustomSubject(subject.id)}
-                    className="text-[var(--faint)] hover:text-[var(--danger)] transition-colors"
+                    className="text-[var(--faint)] transition-colors hover:text-[var(--danger)]"
                     aria-label={`Excluir ${subject.name}`}
                   >
-                    <TrashIcon size={15} />
+                    <TrashIcon size={17} />
                   </button>
                 </div>
-              </div>
-            ))}
+              ))}
+            </Card>
+          ) : (
+            <p className="text-[0.8125rem] text-[var(--faint)]">Nenhum assunto adicionado ainda.</p>
+          )}
+        </div>
 
-            {addingCustom && (
-              <div className="flex items-center gap-2 px-4 py-3">
-                <input
-                  ref={customInputRef}
-                  type="text"
-                  value={customName}
-                  onChange={(e) => setCustomName(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') void createCustomSubject();
-                    if (e.key === 'Escape') { setAddingCustom(false); setCustomName(''); }
-                  }}
-                  placeholder="Nome do assunto"
-                  className="h-8 flex-1 rounded-[--radius-sm] border border-[var(--border-strong)] bg-[var(--surface)] px-2 text-sm outline-none placeholder:text-[var(--faint)] focus:border-[var(--accent)]"
-                />
-                <Button size="sm" disabled={savingCustom || !customName.trim()} onClick={() => void createCustomSubject()}>
-                  {savingCustom ? '…' : 'Salvar'}
-                </Button>
-                <button
-                  type="button"
-                  onClick={() => { setAddingCustom(false); setCustomName(''); }}
-                  className="text-xs text-[var(--muted)] hover:text-[var(--text)]"
-                >
-                  Cancelar
-                </button>
-              </div>
-            )}
-          </Card>
-        )}
+        {/* ===== Search + tree ===== */}
+        <div className="flex flex-col gap-3">
+          <div className="relative">
+            <SearchIcon
+              size={18}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--faint)]"
+            />
+            <input
+              type="search"
+              placeholder="Buscar assuntos…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="h-11 w-full rounded-[10px] border border-[var(--border-strong)] bg-[var(--surface)] pl-11 pr-3 text-sm outline-none placeholder:text-[var(--faint)] focus:border-[var(--accent)]"
+            />
+          </div>
 
-        {customSubjects.length === 0 && !addingCustom && (
-          <p className="text-xs text-[var(--faint)]">Nenhum assunto adicionado ainda.</p>
-        )}
+          {error ? (
+            <Card className="p-5 text-sm text-[var(--danger)]">{error}</Card>
+          ) : loading ? (
+            <div className="h-64 animate-pulse rounded-[var(--radius-lg)] bg-[var(--surface-2)]" />
+          ) : filtered.length === 0 ? (
+            <Card className="p-8 text-center text-sm text-[var(--muted)]">
+              {nodes.length === 0 ? 'Nenhum catálogo publicado ainda.' : 'Nenhum assunto encontrado.'}
+            </Card>
+          ) : (
+            <Card className="overflow-hidden">
+              <TreeView nodes={filtered} activeIds={active} onToggle={toggle} forceExpand={query.length > 0} />
+            </Card>
+          )}
+        </div>
       </div>
-
-      <div className="relative">
-        <SearchIcon
-          size={18}
-          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--faint)]"
-        />
-        <input
-          type="search"
-          placeholder="Buscar assuntos…"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="h-11 w-full rounded-[--radius-md] border border-[var(--border-strong)] bg-[var(--surface)] pl-10 pr-3 text-sm outline-none placeholder:text-[var(--faint)] focus:border-[var(--accent)]"
-        />
-      </div>
-
-      {error ? (
-        <Card className="p-5 text-sm text-[var(--danger)]">{error}</Card>
-      ) : loading ? (
-        <div className="h-64 animate-pulse rounded-[--radius-lg] bg-[var(--surface-2)]" />
-      ) : filtered.length === 0 ? (
-        <Card className="p-8 text-center text-sm text-[var(--muted)]">
-          {nodes.length === 0 ? 'Nenhum catálogo publicado ainda.' : 'Nenhum assunto encontrado.'}
-        </Card>
-      ) : (
-        <Card className="overflow-hidden">
-          <TreeView nodes={filtered} activeIds={active} onToggle={toggle} forceExpand={query.length > 0} />
-        </Card>
-      )}
     </div>
   );
 }

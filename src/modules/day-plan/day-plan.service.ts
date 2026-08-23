@@ -188,6 +188,32 @@ export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
 
     const existing = await repository.findPlan(userId, logicalDay);
     if (existing) {
+      const existingItems = await repository.getItems(existing.id);
+      if (existingItems.length > 0) {
+        return toView(existing.id, logicalDay, existingItems, names);
+      }
+
+      // Backfill plans created before onboarding completion.
+      const snapshot = await buildSnapshot(userId, logicalDay);
+      const generated = composePlan(snapshot);
+      if (generated.items.length > 0) {
+        await repository.insertItems(
+          generated.items.map((item) => ({
+            planId: existing.id,
+            subjectId: item.subjectId,
+            blocks: item.blocks,
+            origin: item.origin,
+            status: 'pending' as const,
+            factors: {
+              ...item.factors,
+              priority: item.priority,
+              effectiveAccuracy: item.effectiveAccuracy,
+              daysSinceReview: item.daysSinceReview,
+            } satisfies StoredPlanFactors,
+          })),
+        );
+      }
+
       return toView(existing.id, logicalDay, await repository.getItems(existing.id), names);
     }
 

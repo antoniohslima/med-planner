@@ -1,13 +1,21 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { ProgressBar } from '@/components/ui/ProgressBar';
 import { StudyChart } from '@/components/ui/StudyChart';
 import { cn } from '@/components/ui/cn';
-import { AlertIcon, ChevronDownIcon, ClockIcon } from '@/components/ui/icons';
+import {
+  AlertIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  ClockIcon,
+  LineChartIcon,
+  PlayIcon,
+} from '@/components/ui/icons';
 import { apiGet } from '@/lib/api-client';
 
 type ReviewStatus = 'onTrack' | 'overdue' | 'mandatory';
@@ -56,6 +64,17 @@ const statusLabel: Record<ReviewStatus, string> = {
   mandatory: 'Urgente',
 };
 
+/** Accuracy → semantic tone. */
+function accTone(pct: number): 'accent' | 'warning' | 'danger' {
+  if (pct >= 75) return 'accent';
+  if (pct >= 50) return 'warning';
+  return 'danger';
+}
+const accTextClass: Record<'accent' | 'warning' | 'danger', string> = {
+  accent: 'text-[var(--accent-text)]',
+  warning: 'text-[var(--warning-text)]',
+  danger: 'text-[var(--danger-text)]',
+};
 export default function ProgressPage() {
   const [data, setData] = useState<Overview | null>(null);
   const [history, setHistory] = useState<DayHistory[]>([]);
@@ -71,6 +90,8 @@ export default function ProgressPage() {
         ]);
         setData(overview);
         setHistory(hist.days);
+        // Expand the first area by default, matching the design.
+        if (overview.areas.length > 0) setOpen(overview.areas[0].areaId);
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Falha ao carregar progresso');
       }
@@ -79,103 +100,117 @@ export default function ProgressPage() {
   }, []);
 
   if (error) return <Card className="p-5 text-sm text-[var(--danger)]">{error}</Card>;
-  if (!data) return <div className="h-64 animate-pulse rounded-[--radius-lg] bg-[var(--surface-2)]" />;
+  if (!data) return <div className="mx-auto h-64 max-w-[1180px] animate-pulse rounded-[var(--radius-lg)] bg-[var(--surface-2)]" />;
 
   if (data.totalActiveSubjects === 0) {
-    return (
-      <Card className="p-8 text-center text-sm text-[var(--muted)]">
-        Nenhum progresso ainda. Ative assuntos e revise alguns blocos para ver sua cobertura aqui.
-      </Card>
-    );
+    return <ProgressEmptyState />;
   }
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-xl font-bold tracking-tight">Progresso</h1>
+    <div className="mx-auto flex max-w-[1180px] flex-col gap-6">
+      <h1 className="text-2xl font-bold tracking-[-0.02em]">Progresso</h1>
 
-      {history.length > 0 && (
-        <Card className="p-5">
-          <p className="mb-3 text-xs font-medium uppercase tracking-wide text-[var(--faint)]">
-            Últimos 7 dias
-          </p>
-          <StudyChart days={history} />
-        </Card>
-      )}
+      {/* Top: chart + summary/alert */}
+      <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+        {history.length > 0 ? (
+          <Card className="flex flex-col gap-4 p-5">
+            <span className="text-[0.9375rem] font-semibold">Blocos concluídos — últimos 7 dias</span>
+            <StudyChart days={history} />
+          </Card>
+        ) : (
+          <Card className="flex items-center justify-center p-5 text-sm text-[var(--muted)]">
+            Ainda sem histórico de blocos concluídos.
+          </Card>
+        )}
 
-      <Card className="flex items-center gap-4 p-5">
-        <span className="grid h-11 w-11 flex-none place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)]">
-          <ClockIcon size={22} />
-        </span>
-        <p className="text-sm leading-relaxed text-[var(--muted)]">
-          Revisando <strong className="text-[var(--text)]">{data.totalActiveSubjects}</strong> assuntos
-          a <strong className="text-[var(--text)]">{data.dailyGoalBlocks}</strong> blocos/dia — um ciclo completo leva cerca de{' '}
-          <strong className="tnum text-[var(--text)]">{data.estimatedCycleDays}</strong> dias.
-        </p>
-      </Card>
+        <div className="flex flex-col gap-4">
+          <Card className="flex items-start gap-3.5 p-5">
+            <span className="grid h-10 w-10 flex-none place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)]">
+              <ClockIcon size={22} />
+            </span>
+            <p className="text-sm leading-relaxed">
+              Revisando <b className="tnum">{data.totalActiveSubjects}</b> assuntos a{' '}
+              <b className="tnum">{data.dailyGoalBlocks}</b> blocos/dia — um ciclo completo leva cerca de{' '}
+              <b className="tnum">{data.estimatedCycleDays}</b> dias.
+            </p>
+          </Card>
 
-      {data.alerts.length > 0 && (
-        <Card className="border-[var(--warning)] bg-[var(--warning-soft)] p-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-[var(--warning)]">
-            <AlertIcon size={18} /> Atenção necessária
-          </div>
-          <ul className="mt-2 space-y-1 text-sm text-[var(--muted)]">
-            {data.alerts.map((alert) => (
-              <li key={alert}>{alert}</li>
-            ))}
-          </ul>
-        </Card>
-      )}
+          {data.alerts.length > 0 && (
+            <Card className="flex flex-col gap-2 border-[var(--warning-border)] bg-[var(--warning-soft)] p-5">
+              <div className="flex items-center gap-2">
+                <AlertIcon size={18} className="text-[var(--warning-text)]" />
+                <span className="text-sm font-bold text-[var(--warning-text)]">Atenção necessária</span>
+              </div>
+              <ul className="flex flex-col gap-1.5 text-[0.8125rem] leading-snug text-[var(--warning-text)]">
+                {data.alerts.map((alert) => (
+                  <li key={alert}>• {alert}</li>
+                ))}
+              </ul>
+            </Card>
+          )}
+        </div>
+      </div>
 
-      <div className="space-y-3">
+      {/* Per area */}
+      <h2 className="text-[1.0625rem] font-bold tracking-[-0.01em]">Por área</h2>
+      <div className="grid items-start gap-4 md:grid-cols-2">
         {data.areas.map((area) => {
           const expanded = open === area.areaId;
+          const pct = Math.round(area.effectiveAccuracy * 100);
+          const tone = accTone(pct);
+          const barPct =
+            area.subjectCount > 0 ? Math.round((area.reviewedCount / area.subjectCount) * 100) : 0;
           return (
             <Card key={area.areaId} className="overflow-hidden">
               <button
                 type="button"
                 onClick={() => setOpen(expanded ? null : area.areaId)}
-                className="w-full p-4 text-left"
+                className="flex w-full flex-col gap-2.5 p-4 text-left"
                 aria-expanded={expanded}
               >
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-medium">{area.name}</span>
-                  <span className="flex items-center gap-2">
-                    <span className="tnum text-sm font-semibold">
-                      {Math.round(area.effectiveAccuracy * 100)}%
-                    </span>
-                    <ChevronDownIcon
-                      size={18}
-                      className={cn(
-                        'text-[var(--faint)] transition-transform duration-200',
-                        expanded && 'rotate-180',
-                      )}
-                    />
+                  <span className="text-[0.9375rem] font-semibold">{area.name}</span>
+                  <span className="flex items-center gap-2.5">
+                    <span className={cn('tnum text-sm font-bold', accTextClass[tone])}>{pct}%</span>
+                    {expanded ? (
+                      <ChevronUpIcon size={18} className="text-[var(--muted)]" />
+                    ) : (
+                      <ChevronDownIcon size={18} className="text-[var(--muted)]" />
+                    )}
                   </span>
                 </div>
-                <div className="mt-3 flex items-center gap-3">
-                  <ProgressBar
-                    value={area.effectiveAccuracy * 100}
-                    aria-label={`${area.name} accuracy`}
-                  />
-                  <span className="tnum flex-none text-xs text-[var(--faint)]">
+                <div className="flex items-center gap-2.5">
+                  <div className="h-[7px] flex-1 overflow-hidden rounded-full bg-[var(--canvas)]">
+                    <div
+                      className={cn(
+                        'h-full rounded-full transition-[width] duration-500 ease-out',
+                        tone === 'accent'
+                          ? 'bg-[var(--accent)]'
+                          : tone === 'warning'
+                            ? 'bg-[var(--warning)]'
+                            : 'bg-[var(--danger)]',
+                      )}
+                      style={{ width: `${barPct}%` }}
+                    />
+                  </div>
+                  <span className="tnum flex-none text-xs text-[var(--muted)]">
                     {area.reviewedCount}/{area.subjectCount}
                   </span>
                 </div>
               </button>
 
-              {expanded && (
-                <ul className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
+              {expanded && area.subjects.length > 0 && (
+                <ul className="flex flex-col border-t border-[var(--border)] bg-[var(--surface-2)]">
                   {area.subjects.map((subject) => (
                     <li
                       key={subject.subjectId}
-                      className="flex items-center justify-between gap-3 px-4 py-3"
+                      className="flex items-center justify-between gap-3 border-t border-[var(--border)] px-4 py-3 first:border-t-0"
                     >
                       <span className="min-w-0">
-                        <span className="block truncate text-sm">{subject.name}</span>
-                        <span className="tnum mt-0.5 block text-xs text-[var(--faint)]">
-                          {Math.round(subject.effectiveAccuracy * 100)}% ·{' '}
-                          {subject.reviewCount} revisões
-                          {subject.daysSinceReview !== null && ` · ${subject.daysSinceReview}d atrás`}
+                        <span className="block truncate text-[0.8125rem] font-medium">{subject.name}</span>
+                        <span className="tnum mt-0.5 block text-[0.6875rem] text-[var(--faint)]">
+                          {Math.round(subject.effectiveAccuracy * 100)}% · {subject.reviewCount} revisões
+                          {subject.daysSinceReview !== null && ` · ${subject.daysSinceReview}d`}
                         </span>
                       </span>
                       <Badge tone={statusTone[subject.reviewStatus]}>
@@ -188,6 +223,66 @@ export default function ProgressPage() {
             </Card>
           );
         })}
+      </div>
+    </div>
+  );
+}
+
+/** Ghost bars for the placeholder chart shown before any study happens. */
+const GHOST_WEEK: { label: string; h: number }[] = [
+  { label: 'seg', h: 46 },
+  { label: 'ter', h: 88 },
+  { label: 'qua', h: 62 },
+  { label: 'qui', h: 104 },
+  { label: 'sex', h: 74 },
+  { label: 'sáb', h: 120 },
+  { label: 'hoje', h: 54 },
+];
+
+function ProgressEmptyState() {
+  return (
+    <div className="mx-auto flex max-w-[1180px] flex-col gap-6">
+      <h1 className="text-2xl font-bold tracking-[-0.02em]">Progresso</h1>
+
+      {/* Ghost chart */}
+      <Card className="flex flex-col gap-4 p-5">
+        <span className="text-[0.9375rem] font-semibold text-[var(--faint)]">
+          Blocos concluídos — últimos 7 dias
+        </span>
+        <div className="flex h-[150px] items-end justify-between gap-3.5">
+          {GHOST_WEEK.map((g) => (
+            <div key={g.label} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
+              <div
+                className="w-full max-w-[44px] rounded-t-[7px] bg-[repeating-linear-gradient(135deg,var(--canvas),var(--canvas)_6px,var(--surface-2)_6px,var(--surface-2)_12px)]"
+                style={{ height: `${g.h}px` }}
+              />
+              <span className="text-xs text-[var(--faint)]">{g.label}</span>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      {/* Centered empty message */}
+      <div className="rise flex items-center justify-center px-6 py-8">
+        <div className="flex max-w-[440px] flex-col items-center gap-4 text-center">
+          <span className="grid h-20 w-20 place-items-center rounded-[22px] border border-[var(--accent-border)] bg-[var(--accent-soft)]">
+            <LineChartIcon size={40} strokeWidth={1.8} className="text-[var(--accent)]" />
+          </span>
+          <div className="flex flex-col gap-2">
+            <h2 className="text-[1.375rem] font-bold tracking-[-0.02em]">
+              Ainda sem progresso para mostrar
+            </h2>
+            <p className="text-[0.9375rem] leading-relaxed text-[var(--muted)]">
+              Conclua seus primeiros blocos de estudo e o Pulso passa a acompanhar sua precisão,
+              ritmo e sequência por aqui.
+            </p>
+          </div>
+          <Link href="/" className="mt-1">
+            <Button size="lg">
+              <PlayIcon size={17} /> Começar a estudar
+            </Button>
+          </Link>
+        </div>
       </div>
     </div>
   );

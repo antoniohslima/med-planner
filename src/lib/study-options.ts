@@ -9,17 +9,17 @@ export interface JourneyStage {
 }
 
 export const JOURNEY_STAGES: JourneyStage[] = [
-  { value: 'exploring', label: 'Just exploring', description: 'Getting a feel for the material.' },
-  { value: 'dedicated', label: 'In the thick of it', description: 'Studying most days.' },
-  { value: 'final', label: 'Final stretch', description: 'The exam is close.' },
+  { value: 'exploring', label: 'Só explorando', description: 'Conhecendo o material.' },
+  { value: 'dedicated', label: 'No ritmo', description: 'Estudando quase todos os dias.' },
+  { value: 'final', label: 'Reta final', description: 'A prova está próxima.' },
 ];
 
 export const TIMEZONES: { value: string; label: string }[] = [
   { value: 'America/Sao_Paulo', label: 'São Paulo (BRT)' },
   { value: 'America/Manaus', label: 'Manaus (AMT)' },
-  { value: 'America/New_York', label: 'New York (ET)' },
-  { value: 'Europe/Lisbon', label: 'Lisbon (WET)' },
-  { value: 'Europe/London', label: 'London (GMT)' },
+  { value: 'America/New_York', label: 'Nova Iorque (ET)' },
+  { value: 'Europe/Lisbon', label: 'Lisboa (WET)' },
+  { value: 'Europe/London', label: 'Londres (GMT)' },
   { value: 'UTC', label: 'UTC' },
 ];
 

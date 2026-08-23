@@ -41,7 +41,7 @@ export function Modal({ open, onClose, title, children, footer }: ModalProps) {
     >
       <button
         type="button"
-        aria-label="Close"
+        aria-label="Fechar"
         onClick={onClose}
         className="absolute inset-0 bg-[color-mix(in_srgb,var(--canvas)_70%,transparent)] backdrop-blur-sm"
       />
@@ -56,7 +56,7 @@ export function Modal({ open, onClose, title, children, footer }: ModalProps) {
             type="button"
             onClick={onClose}
             className="grid h-8 w-8 place-items-center rounded-full text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
-            aria-label="Close"
+            aria-label="Fechar"
           >
             <XIcon size={18} />
           </button>

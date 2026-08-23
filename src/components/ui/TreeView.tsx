@@ -3,7 +3,20 @@
 import { useState } from 'react';
 
 import { cn } from './cn';
-import { ChevronRightIcon, CheckIcon } from './icons';
+import { ChevronRightIcon } from './icons';
+
+function Toggle({ checked }: { checked: boolean }) {
+  return (
+    <span
+      className={cn(
+        'relative inline-flex h-[22px] w-10 flex-none items-center rounded-full p-[3px] transition-colors',
+        checked ? 'justify-end bg-[var(--accent)]' : 'justify-start bg-[var(--border-strong)]',
+      )}
+    >
+      <span className="h-4 w-4 rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.2)]" />
+    </span>
+  );
+}
 
 export interface TreeNodeData {
   id: string;
@@ -50,26 +63,21 @@ function Row({
         <button
           type="button"
           onClick={() => onToggle(node.id, !checked)}
-          className="flex w-full items-center gap-3 py-2 pr-3 text-left text-sm transition-colors hover:bg-[var(--surface-2)]"
+          className={cn(
+            'flex w-full items-center gap-3 py-2.5 pr-4 text-left text-sm transition-colors hover:bg-[var(--surface-2)]',
+            depth > 0 && 'border-l-[3px] border-[var(--accent-soft)]',
+          )}
           style={pad}
-          aria-pressed={checked}
+          role="switch"
+          aria-checked={checked}
         >
-          <span
-            className={cn(
-              'grid h-5 w-5 flex-none place-items-center rounded-[6px] border transition-colors',
-              checked
-                ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-contrast)]'
-                : 'border-[var(--border-strong)] bg-[var(--surface)] text-transparent',
-            )}
-          >
-            <CheckIcon size={14} />
-          </span>
           <span className={cn('flex-1', checked ? 'text-[var(--text)]' : 'text-[var(--muted)]')}>
             {node.name}
           </span>
           {typeof node.weight === 'number' && (
             <span className="tnum flex-none text-xs text-[var(--faint)]">w{node.weight}</span>
           )}
+          <Toggle checked={checked} />
         </button>
       </li>
     );
@@ -80,18 +88,18 @@ function Row({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-2 py-2 pr-3 text-left transition-colors hover:bg-[var(--surface-2)]"
+        className="flex w-full items-center gap-2.5 bg-[var(--surface-2)] py-3 pr-4 text-left transition-colors hover:brightness-[0.98]"
         style={pad}
         aria-expanded={expanded}
       >
         <ChevronRightIcon
           size={16}
           className={cn(
-            'flex-none text-[var(--faint)] transition-transform duration-200',
+            'flex-none text-[var(--muted)] transition-transform duration-200',
             expanded && 'rotate-90',
           )}
         />
-        <span className="flex-1 text-sm font-medium text-[var(--text)]">{node.name}</span>
+        <span className="flex-1 text-sm font-semibold text-[var(--text)]">{node.name}</span>
         <span className="tnum flex-none text-xs text-[var(--faint)]">{subjectCount(node)}</span>
       </button>
       {expanded && node.children.length > 0 && (

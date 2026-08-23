@@ -81,11 +81,12 @@ export default function PreferencesPage() {
 
   const areaName = (id: string) => areas.find((a) => a.id === id)?.name ?? id;
 
-  if (loading) return <div className="h-72 animate-pulse rounded-[--radius-lg] bg-[var(--surface-2)]" />;
+  if (loading)
+    return <div className="mx-auto h-72 max-w-[720px] animate-pulse rounded-[var(--radius-lg)] bg-[var(--surface-2)]" />;
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-xl font-bold tracking-tight">Ajustes</h1>
+    <div className="mx-auto flex max-w-[720px] flex-col gap-5">
+      <h1 className="text-2xl font-bold tracking-[-0.02em]">Ajustes</h1>
 
       <Card className="p-5">
         <div className="flex items-baseline justify-between">
