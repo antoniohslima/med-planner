@@ -82,7 +82,7 @@ export default function PreferencesPage() {
   const areaName = (id: string) => areas.find((a) => a.id === id)?.name ?? id;
 
   if (loading)
-    return <div className="mx-auto h-72 max-w-[720px] animate-pulse rounded-[var(--radius-lg)] bg-[var(--surface-2)]" />;
+    return <div className="shimmer mx-auto h-72 max-w-[720px] rounded-[var(--radius-lg)]" />;
 
   return (
     <div className="mx-auto flex max-w-[720px] flex-col gap-5">
@@ -106,7 +106,7 @@ export default function PreferencesPage() {
           step={DAILY_GOAL_STEP}
           value={dailyGoal}
           onChange={(e) => setDailyGoal(Number(e.target.value))}
-          className="mt-4 w-full accent-[var(--accent)]"
+          className="mt-4 w-full cursor-pointer accent-[var(--accent)]"
         />
         <div className="mt-1 flex justify-between text-xs text-[var(--faint)]">
           <span>{DAILY_GOAL_MIN}</span>
@@ -147,7 +147,7 @@ export default function PreferencesPage() {
           id="timezone"
           value={timezone}
           onChange={(e) => setTimezone(e.target.value)}
-          className="mt-3 h-11 w-full rounded-[--radius-md] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm outline-none focus:border-[var(--accent)]"
+          className="mt-3 h-11 w-full cursor-pointer rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm outline-none transition-[border-color,box-shadow] duration-[var(--duration-fast)] hover:border-[var(--text)]/25 focus:border-[var(--accent)] focus:shadow-[var(--ring)]"
         >
           {TIMEZONES.map((tz) => (
             <option key={tz.value} value={tz.value}>
@@ -161,8 +161,14 @@ export default function PreferencesPage() {
         <Button onClick={save} disabled={status === 'saving'}>
           {status === 'saving' ? 'Salvando…' : 'Salvar'}
         </Button>
-        {status === 'saved' && <span className="text-sm text-[var(--success)]">Salvo ✓</span>}
-        {status === 'error' && <span className="text-sm text-[var(--danger)]">Não foi possível salvar</span>}
+        {status === 'saved' && (
+          <span className="rise-sm inline-flex items-center gap-1.5 text-sm font-medium text-[var(--success-text)]">
+            <CheckIcon size={16} strokeWidth={3} /> Salvo
+          </span>
+        )}
+        {status === 'error' && (
+          <span className="rise-sm text-sm text-[var(--danger)]">Não foi possível salvar</span>
+        )}
       </div>
 
       <Modal
@@ -182,17 +188,25 @@ export default function PreferencesPage() {
                 <button
                   type="button"
                   onClick={() => toggleArea(area.id)}
-                  className="flex w-full items-center gap-3 rounded-[--radius-md] px-2 py-2.5 text-left text-sm transition-colors hover:bg-[var(--surface-2)]"
+                  aria-pressed={selected}
+                  className="group flex w-full items-center gap-3 rounded-[var(--radius-md)] px-2 py-2.5 text-left text-sm cursor-pointer transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:bg-[var(--surface-2)] focus-visible:outline-none focus-visible:bg-[var(--surface-2)]"
                 >
                   <span
                     className={cn(
-                      'grid h-5 w-5 flex-none place-items-center rounded-[6px] border transition-colors',
+                      'grid h-5 w-5 flex-none place-items-center rounded-[6px] border transition-[background-color,border-color,transform] duration-[var(--duration-base)] ease-[var(--ease-out)]',
                       selected
-                        ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-contrast)]'
-                        : 'border-[var(--border-strong)] text-transparent',
+                        ? 'scale-100 border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-contrast)]'
+                        : 'border-[var(--border-strong)] text-transparent group-hover:border-[var(--muted)]',
                     )}
                   >
-                    <CheckIcon size={14} />
+                    <CheckIcon
+                      size={14}
+                      strokeWidth={3}
+                      className={cn(
+                        'transition-transform duration-[var(--duration-base)] ease-[var(--ease-out)]',
+                        selected ? 'scale-100' : 'scale-0',
+                      )}
+                    />
                   </span>
                   {area.name}
                 </button>

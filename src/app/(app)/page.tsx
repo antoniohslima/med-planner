@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { ProgressBar } from '@/components/ui/ProgressBar';
 import { cn } from '@/components/ui/cn';
 import {
   CalendarPlusIcon,
@@ -139,7 +140,7 @@ export default function DayPlanPage() {
           <span className="text-[0.8125rem] text-[var(--muted)]">{formatLongDay(logicalDay)}</span>
           <h1 className="text-2xl font-bold tracking-[-0.02em]">Plano do dia</h1>
         </div>
-        <div className="flex items-center gap-2.5 rounded-[10px] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3.5 py-2">
+        <div className="flex items-center gap-2.5 rounded-[10px] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3.5 py-2 transition-shadow duration-[var(--duration-base)] hover:shadow-[var(--shadow-1)]">
           <FlameIcon size={18} className="text-[var(--accent)]" />
           <span className="tnum text-sm font-semibold text-[var(--accent-text)]">
             Sequência de {streak.currentStreak} {streak.currentStreak === 1 ? 'dia' : 'dias'}
@@ -160,17 +161,18 @@ export default function DayPlanPage() {
                   type="button"
                   onClick={() => void undo()}
                   disabled={busy}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)] transition-colors hover:text-[var(--text)]"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)] cursor-pointer transition-colors duration-[var(--duration-fast)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:text-[var(--text)]"
                 >
                   <UndoIcon size={15} /> Desfazer
                 </button>
               )}
             </div>
 
-            <ul className="flex flex-col gap-2.5">
-              {visible.map((item) => (
+            <ul className="stagger-children flex flex-col gap-2.5">
+              {visible.map((item, idx) => (
                 <PlanItemCard
                   key={item.id}
+                  index={idx}
                   item={item}
                   active={activeId === item.id}
                   busy={busy}
@@ -222,12 +224,12 @@ function StreakCard({ streak, plan }: { streak: DayOpen['streak']; plan: DayOpen
           </span>
           <span className="tnum text-[var(--muted)]">{pct}%</span>
         </div>
-        <div className="h-2 overflow-hidden rounded-full bg-[var(--canvas)]">
-          <div
-            className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-500 ease-out"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
+        <ProgressBar
+          value={pct}
+          className="h-2"
+          animated={pct > 0 && pct < 100}
+          aria-label={`Progresso do dia: ${pct}%`}
+        />
       </div>
 
       {streak.freezeStock > 0 && (
@@ -263,7 +265,12 @@ function CompletionCard({
         done ? 'rise border-[var(--accent-border)]' : 'border-[var(--border)]',
       )}
     >
-      <span className="grid h-14 w-14 place-items-center rounded-full bg-[var(--accent-soft)]">
+      <span
+        className={cn(
+          'grid h-14 w-14 place-items-center rounded-full bg-[var(--accent-soft)]',
+          done && 'scale-in',
+        )}
+      >
         <CheckIcon size={30} strokeWidth={2.6} className="text-[var(--accent)]" />
       </span>
       <span className="text-[1.125rem] font-bold tracking-[-0.02em]">{heading}</span>
@@ -274,6 +281,7 @@ function CompletionCard({
 
 function PlanItemCard({
   item,
+  index,
   active,
   busy,
   onOpen,
@@ -281,6 +289,7 @@ function PlanItemCard({
   onAction,
 }: {
   item: PlanItem;
+  index: number;
   active: boolean;
   busy: boolean;
   onOpen: () => void;
@@ -289,27 +298,34 @@ function PlanItemCard({
 }) {
   const done = item.status === 'done';
   const accuracyPct = Math.round(item.effectiveAccuracy * 100);
+  const style = { '--i': Math.min(index, 6) } as CSSProperties;
 
   return (
-    <li>
+    <li style={style}>
       <Card
         className={cn(
-          'overflow-hidden transition-[border-color,box-shadow]',
-          done && 'opacity-60',
-          active && !done && 'border-[var(--accent)] shadow-[0_4px_12px_rgba(22,163,74,0.12)]',
+          'overflow-hidden transition-[border-color,box-shadow,transform] duration-[var(--duration-base)] ease-[var(--ease-out)]',
+          done && 'opacity-70',
+          !done && 'hover:shadow-[var(--shadow-1)]',
+          active && !done && 'border-[var(--accent)] shadow-[0_6px_20px_rgba(22,163,74,0.14)]',
         )}
       >
         <button
           type="button"
           onClick={done ? undefined : onOpen}
           disabled={done}
-          className="flex w-full items-center gap-3.5 p-4 text-left"
+          aria-expanded={active}
+          className={cn(
+            'flex w-full items-center gap-3.5 p-4 text-left',
+            !done && 'cursor-pointer',
+            'focus-visible:outline-none focus-visible:bg-[var(--surface-2)]',
+          )}
         >
           <span
             className={cn(
-              'grid h-11 w-11 flex-none place-items-center rounded-[8px]',
+              'grid h-11 w-11 flex-none place-items-center rounded-[8px] transition-[background-color,color,transform] duration-[var(--duration-base)] ease-[var(--ease-out)]',
               done
-                ? 'rounded-full bg-[var(--accent)] text-white'
+                ? 'scale-in rounded-full bg-[var(--accent)] text-white shadow-[var(--shadow-accent)]'
                 : 'bg-[var(--accent-soft)] text-[var(--accent-text)]',
             )}
           >
@@ -333,42 +349,45 @@ function PlanItemCard({
           {done && <span className="text-sm font-semibold text-[var(--accent-text)]">Feito</span>}
         </button>
 
-        {active && !done && (
-          <div className="flex flex-col gap-3 border-t border-[var(--border)] bg-[var(--surface-2)] p-4">
-            <p className="text-[0.8125rem] font-semibold">Quantas de 5 corretas?</p>
-            <div className="flex gap-2">
-              {SCORES.map((score) => (
+        {/* Reveal panel — grid-template-rows animates from 0 to intrinsic height. */}
+        <div className="reveal" data-open={active && !done ? 'true' : 'false'}>
+          <div>
+            <div className="flex flex-col gap-3 border-t border-[var(--border)] bg-[var(--surface-2)] p-4">
+              <p className="text-[0.8125rem] font-semibold">Quantas de 5 corretas?</p>
+              <div className="flex gap-2">
+                {SCORES.map((score) => (
+                  <button
+                    key={score}
+                    type="button"
+                    disabled={busy}
+                    onClick={() => onScore(score)}
+                    className="tnum flex h-[46px] flex-1 items-center justify-center rounded-[9px] border border-[var(--border-strong)] bg-[var(--surface)] text-[1.0625rem] font-semibold cursor-pointer transition-[background-color,border-color,color,transform,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:-translate-y-[1px] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)] hover:shadow-[var(--shadow-1)] active:scale-95 active:duration-[var(--duration-instant)] disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:shadow-[var(--ring)]"
+                  >
+                    {score}
+                  </button>
+                ))}
+              </div>
+              <div className="flex justify-end gap-5 text-[0.8125rem]">
                 <button
-                  key={score}
                   type="button"
                   disabled={busy}
-                  onClick={() => onScore(score)}
-                  className="tnum flex h-[46px] flex-1 items-center justify-center rounded-[9px] border border-[var(--border-strong)] bg-[var(--surface)] text-[1.0625rem] font-semibold transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)] active:scale-95 disabled:opacity-50"
+                  onClick={() => onAction('defer')}
+                  className="link-underline font-medium text-[var(--muted)] cursor-pointer transition-colors duration-[var(--duration-fast)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:text-[var(--text)]"
                 >
-                  {score}
+                  Adiar
                 </button>
-              ))}
-            </div>
-            <div className="flex justify-end gap-5 text-[0.8125rem]">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => onAction('defer')}
-                className="font-medium text-[var(--muted)] transition-colors hover:text-[var(--text)]"
-              >
-                Adiar
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => onAction('discard')}
-                className="font-medium text-[var(--muted)] transition-colors hover:text-[var(--danger)]"
-              >
-                Pular hoje
-              </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => onAction('discard')}
+                  className="link-underline font-medium text-[var(--muted)] cursor-pointer transition-colors duration-[var(--duration-fast)] hover:text-[var(--danger)] focus-visible:outline-none focus-visible:text-[var(--danger)]"
+                >
+                  Pular hoje
+                </button>
+              </div>
             </div>
           </div>
-        )}
+        </div>
       </Card>
     </li>
   );
@@ -413,14 +432,18 @@ function EmptyState({ onboarded }: { onboarded: boolean }) {
 function PlanSkeleton() {
   return (
     <div className="mx-auto flex max-w-[1180px] flex-col gap-6">
-      <div className="h-10 w-56 animate-pulse rounded-[var(--radius)] bg-[var(--surface-2)]" />
+      <div className="shimmer h-10 w-56 rounded-[var(--radius)]" />
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-        <div className="flex flex-col gap-2.5">
+        <div className="stagger-children flex flex-col gap-2.5">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-[76px] animate-pulse rounded-[var(--radius-lg)] bg-[var(--surface-2)]" />
+            <div
+              key={i}
+              style={{ ['--i' as string]: i }}
+              className="shimmer h-[76px] rounded-[var(--radius-lg)]"
+            />
           ))}
         </div>
-        <div className="order-first h-40 animate-pulse rounded-[var(--radius-lg)] bg-[var(--surface-2)] lg:order-none" />
+        <div className="shimmer order-first h-40 rounded-[var(--radius-lg)] lg:order-none" />
       </div>
     </div>
   );

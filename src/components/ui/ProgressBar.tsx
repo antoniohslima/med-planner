@@ -7,6 +7,8 @@ export interface ProgressBarProps {
   max?: number;
   tone?: Tone;
   className?: string;
+  /** Adds a subtle shimmer sweep on the filled portion. */
+  animated?: boolean;
   'aria-label'?: string;
 }
 
@@ -22,6 +24,7 @@ export function ProgressBar({
   max = 100,
   tone = 'accent',
   className,
+  animated = false,
   'aria-label': ariaLabel,
 }: ProgressBarProps) {
   const pct = max <= 0 ? 0 : Math.min(100, Math.max(0, (value / max) * 100));
@@ -35,9 +38,25 @@ export function ProgressBar({
       aria-label={ariaLabel}
     >
       <div
-        className={cn('h-full rounded-full transition-[width] duration-500 ease-out', fills[tone])}
+        className={cn(
+          'relative h-full rounded-full transition-[width] duration-[var(--duration-slow)] ease-[var(--ease-out)]',
+          fills[tone],
+        )}
         style={{ width: `${pct}%` }}
-      />
+      >
+        {animated && pct > 0 && (
+          <span
+            aria-hidden
+            className="absolute inset-0 rounded-full opacity-70"
+            style={{
+              backgroundImage:
+                'linear-gradient(100deg, transparent 30%, rgba(255,255,255,0.55) 50%, transparent 70%)',
+              backgroundSize: '200% 100%',
+              animation: 'shimmer 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite',
+            }}
+          />
+        )}
+      </div>
     </div>
   );
 }

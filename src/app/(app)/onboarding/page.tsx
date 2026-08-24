@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
+import { Button } from '@/components/ui/Button';
 import { cn } from '@/components/ui/cn';
 import { ActivityIcon, ArrowLeftIcon, CheckIcon, ClockIcon } from '@/components/ui/icons';
 import { apiGet, apiSend } from '@/lib/api-client';
@@ -85,11 +86,14 @@ export default function OnboardingPage() {
             type="button"
             onClick={() => router.push('/')}
             aria-label="Voltar para o início"
-            className="grid h-8 w-8 flex-none place-items-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+            className="group grid h-9 w-9 flex-none place-items-center rounded-full text-[var(--muted)] cursor-pointer transition-[background-color,color] duration-[var(--duration-fast)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:shadow-[var(--ring)]"
           >
-            <ArrowLeftIcon size={18} />
+            <ArrowLeftIcon
+              size={18}
+              className="transition-transform duration-[var(--duration-base)] ease-[var(--ease-out)] group-hover:-translate-x-[2px]"
+            />
           </button>
-          <span className="grid h-7 w-7 flex-none place-items-center rounded-[8px] bg-[var(--accent)] text-white">
+          <span className="grid h-7 w-7 flex-none place-items-center rounded-[8px] bg-[var(--accent)] text-white shadow-[var(--shadow-accent)]">
             <ActivityIcon size={17} strokeWidth={2.6} />
           </span>
           <span className="text-base font-bold tracking-[-0.02em]">Pulso</span>
@@ -98,8 +102,9 @@ export default function OnboardingPage() {
               <div
                 key={i}
                 className={cn(
-                  'h-[5px] flex-1 rounded-full transition-colors duration-300',
-                  i <= step ? 'bg-[var(--accent)]' : 'bg-[var(--canvas)]',
+                  'h-[5px] flex-1 origin-left rounded-full bg-[var(--canvas)]',
+                  'transition-[background-color,transform] duration-[var(--duration-slow)] ease-[var(--ease-out)]',
+                  i <= step && 'bg-[var(--accent)] scale-x-100',
                 )}
               />
             ))}
@@ -118,38 +123,43 @@ export default function OnboardingPage() {
         {/* Step body */}
         <div key={`body-${step}`} className="rise">
           {step === 0 && (
-            <div className="flex flex-col gap-3">
-              {JOURNEY_STAGES.map((stage) => {
+            <div className="stagger-children flex flex-col gap-3">
+              {JOURNEY_STAGES.map((stage, i) => {
                 const selected = journeyStage === stage.value;
                 return (
                   <button
                     key={stage.value}
                     type="button"
                     onClick={() => setJourneyStage(stage.value)}
+                    style={{ ['--i' as string]: i }}
+                    aria-pressed={selected}
                     className={cn(
-                      'flex w-full items-start gap-3.5 rounded-[14px] border p-4 text-left transition-colors',
+                      'flex w-full items-start gap-3.5 rounded-[14px] border p-4 text-left cursor-pointer',
+                      'transition-[background-color,border-color,transform,box-shadow] duration-[var(--duration-base)] ease-[var(--ease-out)]',
+                      'focus-visible:outline-none focus-visible:shadow-[var(--ring)]',
                       selected
-                        ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                        : 'border-[var(--border-strong)] bg-[var(--surface)] hover:bg-[var(--surface-2)]',
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] shadow-[var(--shadow-1)]'
+                        : 'border-[var(--border-strong)] bg-[var(--surface)] hover:-translate-y-[1px] hover:border-[var(--text)]/20 hover:bg-[var(--surface-2)] hover:shadow-[var(--shadow-1)]',
                     )}
                   >
                     <span
                       className={cn(
-                        'mt-0.5 grid h-[22px] w-[22px] flex-none place-items-center rounded-full border-2 transition-colors',
+                        'mt-0.5 grid h-[22px] w-[22px] flex-none place-items-center rounded-full border-2',
+                        'transition-[border-color,background-color] duration-[var(--duration-base)]',
                         selected ? 'border-[var(--accent)]' : 'border-[var(--border-strong)]',
                       )}
                     >
                       <span
                         className={cn(
-                          'h-[11px] w-[11px] rounded-full transition-colors',
-                          selected ? 'bg-[var(--accent)]' : 'bg-transparent',
+                          'h-[11px] w-[11px] rounded-full transition-transform duration-[var(--duration-base)] ease-[var(--ease-out)]',
+                          selected ? 'scale-100 bg-[var(--accent)]' : 'scale-0 bg-[var(--accent)]',
                         )}
                       />
                     </span>
                     <span className="flex flex-col gap-0.5">
                       <span
                         className={cn(
-                          'text-[0.9375rem] font-semibold',
+                          'text-[0.9375rem] font-semibold transition-colors duration-[var(--duration-fast)]',
                           selected ? 'text-[var(--accent-text)]' : 'text-[var(--text)]',
                         )}
                       >
@@ -182,7 +192,7 @@ export default function OnboardingPage() {
                   step={DAILY_GOAL_STEP}
                   value={dailyGoal}
                   onChange={(e) => setDailyGoal(Number(e.target.value))}
-                  className="w-full accent-[var(--accent)]"
+                  className="w-full cursor-pointer accent-[var(--accent)]"
                   aria-label="Meta diária de questões"
                 />
                 <div className="tnum flex justify-between text-xs text-[var(--faint)]">
@@ -202,19 +212,29 @@ export default function OnboardingPage() {
                   <button
                     key={area.id}
                     type="button"
+                    aria-pressed={selected}
                     onClick={() =>
                       setFocusAreas((prev) =>
                         prev.includes(area.id) ? prev.filter((a) => a !== area.id) : [...prev, area.id],
                       )
                     }
                     className={cn(
-                      'inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition-colors',
+                      'inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold cursor-pointer',
+                      'transition-[background-color,border-color,color,transform,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+                      'focus-visible:outline-none focus-visible:shadow-[var(--ring)]',
+                      'active:scale-95',
                       selected
-                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
-                        : 'border-[var(--border-strong)] text-[var(--muted)] hover:bg-[var(--surface-2)]',
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)] shadow-[var(--shadow-1)]'
+                        : 'border-[var(--border-strong)] text-[var(--muted)] hover:-translate-y-[1px] hover:border-[var(--text)]/25 hover:bg-[var(--surface-2)] hover:text-[var(--text)] hover:shadow-[var(--shadow-1)]',
                     )}
                   >
-                    {selected && <CheckIcon size={15} strokeWidth={3} className="text-[var(--accent)]" />}
+                    {selected && (
+                      <CheckIcon
+                        size={15}
+                        strokeWidth={3}
+                        className="scale-in text-[var(--accent)]"
+                      />
+                    )}
                     {area.name}
                   </button>
                 );
@@ -231,7 +251,7 @@ export default function OnboardingPage() {
                 id="timezone"
                 value={timezone}
                 onChange={(e) => setTimezone(e.target.value)}
-                className="h-12 w-full rounded-[10px] border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 text-sm outline-none focus:border-[var(--accent)]"
+                className="h-12 w-full cursor-pointer rounded-[10px] border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 text-sm outline-none transition-[border-color,box-shadow] duration-[var(--duration-fast)] hover:border-[var(--text)]/25 focus:border-[var(--accent)] focus:shadow-[var(--ring)]"
               >
                 {TIMEZONES.map((tz) => (
                   <option key={tz.value} value={tz.value}>
@@ -253,34 +273,26 @@ export default function OnboardingPage() {
         {/* Footer */}
         <div className="flex items-center justify-between">
           {step > 0 ? (
-            <button
-              type="button"
-              onClick={() => setStep((s) => s - 1)}
-              className="flex h-11 items-center rounded-[11px] px-5 text-[0.9375rem] font-semibold text-[var(--muted)] transition-colors hover:text-[var(--text)]"
-            >
+            <Button variant="ghost" size="lg" onClick={() => setStep((s) => s - 1)}>
               Voltar
-            </button>
+            </Button>
           ) : (
             <span />
           )}
           {isLast ? (
-            <button
-              type="button"
-              onClick={finish}
-              disabled={busy || !journeyStage}
-              className="flex h-11 items-center rounded-[11px] bg-[var(--accent)] px-7 text-[0.9375rem] font-semibold text-white shadow-[0_2px_6px_rgba(22,163,74,0.3)] transition-[background-color,transform] hover:bg-[var(--accent-hover)] active:translate-y-px disabled:opacity-50"
-            >
+            <Button variant="primary" size="lg" onClick={finish} disabled={busy || !journeyStage} className="px-7">
               {busy ? 'Configurando…' : 'Começar'}
-            </button>
+            </Button>
           ) : (
-            <button
-              type="button"
+            <Button
+              variant="primary"
+              size="lg"
               onClick={() => setStep((s) => s + 1)}
               disabled={!canAdvance}
-              className="flex h-11 items-center rounded-[11px] bg-[var(--accent)] px-7 text-[0.9375rem] font-semibold text-white shadow-[0_2px_6px_rgba(22,163,74,0.3)] transition-[background-color,transform] hover:bg-[var(--accent-hover)] active:translate-y-px disabled:opacity-50"
+              className="px-7"
             >
               Continuar
-            </button>
+            </Button>
           )}
         </div>
       </div>

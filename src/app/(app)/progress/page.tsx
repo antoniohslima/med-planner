@@ -11,7 +11,6 @@ import { cn } from '@/components/ui/cn';
 import {
   AlertIcon,
   ChevronDownIcon,
-  ChevronUpIcon,
   ClockIcon,
   LineChartIcon,
   PlayIcon,
@@ -100,7 +99,7 @@ export default function ProgressPage() {
   }, []);
 
   if (error) return <Card className="p-5 text-sm text-[var(--danger)]">{error}</Card>;
-  if (!data) return <div className="mx-auto h-64 max-w-[1180px] animate-pulse rounded-[var(--radius-lg)] bg-[var(--surface-2)]" />;
+  if (!data) return <div className="shimmer mx-auto h-64 max-w-[1180px] rounded-[var(--radius-lg)]" />;
 
   if (data.totalActiveSubjects === 0) {
     return <ProgressEmptyState />;
@@ -153,74 +152,88 @@ export default function ProgressPage() {
 
       {/* Per area */}
       <h2 className="text-[1.0625rem] font-bold tracking-[-0.01em]">Por área</h2>
-      <div className="grid items-start gap-4 md:grid-cols-2">
-        {data.areas.map((area) => {
+      <div className="stagger-children grid items-start gap-4 md:grid-cols-2">
+        {data.areas.map((area, i) => {
           const expanded = open === area.areaId;
           const pct = Math.round(area.effectiveAccuracy * 100);
           const tone = accTone(pct);
           const barPct =
             area.subjectCount > 0 ? Math.round((area.reviewedCount / area.subjectCount) * 100) : 0;
           return (
-            <Card key={area.areaId} className="overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setOpen(expanded ? null : area.areaId)}
-                className="flex w-full flex-col gap-2.5 p-4 text-left"
-                aria-expanded={expanded}
+            <div key={area.areaId} style={{ ['--i' as string]: Math.min(i, 6) }}>
+              <Card
+                className={cn(
+                  'overflow-hidden transition-[border-color,box-shadow] duration-[var(--duration-base)]',
+                  expanded
+                    ? 'border-[var(--border-strong)] shadow-[var(--shadow-1)]'
+                    : 'hover:shadow-[var(--shadow-1)]',
+                )}
               >
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-[0.9375rem] font-semibold">{area.name}</span>
-                  <span className="flex items-center gap-2.5">
-                    <span className={cn('tnum text-sm font-bold', accTextClass[tone])}>{pct}%</span>
-                    {expanded ? (
-                      <ChevronUpIcon size={18} className="text-[var(--muted)]" />
-                    ) : (
-                      <ChevronDownIcon size={18} className="text-[var(--muted)]" />
-                    )}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <div className="h-[7px] flex-1 overflow-hidden rounded-full bg-[var(--canvas)]">
-                    <div
-                      className={cn(
-                        'h-full rounded-full transition-[width] duration-500 ease-out',
-                        tone === 'accent'
-                          ? 'bg-[var(--accent)]'
-                          : tone === 'warning'
-                            ? 'bg-[var(--warning)]'
-                            : 'bg-[var(--danger)]',
-                      )}
-                      style={{ width: `${barPct}%` }}
-                    />
+                <button
+                  type="button"
+                  onClick={() => setOpen(expanded ? null : area.areaId)}
+                  className="group flex w-full flex-col gap-2.5 p-4 text-left cursor-pointer transition-colors duration-[var(--duration-fast)] hover:bg-[var(--surface-2)] focus-visible:outline-none focus-visible:bg-[var(--surface-2)]"
+                  aria-expanded={expanded}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[0.9375rem] font-semibold">{area.name}</span>
+                    <span className="flex items-center gap-2.5">
+                      <span className={cn('tnum text-sm font-bold', accTextClass[tone])}>{pct}%</span>
+                      <ChevronDownIcon
+                        size={18}
+                        className={cn(
+                          'text-[var(--muted)] transition-transform duration-[var(--duration-base)] ease-[var(--ease-out)]',
+                          expanded && 'rotate-180 text-[var(--text)]',
+                        )}
+                      />
+                    </span>
                   </div>
-                  <span className="tnum flex-none text-xs text-[var(--muted)]">
-                    {area.reviewedCount}/{area.subjectCount}
-                  </span>
-                </div>
-              </button>
+                  <div className="flex items-center gap-2.5">
+                    <div className="h-[7px] flex-1 overflow-hidden rounded-full bg-[var(--canvas)]">
+                      <div
+                        className={cn(
+                          'h-full rounded-full transition-[width] duration-[var(--duration-slow)] ease-[var(--ease-out)]',
+                          tone === 'accent'
+                            ? 'bg-[var(--accent)]'
+                            : tone === 'warning'
+                              ? 'bg-[var(--warning)]'
+                              : 'bg-[var(--danger)]',
+                        )}
+                        style={{ width: `${barPct}%` }}
+                      />
+                    </div>
+                    <span className="tnum flex-none text-xs text-[var(--muted)]">
+                      {area.reviewedCount}/{area.subjectCount}
+                    </span>
+                  </div>
+                </button>
 
-              {expanded && area.subjects.length > 0 && (
-                <ul className="flex flex-col border-t border-[var(--border)] bg-[var(--surface-2)]">
-                  {area.subjects.map((subject) => (
-                    <li
-                      key={subject.subjectId}
-                      className="flex items-center justify-between gap-3 border-t border-[var(--border)] px-4 py-3 first:border-t-0"
-                    >
-                      <span className="min-w-0">
-                        <span className="block truncate text-[0.8125rem] font-medium">{subject.name}</span>
-                        <span className="tnum mt-0.5 block text-[0.6875rem] text-[var(--faint)]">
-                          {Math.round(subject.effectiveAccuracy * 100)}% · {subject.reviewCount} revisões
-                          {subject.daysSinceReview !== null && ` · ${subject.daysSinceReview}d`}
-                        </span>
-                      </span>
-                      <Badge tone={statusTone[subject.reviewStatus]}>
-                        {statusLabel[subject.reviewStatus]}
-                      </Badge>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Card>
+                {/* Reveal panel */}
+                <div className="reveal" data-open={expanded && area.subjects.length > 0 ? 'true' : 'false'}>
+                  <div>
+                    <ul className="flex flex-col border-t border-[var(--border)] bg-[var(--surface-2)]">
+                      {area.subjects.map((subject) => (
+                        <li
+                          key={subject.subjectId}
+                          className="flex items-center justify-between gap-3 border-t border-[var(--border)] px-4 py-3 first:border-t-0 transition-colors duration-[var(--duration-fast)] hover:bg-[color-mix(in_srgb,var(--surface)_50%,var(--surface-2))]"
+                        >
+                          <span className="min-w-0">
+                            <span className="block truncate text-[0.8125rem] font-medium">{subject.name}</span>
+                            <span className="tnum mt-0.5 block text-[0.6875rem] text-[var(--faint)]">
+                              {Math.round(subject.effectiveAccuracy * 100)}% · {subject.reviewCount} revisões
+                              {subject.daysSinceReview !== null && ` · ${subject.daysSinceReview}d`}
+                            </span>
+                          </span>
+                          <Badge tone={statusTone[subject.reviewStatus]}>
+                            {statusLabel[subject.reviewStatus]}
+                          </Badge>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </Card>
+            </div>
           );
         })}
       </div>

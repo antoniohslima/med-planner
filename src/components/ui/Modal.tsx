@@ -43,22 +43,25 @@ export function Modal({ open, onClose, title, children, footer }: ModalProps) {
         type="button"
         aria-label="Fechar"
         onClick={onClose}
-        className="absolute inset-0 bg-[color-mix(in_srgb,var(--canvas)_70%,transparent)] backdrop-blur-sm"
+        className="fade-in absolute inset-0 cursor-default bg-[color-mix(in_srgb,var(--canvas)_70%,transparent)] backdrop-blur-sm"
       />
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="rise relative m-0 w-full max-w-lg rounded-t-[--radius-xl] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-3)] outline-none sm:m-4 sm:rounded-[--radius-xl]"
+        className="rise relative m-0 w-full max-w-lg rounded-t-[var(--radius-xl)] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-3)] outline-none sm:m-4 sm:rounded-[var(--radius-xl)]"
       >
         <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
           <h2 className="text-base font-semibold">{title}</h2>
           <button
             type="button"
             onClick={onClose}
-            className="grid h-8 w-8 place-items-center rounded-full text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+            className="group grid h-9 w-9 place-items-center rounded-full text-[var(--muted)] transition-[background-color,color,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:shadow-[var(--ring)]"
             aria-label="Fechar"
           >
-            <XIcon size={18} />
+            <XIcon
+              size={18}
+              className="transition-transform duration-[var(--duration-base)] ease-[var(--ease-out)] group-hover:rotate-90"
+            />
           </button>
         </div>
         <div className="max-h-[60vh] overflow-y-auto px-5 py-4">{children}</div>

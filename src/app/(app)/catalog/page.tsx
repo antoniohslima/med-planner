@@ -13,7 +13,9 @@ import {
   SearchIcon,
   TrashIcon,
 } from '@/components/ui/icons';
+import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
+import { Toggle } from '@/components/ui/Toggle';
 import { TreeView, type TreeNodeData } from '@/components/ui/TreeView';
 import { apiGet, apiSend } from '@/lib/api-client';
 
@@ -102,19 +104,6 @@ function filterTree(nodes: TreeNodeData[], query: string): TreeNodeData[] {
     return null;
   };
   return nodes.map(walk).filter((n): n is TreeNodeData => n !== null);
-}
-
-function Toggle({ checked }: { checked: boolean }) {
-  return (
-    <span
-      className={cn(
-        'relative inline-flex h-6 w-10 flex-none items-center rounded-full p-[3px] transition-colors',
-        checked ? 'justify-end bg-[var(--accent)]' : 'justify-start bg-[var(--border-strong)]',
-      )}
-    >
-      <span className="h-[18px] w-[18px] rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.2)]" />
-    </span>
-  );
 }
 
 export default function CatalogPage() {
@@ -286,9 +275,9 @@ export default function CatalogPage() {
     <button
       type="button"
       onClick={() => setExploreOpen(true)}
-      className="group flex w-full items-center gap-4 rounded-[var(--radius-lg)] border border-dashed border-[var(--border-strong)] bg-[var(--surface-2)] p-[18px] text-left transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]"
+      className="group flex w-full items-center gap-4 rounded-[var(--radius-lg)] border border-dashed border-[var(--border-strong)] bg-[var(--surface-2)] p-[18px] text-left cursor-pointer transition-[background-color,border-color,transform,box-shadow] duration-[var(--duration-base)] ease-[var(--ease-out)] hover:-translate-y-[1px] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:shadow-[var(--shadow-1)] focus-visible:outline-none focus-visible:shadow-[var(--ring)]"
     >
-      <span className="grid h-11 w-11 flex-none place-items-center rounded-[11px] border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] transition-colors group-hover:text-[var(--accent-text)]">
+      <span className="grid h-11 w-11 flex-none place-items-center rounded-[11px] border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] transition-[color,border-color,transform] duration-[var(--duration-base)] group-hover:scale-105 group-hover:border-[var(--accent-border)] group-hover:text-[var(--accent-text)]">
         <LibraryIcon size={22} strokeWidth={1.9} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -298,9 +287,12 @@ export default function CatalogPage() {
           quer ir além do plano padrão.
         </span>
       </span>
-      <span className="inline-flex h-10 flex-none items-center gap-1.5 rounded-[9px] border border-[var(--border-strong)] bg-[var(--surface)] px-[18px] text-[0.8375rem] font-semibold transition-colors group-hover:border-[var(--accent)]">
+      <span className="inline-flex h-10 flex-none items-center gap-1.5 rounded-[9px] border border-[var(--border-strong)] bg-[var(--surface)] px-[18px] text-[0.8375rem] font-semibold transition-[border-color,color,gap] duration-[var(--duration-base)] group-hover:border-[var(--accent)] group-hover:text-[var(--accent-text)]">
         Explorar
-        <ChevronRightIcon size={16} className="text-[var(--muted)]" />
+        <ChevronRightIcon
+          size={16}
+          className="text-[var(--muted)] transition-transform duration-[var(--duration-base)] ease-[var(--ease-out)] group-hover:translate-x-[3px] group-hover:text-[var(--accent)]"
+        />
       </span>
     </button>
   );
@@ -325,24 +317,20 @@ export default function CatalogPage() {
       {error ? (
         <Card className="p-5 text-sm text-[var(--danger)]">{error}</Card>
       ) : loading ? (
-        <div className="h-64 animate-pulse rounded-[var(--radius-lg)] bg-[var(--surface-2)]" />
+        <div className="shimmer h-64 rounded-[var(--radius-lg)]" />
       ) : totalActive === 0 ? (
         <CatalogEmptyState onExplore={() => setExploreOpen(true)} />
       ) : (
         <>
           {/* ===== Search + status filters ===== */}
           <div className="flex flex-wrap items-center gap-3">
-            <div className="relative min-w-[280px] flex-1">
-              <SearchIcon
-                size={18}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--faint)]"
-              />
-              <input
+            <div className="min-w-[280px] flex-1">
+              <Input
                 type="search"
                 placeholder="Buscar nos meus assuntos…"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="h-11 w-full rounded-[10px] border border-[var(--border-strong)] bg-[var(--surface)] pl-11 pr-3 text-sm outline-none placeholder:text-[var(--faint)] focus:border-[var(--accent)]"
+                leadingIcon={<SearchIcon size={18} />}
               />
             </div>
             <div
@@ -360,10 +348,12 @@ export default function CatalogPage() {
                     aria-selected={selected}
                     onClick={() => setStatusFilter(f.key)}
                     className={cn(
-                      'rounded-[7px] px-3.5 py-2 text-[0.8125rem] font-medium transition-colors',
+                      'rounded-[7px] px-3.5 py-2 text-[0.8125rem] font-medium cursor-pointer',
+                      'transition-[background-color,color,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+                      'focus-visible:outline-none focus-visible:shadow-[var(--ring)]',
                       selected
-                        ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent-text)]'
-                        : 'text-[var(--muted)] hover:text-[var(--text)]',
+                        ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent-text)] shadow-[var(--shadow-1)]'
+                        : 'text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]',
                     )}
                   >
                     {f.label}
@@ -375,55 +365,59 @@ export default function CatalogPage() {
 
           {/* ===== Grouped active subjects ===== */}
           {hasResults ? (
-            <div className="grid items-start gap-4 md:grid-cols-2">
-              {visibleAreas.map((area) => (
-                <Card key={area.areaId} className="overflow-hidden">
-                  <div className="flex items-center justify-between px-4 py-3.5">
-                    <span className="text-[0.9375rem] font-bold">{area.name}</span>
-                    <span className="tnum text-xs text-[var(--faint)]">
-                      {area.subjectCount} assuntos
-                    </span>
-                  </div>
-                  {area.subjects.map((subject) => (
-                    <div
-                      key={subject.subjectId}
-                      className="flex items-center gap-3 border-t border-[var(--border)] px-4 py-3"
-                    >
-                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className="truncate text-sm font-medium">{subject.name}</span>
-                        <span className="tnum text-xs text-[var(--faint)]">
-                          {Math.round(subject.effectiveAccuracy * 100)}% ·{' '}
-                          {sinceLabel(subject.daysSinceReview)}
-                        </span>
+            <div className="stagger-children grid items-start gap-4 md:grid-cols-2">
+              {visibleAreas.map((area, i) => (
+                <div key={area.areaId} style={{ ['--i' as string]: Math.min(i, 6) }}>
+                  <Card className="overflow-hidden transition-shadow duration-[var(--duration-base)] hover:shadow-[var(--shadow-1)]">
+                    <div className="flex items-center justify-between px-4 py-3.5">
+                      <span className="text-[0.9375rem] font-bold">{area.name}</span>
+                      <span className="tnum text-xs text-[var(--faint)]">
+                        {area.subjectCount} assuntos
                       </span>
-                      <Badge tone={statusTone[subject.reviewStatus]} className="flex-none">
-                        {statusLabel[subject.reviewStatus]}
-                      </Badge>
                     </div>
-                  ))}
-                </Card>
+                    {area.subjects.map((subject) => (
+                      <div
+                        key={subject.subjectId}
+                        className="flex items-center gap-3 border-t border-[var(--border)] px-4 py-3 transition-colors duration-[var(--duration-fast)] hover:bg-[var(--surface-2)]"
+                      >
+                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                          <span className="truncate text-sm font-medium">{subject.name}</span>
+                          <span className="tnum text-xs text-[var(--faint)]">
+                            {Math.round(subject.effectiveAccuracy * 100)}% ·{' '}
+                            {sinceLabel(subject.daysSinceReview)}
+                          </span>
+                        </span>
+                        <Badge tone={statusTone[subject.reviewStatus]} className="flex-none">
+                          {statusLabel[subject.reviewStatus]}
+                        </Badge>
+                      </div>
+                    ))}
+                  </Card>
+                </div>
               ))}
 
               {showCustomGroup && (
-                <Card className="overflow-hidden">
-                  <div className="flex items-center justify-between px-4 py-3.5">
-                    <span className="text-[0.9375rem] font-bold">Meus assuntos</span>
-                    <span className="tnum text-xs text-[var(--faint)]">
-                      {activeCustom.length} assuntos
-                    </span>
-                  </div>
-                  {filteredCustom.map((subject) => (
-                    <div
-                      key={subject.id}
-                      className="flex items-center gap-3 border-t border-[var(--border)] px-4 py-3"
-                    >
-                      <span className="truncate text-sm font-medium">{subject.name}</span>
-                      <Badge tone="neutral" className="ml-auto flex-none">
-                        Personalizado
-                      </Badge>
+                <div style={{ ['--i' as string]: Math.min(visibleAreas.length, 6) }}>
+                  <Card className="overflow-hidden transition-shadow duration-[var(--duration-base)] hover:shadow-[var(--shadow-1)]">
+                    <div className="flex items-center justify-between px-4 py-3.5">
+                      <span className="text-[0.9375rem] font-bold">Meus assuntos</span>
+                      <span className="tnum text-xs text-[var(--faint)]">
+                        {activeCustom.length} assuntos
+                      </span>
                     </div>
-                  ))}
-                </Card>
+                    {filteredCustom.map((subject) => (
+                      <div
+                        key={subject.id}
+                        className="flex items-center gap-3 border-t border-[var(--border)] px-4 py-3 transition-colors duration-[var(--duration-fast)] hover:bg-[var(--surface-2)]"
+                      >
+                        <span className="truncate text-sm font-medium">{subject.name}</span>
+                        <Badge tone="neutral" className="ml-auto flex-none">
+                          Personalizado
+                        </Badge>
+                      </div>
+                    ))}
+                  </Card>
+                </div>
               )}
             </div>
           ) : (
@@ -452,17 +446,21 @@ export default function CatalogPage() {
                   setAddingCustom(true);
                   setTimeout(() => customInputRef.current?.focus(), 50);
                 }}
-                className="inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-[var(--accent-text)] transition-colors hover:text-[var(--accent)]"
+                className="group inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-[var(--accent-text)] cursor-pointer transition-colors duration-[var(--duration-fast)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:text-[var(--accent)]"
               >
-                <PlusIcon size={15} /> Adicionar
+                <PlusIcon
+                  size={15}
+                  className="transition-transform duration-[var(--duration-base)] ease-[var(--ease-out)] group-hover:rotate-90"
+                />{' '}
+                Adicionar
               </button>
             </div>
 
             {customSubjects.length > 0 || addingCustom ? (
               <Card className="overflow-hidden">
                 {addingCustom && (
-                  <div className="flex items-center gap-2.5 border-b border-[var(--border)] bg-[var(--accent-soft)] px-4 py-3">
-                    <input
+                  <div className="rise-sm flex items-center gap-2.5 border-b border-[var(--border)] bg-[var(--accent-soft)] px-4 py-3">
+                    <Input
                       ref={customInputRef}
                       type="text"
                       value={customName}
@@ -475,7 +473,7 @@ export default function CatalogPage() {
                         }
                       }}
                       placeholder="Nome do assunto"
-                      className="h-[38px] flex-1 rounded-[9px] border border-[var(--accent)] bg-[var(--surface)] px-3 text-[0.8125rem] outline-none placeholder:text-[var(--faint)]"
+                      className="h-[38px] flex-1 text-[0.8125rem]"
                     />
                     <Button
                       size="sm"
@@ -490,7 +488,7 @@ export default function CatalogPage() {
                         setAddingCustom(false);
                         setCustomName('');
                       }}
-                      className="text-[0.8125rem] font-medium text-[var(--muted)] hover:text-[var(--text)]"
+                      className="text-[0.8125rem] font-medium text-[var(--muted)] cursor-pointer transition-colors duration-[var(--duration-fast)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:text-[var(--text)]"
                     >
                       Cancelar
                     </button>
@@ -501,24 +499,20 @@ export default function CatalogPage() {
                   <div
                     key={subject.id}
                     className={cn(
-                      'flex items-center gap-3 px-4 py-3.5',
+                      'flex items-center gap-3 px-4 py-3.5 transition-colors duration-[var(--duration-fast)] hover:bg-[var(--surface-2)]',
                       i > 0 && 'border-t border-[var(--border)]',
                     )}
                   >
                     <span className="flex-1 text-sm font-medium">{subject.name}</span>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={active.has(subject.id)}
-                      onClick={() => toggle(subject.id, !active.has(subject.id))}
-                      aria-label={`Ativar ${subject.name}`}
-                    >
-                      <Toggle checked={active.has(subject.id)} />
-                    </button>
+                    <Toggle
+                      checked={active.has(subject.id)}
+                      onCheckedChange={(next) => toggle(subject.id, next)}
+                      label={`Ativar ${subject.name}`}
+                    />
                     <button
                       type="button"
                       onClick={() => void deleteCustomSubject(subject.id)}
-                      className="text-[var(--faint)] transition-colors hover:text-[var(--danger)]"
+                      className="grid h-8 w-8 place-items-center rounded-full text-[var(--faint)] cursor-pointer transition-[background-color,color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:scale-105 hover:bg-[var(--danger-soft)] hover:text-[var(--danger)] focus-visible:outline-none focus-visible:shadow-[var(--ring-danger)]"
                       aria-label={`Excluir ${subject.name}`}
                     >
                       <TrashIcon size={17} />
@@ -538,19 +532,13 @@ export default function CatalogPage() {
             <span className="text-[0.8125rem] font-bold uppercase tracking-wide text-[var(--faint)]">
               Catálogo completo
             </span>
-            <div className="relative">
-              <SearchIcon
-                size={18}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--faint)]"
-              />
-              <input
-                type="search"
-                placeholder="Buscar assuntos…"
-                value={treeQuery}
-                onChange={(e) => setTreeQuery(e.target.value)}
-                className="h-11 w-full rounded-[10px] border border-[var(--border-strong)] bg-[var(--surface)] pl-11 pr-3 text-sm outline-none placeholder:text-[var(--faint)] focus:border-[var(--accent)]"
-              />
-            </div>
+            <Input
+              type="search"
+              placeholder="Buscar assuntos…"
+              value={treeQuery}
+              onChange={(e) => setTreeQuery(e.target.value)}
+              leadingIcon={<SearchIcon size={18} />}
+            />
             {filteredTree.length === 0 ? (
               <Card className="p-6 text-center text-sm text-[var(--muted)]">
                 {nodes.length === 0

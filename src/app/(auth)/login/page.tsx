@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
 import { ActivityIcon, EyeIcon } from '@/components/ui/icons';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 
@@ -53,15 +55,30 @@ export default function LoginPage() {
     }
   }
 
-  const fieldClass =
-    'h-11 w-full rounded-[10px] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm outline-none transition-[border-color,box-shadow] placeholder:text-[var(--faint)] focus:border-[var(--accent)] focus:shadow-[0_0_0_3px_rgba(22,163,74,0.12)]';
-
   return (
     <main className="flex min-h-dvh bg-[var(--surface)]">
       {/* ===== Brand panel ===== */}
-      <aside className="relative hidden w-[46%] flex-col justify-between overflow-hidden bg-[linear-gradient(160deg,#15803d,#16a34a_55%,#22c55e)] p-12 text-white lg:flex">
+      <aside
+        className="relative isolate hidden w-[46%] flex-col justify-between overflow-hidden p-12 text-white lg:flex"
+        style={{
+          background:
+            'linear-gradient(140deg, #14532d 0%, #15803d 30%, #16a34a 60%, #22c55e 100%)',
+          backgroundSize: '200% 200%',
+          animation: 'gradient-drift 22s ease-in-out infinite',
+        }}
+      >
+        {/* Soft light bloom — depth without decoration. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-70"
+          style={{
+            background:
+              'radial-gradient(60% 45% at 20% 20%, rgba(255,255,255,0.35), transparent 60%), radial-gradient(50% 50% at 90% 100%, rgba(0,0,0,0.25), transparent 60%)',
+          }}
+        />
+
         <div className="flex items-center gap-3">
-          <span className="grid h-[38px] w-[38px] place-items-center rounded-[11px] border border-white/25 bg-white/15">
+          <span className="grid h-[38px] w-[38px] place-items-center rounded-[11px] border border-white/25 bg-white/15 backdrop-blur-sm">
             <ActivityIcon size={22} strokeWidth={2.6} />
           </span>
           <span className="text-2xl font-bold tracking-[-0.03em]">Pulso</span>
@@ -93,7 +110,7 @@ export default function LoginPage() {
         <div className="rise flex w-full max-w-sm flex-col gap-6">
           {/* Compact brand for narrow screens */}
           <div className="flex items-center gap-2.5 lg:hidden">
-            <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-[var(--accent)] text-white shadow-[0_2px_6px_rgba(22,163,74,0.3)]">
+            <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-[var(--accent)] text-white shadow-[var(--shadow-accent)]">
               <ActivityIcon size={18} strokeWidth={2.6} />
             </span>
             <span className="text-base font-bold tracking-[-0.03em]">Pulso</span>
@@ -115,7 +132,7 @@ export default function LoginPage() {
               <label htmlFor="email" className="text-[0.8125rem] font-semibold">
                 E-mail
               </label>
-              <input
+              <Input
                 id="email"
                 type="email"
                 placeholder="voce@exemplo.com"
@@ -123,7 +140,6 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className={fieldClass}
               />
             </div>
 
@@ -131,38 +147,45 @@ export default function LoginPage() {
               <label htmlFor="password" className="text-[0.8125rem] font-semibold">
                 Senha
               </label>
-              <div className="relative">
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="••••••••"
-                  autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  className={`${fieldClass} pr-11`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-[8px] text-[var(--faint)] transition-colors hover:text-[var(--muted)]"
-                  aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-                >
-                  <EyeIcon size={18} />
-                </button>
-              </div>
+              <Input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                placeholder="••••••••"
+                autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                trailing={
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="grid h-9 w-9 place-items-center rounded-full text-[var(--faint)] cursor-pointer transition-[background-color,color] duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:bg-[var(--surface-2)] hover:text-[var(--muted)] focus-visible:outline-none focus-visible:shadow-[var(--ring)]"
+                    aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                    aria-pressed={showPassword}
+                  >
+                    <EyeIcon size={18} />
+                  </button>
+                }
+              />
             </div>
 
-            <button
+            <Button
               type="submit"
+              variant="primary"
+              size="lg"
+              block
               disabled={busy}
-              className="mt-1 flex h-12 w-full items-center justify-center rounded-[11px] bg-[var(--accent)] text-[0.95rem] font-semibold text-white shadow-[0_2px_6px_rgba(22,163,74,0.3)] transition-[background-color,transform] hover:bg-[var(--accent-hover)] active:translate-y-px disabled:opacity-50"
+              className="mt-1 font-semibold"
             >
               {busy ? 'Aguarde…' : mode === 'signin' ? 'Entrar' : 'Criar conta'}
-            </button>
+            </Button>
           </form>
 
-          {message && <p className="text-sm text-[var(--danger)]">{message}</p>}
+          {message && (
+            <p className="rise-sm text-sm text-[var(--danger)]" role="alert">
+              {message}
+            </p>
+          )}
 
           <button
             type="button"
@@ -170,15 +193,21 @@ export default function LoginPage() {
               setMode(mode === 'signin' ? 'signup' : 'signin');
               setMessage(null);
             }}
-            className="text-center text-sm text-[var(--muted)] transition-colors hover:text-[var(--text)]"
+            className="group text-center text-sm text-[var(--muted)] transition-colors duration-[var(--duration-fast)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:text-[var(--text)]"
           >
             {mode === 'signin' ? (
               <>
-                Novo aqui? <span className="font-semibold text-[var(--accent-text)]">Crie uma conta</span>
+                Novo aqui?{' '}
+                <span className="link-underline font-semibold text-[var(--accent-text)]">
+                  Crie uma conta
+                </span>
               </>
             ) : (
               <>
-                Já tem conta? <span className="font-semibold text-[var(--accent-text)]">Entre</span>
+                Já tem conta?{' '}
+                <span className="link-underline font-semibold text-[var(--accent-text)]">
+                  Entre
+                </span>
               </>
             )}
           </button>

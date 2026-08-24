@@ -38,11 +38,28 @@
   --shadow-1: 0 1px 3px rgba(16, 24, 40, 0.04), 0 1px 2px rgba(16, 24, 40, 0.06);
   --shadow-2: 0 4px 16px rgba(16, 24, 40, 0.08), 0 2px 6px rgba(16, 24, 40, 0.04);
   --shadow-3: 0 16px 40px rgba(16, 24, 40, 0.12), 0 4px 12px rgba(16, 24, 40, 0.06);
+  --shadow-hover: 0 6px 20px rgba(16, 24, 40, 0.08), 0 2px 6px rgba(16, 24, 40, 0.04);
+  --shadow-accent: 0 1px 2px rgba(22, 163, 74, 0.25);
+  --shadow-accent-hover: 0 6px 18px rgba(22, 163, 74, 0.3), 0 2px 6px rgba(22, 163, 74, 0.18);
+  --shadow-danger: 0 1px 2px rgba(220, 38, 38, 0.22);
+  --shadow-danger-hover: 0 6px 18px rgba(220, 38, 38, 0.28), 0 2px 6px rgba(220, 38, 38, 0.15);
 
   --radius-sm: 0.5rem;
   --radius: 0.625rem;
   --radius-lg: 0.875rem;
   --radius-xl: 1.25rem;
+
+  /* Motion vocabulary — Operate mode: fast feedback, natural deceleration. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-instant: 90ms;
+  --duration-fast: 140ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+
+  /* Reusable focus ring — inputs, focusable cards, ghost controls. */
+  --ring: 0 0 0 3px color-mix(in oklab, var(--accent) 20%, transparent);
+  --ring-danger: 0 0 0 3px color-mix(in oklab, var(--danger) 22%, transparent);
 }
 
 @theme inline {
@@ -106,12 +123,23 @@ body {
   font-feature-settings: "tnum";
 }
 
+/* Global cursor semantics — Tailwind v4's preflight leaves buttons at native
+   default; put the affordance back. */
+:where(button, [role="button"], summary, label[for], a[href], select) {
+  cursor: pointer;
+}
+:where(button:disabled, [aria-disabled="true"], [disabled]) {
+  cursor: not-allowed;
+}
+
 /* Consistent, visible keyboard focus. */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 4px;
 }
+
+/* Motion primitives ---------------------------------------------------------- */
 
 @keyframes rise {
   from {
@@ -124,8 +152,131 @@ body {
   }
 }
 
+@keyframes rise-sm {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes gradient-drift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
 .rise {
-  animation: rise 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: rise 0.42s var(--ease-out) both;
+}
+
+.rise-sm {
+  animation: rise-sm var(--duration-base) var(--ease-out) both;
+}
+
+.fade-in {
+  animation: fade-in var(--duration-fast) var(--ease-out) both;
+}
+
+.scale-in {
+  animation: scale-in 220ms var(--ease-out) both;
+}
+
+/* Stagger children by setting inline `style={{ '--i': index }}` on each item.
+   Caps naturally at ~7 items via CSS calc; caller should slice long lists. */
+.stagger-children > * {
+  animation: rise-sm var(--duration-base) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+/* Skeleton loader — subtle sweep of the accent neutral. */
+.shimmer {
+  background-color: var(--surface-2);
+  background-image: linear-gradient(
+    100deg,
+    transparent 40%,
+    color-mix(in oklab, var(--accent) 8%, transparent) 50%,
+    transparent 60%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: shimmer 1.6s var(--ease-in-out) infinite;
+}
+
+/* Underline that draws in on hover / focus-visible.
+   Use on inline text links where the underline should be earned, not default. */
+.link-underline {
+  position: relative;
+  display: inline-block;
+}
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+.link-underline:hover::after,
+.link-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Reveal a collapsible panel with grid-template-rows — the only CSS way to
+   animate from 0 to intrinsic height cleanly. */
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duration-base) var(--ease-out);
+}
+.reveal > * {
+  overflow: hidden;
+  min-height: 0;
+}
+.reveal[data-open="true"] {
+  grid-template-rows: 1fr;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -133,6 +284,8 @@ body {
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }

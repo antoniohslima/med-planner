@@ -31,11 +31,13 @@ function initials(email: string): string {
 
 function displayName(email: string): string {
   const local = email.split('@')[0] ?? '';
-  return local
-    .split(/[.\-_+]/)
-    .filter(Boolean)
-    .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
-    .join(' ') || 'Estudante';
+  return (
+    local
+      .split(/[.\-_+]/)
+      .filter(Boolean)
+      .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
+      .join(' ') || 'Estudante'
+  );
 }
 
 function Brand({ size = 'md' }: { size?: 'sm' | 'md' }) {
@@ -43,10 +45,15 @@ function Brand({ size = 'md' }: { size?: 'sm' | 'md' }) {
   const icon = size === 'sm' ? 18 : 20;
   const text = size === 'sm' ? 'text-[1.05rem]' : 'text-[1.25rem]';
   return (
-    <Link href="/" className="flex items-center gap-2.5">
+    <Link
+      href="/"
+      className="group flex items-center gap-2.5 transition-opacity duration-[var(--duration-fast)] hover:opacity-90 focus-visible:outline-none focus-visible:opacity-90"
+    >
       <span
         className={cn(
-          'grid flex-none place-items-center rounded-[10px] bg-[var(--accent)] text-white shadow-[0_2px_6px_rgba(22,163,74,0.3)]',
+          'grid flex-none place-items-center rounded-[10px] bg-[var(--accent)] text-white shadow-[var(--shadow-accent)]',
+          'transition-[transform,box-shadow] duration-[var(--duration-base)] ease-[var(--ease-out)]',
+          'group-hover:shadow-[var(--shadow-accent-hover)] group-hover:scale-[1.04]',
           box,
         )}
       >
@@ -105,13 +112,32 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[0.9375rem] transition-colors',
+                  'group relative flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[0.9375rem]',
+                  'transition-[background-color,color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+                  'focus-visible:outline-none focus-visible:shadow-[var(--ring)]',
                   active
                     ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent-text)]'
-                    : 'font-medium text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]',
+                    : 'font-medium text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] hover:translate-x-[2px]',
                 )}
               >
-                <Icon size={20} className={active ? 'text-[var(--accent)]' : 'text-[var(--faint)]'} />
+                {/* Active indicator — a small dot on the left rail. */}
+                <span
+                  aria-hidden
+                  className={cn(
+                    'absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[var(--accent)]',
+                    'transition-[transform,opacity] duration-[var(--duration-base)] ease-[var(--ease-out)] origin-left',
+                    active ? 'scale-x-100 opacity-100' : 'scale-x-0 opacity-0',
+                  )}
+                />
+                <Icon
+                  size={20}
+                  className={cn(
+                    'transition-[color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+                    active
+                      ? 'text-[var(--accent)]'
+                      : 'text-[var(--faint)] group-hover:text-[var(--muted)] group-hover:scale-110',
+                  )}
+                />
                 {label}
               </Link>
             );
@@ -131,8 +157,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={signOut}
-            className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[0.9375rem] font-medium text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+            className="group flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[0.9375rem] font-medium text-[var(--muted)] cursor-pointer transition-[background-color,color] duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:shadow-[var(--ring)]"
           >
+            <LogOutIcon
+              size={18}
+              className="text-[var(--faint)] transition-colors duration-[var(--duration-fast)] group-hover:text-[var(--muted)]"
+            />
             Sair
           </button>
         </div>
@@ -146,7 +176,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={signOut}
-            className="grid h-9 w-9 place-items-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+            className="grid h-9 w-9 place-items-center rounded-full text-[var(--muted)] cursor-pointer transition-[background-color,color] duration-[var(--duration-fast)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:shadow-[var(--ring)]"
             aria-label="Sair"
           >
             <LogOutIcon size={18} />
@@ -167,12 +197,29 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex flex-1 flex-col items-center gap-1 py-3 text-[0.6875rem] font-medium transition-colors',
-                  active ? 'text-[var(--accent)]' : 'text-[var(--faint)] hover:text-[var(--muted)]',
+                  'group relative flex flex-1 flex-col items-center gap-1 py-3 text-[0.6875rem] font-medium',
+                  'transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+                  'focus-visible:outline-none',
+                  active ? 'text-[var(--accent)]' : 'text-[var(--faint)] active:text-[var(--muted)]',
                 )}
               >
-                <Icon size={20} />
-                {label}
+                {/* Active pill behind the icon. */}
+                <span
+                  aria-hidden
+                  className={cn(
+                    'absolute top-1.5 h-8 w-12 rounded-full bg-[var(--accent-soft)]',
+                    'transition-[transform,opacity] duration-[var(--duration-base)] ease-[var(--ease-out)]',
+                    active ? 'scale-100 opacity-100' : 'scale-75 opacity-0',
+                  )}
+                />
+                <Icon
+                  size={20}
+                  className={cn(
+                    'relative transition-transform duration-[var(--duration-base)] ease-[var(--ease-out)]',
+                    active && 'scale-110',
+                  )}
+                />
+                <span className="relative">{label}</span>
               </Link>
             );
           })}

@@ -4,19 +4,7 @@ import { useState } from 'react';
 
 import { cn } from './cn';
 import { ChevronRightIcon } from './icons';
-
-function Toggle({ checked }: { checked: boolean }) {
-  return (
-    <span
-      className={cn(
-        'relative inline-flex h-[22px] w-10 flex-none items-center rounded-full p-[3px] transition-colors',
-        checked ? 'justify-end bg-[var(--accent)]' : 'justify-start bg-[var(--border-strong)]',
-      )}
-    >
-      <span className="h-4 w-4 rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.2)]" />
-    </span>
-  );
-}
+import { Toggle } from './Toggle';
 
 export interface TreeNodeData {
   id: string;
@@ -64,20 +52,33 @@ function Row({
           type="button"
           onClick={() => onToggle(node.id, !checked)}
           className={cn(
-            'flex w-full items-center gap-3 py-2.5 pr-4 text-left text-sm transition-colors hover:bg-[var(--surface-2)]',
+            'flex w-full items-center gap-3 py-2.5 pr-4 text-left text-sm cursor-pointer',
+            'transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+            'hover:bg-[var(--surface-2)]',
+            'focus-visible:outline-none focus-visible:bg-[var(--accent-soft)]',
             depth > 0 && 'border-l-[3px] border-[var(--accent-soft)]',
           )}
           style={pad}
           role="switch"
           aria-checked={checked}
         >
-          <span className={cn('flex-1', checked ? 'text-[var(--text)]' : 'text-[var(--muted)]')}>
+          <span
+            className={cn(
+              'flex-1 transition-colors duration-[var(--duration-fast)]',
+              checked ? 'text-[var(--text)]' : 'text-[var(--muted)]',
+            )}
+          >
             {node.name}
           </span>
           {typeof node.weight === 'number' && (
             <span className="tnum flex-none text-xs text-[var(--faint)]">w{node.weight}</span>
           )}
-          <Toggle checked={checked} />
+          <Toggle
+            checked={checked}
+            size="md"
+            tabIndex={-1}
+            onClick={(e) => e.preventDefault()}
+          />
         </button>
       </li>
     );
@@ -88,14 +89,14 @@ function Row({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-2.5 bg-[var(--surface-2)] py-3 pr-4 text-left transition-colors hover:brightness-[0.98]"
+        className="flex w-full items-center gap-2.5 bg-[var(--surface-2)] py-3 pr-4 text-left cursor-pointer transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:bg-[var(--accent-soft)]/60"
         style={pad}
         aria-expanded={expanded}
       >
         <ChevronRightIcon
           size={16}
           className={cn(
-            'flex-none text-[var(--muted)] transition-transform duration-200',
+            'flex-none text-[var(--muted)] transition-transform duration-[var(--duration-base)] ease-[var(--ease-out)]',
             expanded && 'rotate-90',
           )}
         />
