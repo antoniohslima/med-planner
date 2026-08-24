@@ -6,6 +6,20 @@ import { useState } from 'react';
 import { ActivityIcon, EyeIcon } from '@/components/ui/icons';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 
+const AUTH_ERROR_MESSAGES: Record<string, string> = {
+  invalid_credentials: 'E-mail ou senha incorretos.',
+  user_already_exists: 'Já existe uma conta com esse e-mail.',
+  email_not_confirmed: 'Confirme seu e-mail antes de entrar.',
+  weak_password: 'A senha é muito fraca. Use pelo menos 6 caracteres.',
+  over_email_send_rate_limit: 'Muitas tentativas. Aguarde um momento e tente novamente.',
+};
+
+function translateAuthError(error: unknown): string {
+  const code = (error as { code?: string } | null)?.code;
+  if (code && AUTH_ERROR_MESSAGES[code]) return AUTH_ERROR_MESSAGES[code];
+  return 'Não foi possível concluir. Verifique seus dados e tente novamente.';
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -33,7 +47,7 @@ export default function LoginPage() {
         router.refresh();
       }
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Falha na autenticação');
+      setMessage(translateAuthError(error));
     } finally {
       setBusy(false);
     }

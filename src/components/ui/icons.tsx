@@ -28,6 +28,15 @@ export const ActivityIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const LibraryIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m16 6 4 14" />
+    <path d="M12 6v14" />
+    <path d="M8 8v12" />
+    <path d="M4 4v16" />
+  </Icon>
+);
+
 export const HomeIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M4 11 12 4l8 7" />
