@@ -33,6 +33,10 @@ export interface CatalogService {
   getActiveSubjects(catalogVersion: number): Promise<ActiveSubject[]>;
   /** id → display name for every node in a version (subjects and areas). */
   getNodeLabels(catalogVersion: number): Promise<Map<string, string>>;
+  /** Ancestor chain (parent first, then grandparent, …) for every node id. */
+  getAncestorMap(catalogVersion: number): Promise<Map<string, string[]>>;
+  /** Ids of intermediate nodes (areas / subareas — never leaves). */
+  getIntermediateIds(catalogVersion: number): Promise<Set<string>>;
   publishVersion(nodes: CatalogNodeInput[], fileHash: string): Promise<number>;
 }
 
@@ -125,6 +129,17 @@ export function createCatalogService(repository: CatalogRepository): CatalogServ
     async getNodeLabels(catalogVersion) {
       const rows = await repository.getNodes(catalogVersion);
       return new Map(rows.map((row) => [row.id, row.name]));
+    },
+
+    async getAncestorMap(catalogVersion) {
+      const rows = await repository.getNodes(catalogVersion);
+      return ancestorMap(rows);
+    },
+
+    async getIntermediateIds(catalogVersion) {
+      const rows = await repository.getNodes(catalogVersion);
+      const subjects = subjectIdsOf(rows);
+      return new Set(rows.filter((row) => !subjects.has(row.id)).map((row) => row.id));
     },
 
     async publishVersion(nodes, fileHash) {

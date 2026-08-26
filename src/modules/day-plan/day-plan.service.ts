@@ -5,6 +5,8 @@ import { differenceInDays } from '@/shared/logical-clock';
 import type { AccountService } from '@/modules/account/account.service';
 import type { ActiveSetService } from '@/modules/active-set/active-set.service';
 import type { CatalogService } from '@/modules/catalog/catalog.service';
+import { customSubjectsToActive } from '@/modules/custom-subject/custom-subject.mapper';
+import type { CustomSubjectRepository } from '@/modules/custom-subject/custom-subject.repository';
 import type { SubjectProgressService } from '@/modules/subject-progress/subject-progress.service';
 
 import type {
@@ -55,6 +57,7 @@ export interface DayPlanServiceDeps {
   activeSet: ActiveSetService;
   subjectProgress: SubjectProgressService;
   account: AccountService;
+  customSubjects: CustomSubjectRepository;
 }
 
 export interface DayPlanService {
@@ -77,13 +80,18 @@ const clampWeight = (weight: number): SubjectSnapshot['weight'] => {
 };
 
 export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
-  const { repository, catalog, activeSet, subjectProgress, account } = deps;
+  const { repository, catalog, activeSet, subjectProgress, account, customSubjects } = deps;
 
-  async function subjectNames(): Promise<Map<string, string>> {
+  async function subjectNames(userId: string): Promise<Map<string, string>> {
     const version = await catalog.getCurrentVersion();
-    if (version === null) return new Map();
-    const subjects = await catalog.getActiveSubjects(version);
-    return new Map(subjects.map((subject) => [subject.subjectId, subject.name]));
+    const [subjects, customs] = await Promise.all([
+      version === null ? Promise.resolve([]) : catalog.getActiveSubjects(version),
+      customSubjects.list(userId),
+    ]);
+    const names = new Map<string, string>();
+    for (const subject of subjects) names.set(subject.subjectId, subject.name);
+    for (const custom of customs) names.set(custom.id, custom.name);
+    return names;
   }
 
   async function buildSnapshot(userId: string, logicalDay: string): Promise<Snapshot> {
@@ -103,8 +111,15 @@ export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
       };
     }
 
-    const catalogSubjects = await catalog.getActiveSubjects(catalogVersion);
+    const [catalogSubjects, ancestorMap, customRows] = await Promise.all([
+      catalog.getActiveSubjects(catalogVersion),
+      catalog.getAncestorMap(catalogVersion),
+      customSubjects.list(userId),
+    ]);
     const catalogById = new Map(catalogSubjects.map((subject) => [subject.subjectId, subject]));
+    for (const custom of customSubjectsToActive(customRows, ancestorMap)) {
+      catalogById.set(custom.subjectId, custom);
+    }
     const focusAreas = new Set(preferences.focusAreas);
 
     const subjectIds = activeEntries
@@ -184,7 +199,7 @@ export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
   }
 
   async function openDay(userId: string, logicalDay: string): Promise<DayPlanView> {
-    const names = await subjectNames();
+    const names = await subjectNames(userId);
 
     const existing = await repository.findPlan(userId, logicalDay);
     if (existing) {
@@ -259,7 +274,7 @@ export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
     async getPlanView(userId, logicalDay) {
       const plan = await repository.findPlan(userId, logicalDay);
       if (!plan) return null;
-      const names = await subjectNames();
+      const names = await subjectNames(userId);
       return toView(plan.id, logicalDay, await repository.getItems(plan.id), names);
     },
 

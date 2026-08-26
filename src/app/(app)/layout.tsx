@@ -87,16 +87,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     router.refresh();
   }
 
-  // Onboarding is a standalone, chrome-free flow — no sidebar or nav.
-  if (pathname === '/onboarding') {
-    return <div className="min-h-dvh bg-[var(--canvas)]">{children}</div>;
-  }
-
   const userName = email ? displayName(email) : 'Estudante';
   const userInitials = email ? initials(email) : 'PU';
 
   return (
-    <div className="flex min-h-dvh bg-[var(--canvas)]">
+    <div className="flex h-dvh bg-[var(--canvas)] md:overflow-hidden">
       {/* ===== Desktop / tablet sidebar ===== */}
       <aside className="sticky top-0 hidden h-dvh w-[236px] flex-none flex-col border-r border-[var(--border)] bg-[var(--surface)] px-4 py-5 md:flex">
         <div className="px-2 pb-5">
@@ -169,7 +164,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       </aside>
 
       {/* ===== Content column ===== */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 min-h-0 flex-1 flex-col">
         {/* Mobile top bar */}
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_92%,transparent)] px-4 py-3 backdrop-blur-sm md:hidden">
           <Brand size="sm" />
@@ -183,7 +178,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </button>
         </header>
 
-        <main className="flex-1 px-4 pb-28 pt-5 md:px-8 md:pb-10 md:pt-8">{children}</main>
+        <main className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4 pb-28 pt-5 md:overflow-hidden md:px-8 md:pb-8 md:pt-8">
+          {children}
+        </main>
       </div>
 
       {/* ===== Mobile bottom nav ===== */}

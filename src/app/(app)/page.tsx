@@ -133,7 +133,7 @@ export default function DayPlanPage() {
   const remaining = Math.max(0, plan.totalBlocks - plan.doneBlocks);
 
   return (
-    <div className="mx-auto flex max-w-[1180px] flex-col gap-6">
+    <div className="flex w-full max-w-[1180px] flex-col gap-6">
       {/* Page header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col">
@@ -431,7 +431,7 @@ function EmptyState({ onboarded }: { onboarded: boolean }) {
 
 function PlanSkeleton() {
   return (
-    <div className="mx-auto flex max-w-[1180px] flex-col gap-6">
+    <div className="flex w-full max-w-[1180px] flex-col gap-6">
       <div className="shimmer h-10 w-56 rounded-[var(--radius)]" />
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="stagger-children flex flex-col gap-2.5">

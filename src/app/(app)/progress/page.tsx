@@ -99,14 +99,14 @@ export default function ProgressPage() {
   }, []);
 
   if (error) return <Card className="p-5 text-sm text-[var(--danger)]">{error}</Card>;
-  if (!data) return <div className="shimmer mx-auto h-64 max-w-[1180px] rounded-[var(--radius-lg)]" />;
+  if (!data) return <div className="shimmer h-64 w-full max-w-[1180px] rounded-[var(--radius-lg)]" />;
 
   if (data.totalActiveSubjects === 0) {
     return <ProgressEmptyState />;
   }
 
   return (
-    <div className="mx-auto flex max-w-[1180px] flex-col gap-6">
+    <div className="flex w-full max-w-[1180px] flex-col gap-6">
       <h1 className="text-2xl font-bold tracking-[-0.02em]">Progresso</h1>
 
       {/* Top: chart + summary/alert */}
@@ -254,7 +254,7 @@ const GHOST_WEEK: { label: string; h: number }[] = [
 
 function ProgressEmptyState() {
   return (
-    <div className="mx-auto flex max-w-[1180px] flex-col gap-6">
+    <div className="flex w-full max-w-[1180px] flex-col gap-6">
       <h1 className="text-2xl font-bold tracking-[-0.02em]">Progresso</h1>
 
       {/* Ghost chart */}

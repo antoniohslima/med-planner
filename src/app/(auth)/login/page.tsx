@@ -93,15 +93,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <div className="flex gap-6">
-          <div className="flex flex-col">
-            <span className="tnum text-[1.625rem] font-bold">+2.400</span>
-            <span className="text-[0.8125rem] text-white/80">assuntos no catálogo</span>
-          </div>
-          <div className="flex flex-col">
-            <span className="tnum text-[1.625rem] font-bold">38 dias</span>
-            <span className="text-[0.8125rem] text-white/80">ciclo completo médio</span>
-          </div>
+        <div className="flex">
         </div>
       </aside>
 

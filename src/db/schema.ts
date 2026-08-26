@@ -164,9 +164,24 @@ export const streakState = pgTable(
   ],
 );
 
-export const customSubject = pgTable('custom_subject', {
-  id: text('id').primaryKey(), // format: "custom:{uuid}"
-  userId: uuid('user_id').notNull().references(() => user.id),
-  name: text('name').notNull(),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-});
+export const customSubject = pgTable(
+  'custom_subject',
+  {
+    id: text('id').primaryKey(), // format: "custom:{uuid}"
+    userId: uuid('user_id').notNull().references(() => user.id),
+    name: text('name').notNull(),
+    parentId: text('parent_id')
+      .notNull()
+      .references(() => catalogNode.id),
+    weight: integer('weight').notNull(),
+    incidence: numeric('incidence').notNull(),
+    catalogVersion: integer('catalog_version')
+      .notNull()
+      .references(() => catalogVersion.number),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [
+    check('custom_subject_weight_range', sql`${table.weight} between 1 and 5`),
+    check('custom_subject_incidence_range', sql`${table.incidence} between 0 and 5`),
+  ],
+);

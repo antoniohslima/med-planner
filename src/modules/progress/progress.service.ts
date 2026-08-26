@@ -7,6 +7,8 @@ import { differenceInDays, toLogicalDay } from '@/shared/logical-clock';
 import type { AccountService } from '@/modules/account/account.service';
 import type { ActiveSetService } from '@/modules/active-set/active-set.service';
 import type { CatalogService } from '@/modules/catalog/catalog.service';
+import { customSubjectsToActive } from '@/modules/custom-subject/custom-subject.mapper';
+import type { CustomSubjectRepository } from '@/modules/custom-subject/custom-subject.repository';
 import type { SubjectProgressService } from '@/modules/subject-progress/subject-progress.service';
 
 export type ReviewStatus = 'onTrack' | 'overdue' | 'mandatory';
@@ -15,6 +17,9 @@ export interface SubjectProgressView {
   subjectId: string;
   name: string;
   weight: number;
+  incidence: number;
+  /** Breadcrumb of ancestor names (closest first), excluding the great area. */
+  path: string;
   effectiveAccuracy: number;
   reviewCount: number;
   lastReviewDay: string | null;
@@ -45,6 +50,7 @@ export interface ProgressServiceDeps {
   catalog: CatalogService;
   activeSet: ActiveSetService;
   subjectProgress: SubjectProgressService;
+  customSubjects: CustomSubjectRepository;
   now: () => Date;
 }
 
@@ -87,12 +93,18 @@ export function createProgressService(deps: ProgressServiceDeps): ProgressServic
       };
       if (version === null) return emptyOverview;
 
-      const [catalogSubjects, labels, activeEntries] = await Promise.all([
+      const [catalogSubjects, labels, activeEntries, ancestorMap, customRows] = await Promise.all([
         deps.catalog.getActiveSubjects(version),
         deps.catalog.getNodeLabels(version),
         deps.activeSet.listActive(userId),
+        deps.catalog.getAncestorMap(version),
+        deps.customSubjects.list(userId),
       ]);
       const catalogById = new Map(catalogSubjects.map((subject) => [subject.subjectId, subject]));
+      for (const custom of customSubjectsToActive(customRows, ancestorMap)) {
+        catalogById.set(custom.subjectId, custom);
+        labels.set(custom.subjectId, custom.name);
+      }
 
       const activeSubjectIds = activeEntries
         .map((entry) => entry.subjectId)
@@ -125,10 +137,20 @@ export function createProgressService(deps: ProgressServiceDeps): ProgressServic
         const reviewStatus = statusFor(weight, daysSinceReview);
         const alert = weight === 1 && daysSinceReview !== null && daysSinceReview > MAX_INTERVALS[1];
 
+        // Breadcrumb: ancestors are [parent, …, root]; drop the great area (last)
+        // so the row shows just the sub-path under it — e.g. "Cardiologia · Ritmo".
+        const ancestorNames = catalogSubject.ancestorIds
+          .slice(0, -1)
+          .map((id) => labels.get(id) ?? id)
+          .filter((name) => name.length > 0);
+        const path = ancestorNames.join(' · ');
+
         const view: SubjectProgressView = {
           subjectId,
           name: catalogSubject.name,
           weight,
+          incidence: catalogSubject.incidence,
+          path,
           effectiveAccuracy,
           reviewCount: progress?.reviewCount ?? 0,
           lastReviewDay,

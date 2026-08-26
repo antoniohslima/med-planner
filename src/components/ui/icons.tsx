@@ -221,3 +221,30 @@ export const PlayIcon = (p: IconProps) => (
     <path d="M7 5.5v13l11-6.5-11-6.5Z" />
   </Icon>
 );
+
+export const StarIcon = ({ filled, ...p }: IconProps & { filled?: boolean }) => (
+  <Icon {...p} fill={filled ? 'currentColor' : 'none'}>
+    <path d="M12 3.5 14.6 9l6 .9-4.4 4.3 1 6-5.3-2.8L6.6 20.3l1-6L3.3 9.9l6-.9Z" />
+  </Icon>
+);
+
+export const InfoIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5M12 8v.01" />
+  </Icon>
+);
+
+export const PlusCircleIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 8v8M8 12h8" />
+  </Icon>
+);
+
+export const AlertCircleIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 8v5M12 16v.01" />
+  </Icon>
+);

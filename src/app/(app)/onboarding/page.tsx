@@ -78,8 +78,19 @@ export default function OnboardingPage() {
   const meta = STEP_META[step];
 
   return (
-    <div className="flex min-h-dvh items-center justify-center p-6">
-      <div className="flex w-full max-w-[616px] flex-col gap-6 rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-8 shadow-[0_8px_24px_rgba(16,24,40,0.08)] sm:p-10">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[color-mix(in_srgb,var(--text)_45%,transparent)] p-6 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="onboarding-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) router.push('/');
+      }}
+    >
+      <div
+        className="rise flex w-full max-w-[616px] flex-col gap-6 rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-8 shadow-[0_24px_60px_rgba(16,24,40,0.28)] sm:p-10"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header: back-to-home + brand + segmented progress */}
         <div className="flex items-center gap-3">
           <button
@@ -116,7 +127,7 @@ export default function OnboardingPage() {
           <span className="text-[0.8125rem] font-semibold text-[var(--accent-text)]">
             Passo {step + 1} de {STEP_META.length}
           </span>
-          <h1 className="text-[1.625rem] font-bold tracking-[-0.02em]">{meta.title}</h1>
+          <h1 id="onboarding-title" className="text-[1.625rem] font-bold tracking-[-0.02em]">{meta.title}</h1>
           <p className="text-sm text-[var(--muted)]">{meta.subtitle}</p>
         </div>
 

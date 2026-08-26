@@ -82,10 +82,10 @@ export default function PreferencesPage() {
   const areaName = (id: string) => areas.find((a) => a.id === id)?.name ?? id;
 
   if (loading)
-    return <div className="shimmer mx-auto h-72 max-w-[720px] rounded-[var(--radius-lg)]" />;
+    return <div className="shimmer h-72 w-full max-w-[720px] rounded-[var(--radius-lg)]" />;
 
   return (
-    <div className="mx-auto flex max-w-[720px] flex-col gap-5">
+    <div className="flex w-full max-w-[720px] flex-col gap-5">
       <h1 className="text-2xl font-bold tracking-[-0.02em]">Ajustes</h1>
 
       <Card className="p-5">

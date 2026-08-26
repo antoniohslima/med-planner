@@ -67,6 +67,7 @@ export function buildServices(exec: Executor): Services {
   const account = createAccountService(createAccountRepository(exec));
   const streak = createStreakService(createStreakRepository(exec));
   const reviewLogRepository = createReviewLogRepository(exec);
+  const customSubjectRepository = createCustomSubjectRepository(exec);
 
   const dayPlan = createDayPlanService({
     repository: createDayPlanRepository(exec),
@@ -74,6 +75,7 @@ export function buildServices(exec: Executor): Services {
     activeSet,
     subjectProgress,
     account,
+    customSubjects: customSubjectRepository,
   });
 
   const reconciliation = createReconciliationService({
@@ -82,9 +84,19 @@ export function buildServices(exec: Executor): Services {
   });
 
   const now = () => new Date();
-  const progress = createProgressService({ account, catalog, activeSet, subjectProgress, now });
+  const progress = createProgressService({
+    account,
+    catalog,
+    activeSet,
+    subjectProgress,
+    customSubjects: customSubjectRepository,
+    now,
+  });
   const onboarding = createOnboardingService({ account, catalog, activeSet, now });
-  const customSubject = createCustomSubjectService(createCustomSubjectRepository(exec));
+  const customSubject = createCustomSubjectService({
+    repository: customSubjectRepository,
+    catalog,
+  });
 
   return {
     catalog,
