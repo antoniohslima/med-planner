@@ -199,15 +199,16 @@ it must never be the row's creator — it does not set `password_hash`.
   test: `verifyPassword(p, hashPassword(p))` is always true; wrong password
   false; two hashes of the same password differ (random salt); malformed
   `stored` returns false.
-- `src/modules/auth/__tests__/auth.service.test.ts` — against the throwaway
-  Postgres (per `med-planner-toolchain` memory): register → login round-trip;
-  duplicate email → `email_taken`; wrong password → `null`; `authenticate`
-  returns the user for a fresh token, `null` after `logout`, `null` past
-  `expires_at`.
+- `src/modules/auth/__tests__/auth.service.test.ts` — against an in-memory fake
+  repository (matches the repo's testing style; no route/DB tests exist here):
+  register → authenticate round-trip; duplicate email → `EmailTakenError`;
+  wrong password / unknown email → `null`; `authenticate` returns the user for a
+  fresh token, `null` after `logout`, `null` once `now()` passes `expires_at`
+  (inject `now`).
 - `src/lib/__tests__/middleware.test.ts` — update: `register`/`login` public,
   `logout`/`me` gated; keep the existing `requiresAuthentication` cases.
-- Route-level tests for `register` (sets cookie, 409 on dup), `login`
-  (generic 401), `logout` (clears cookie).
+- No route-level or DB-integration tests (the codebase has none). Coverage of
+  the wired routes is the manual smoke in the rollout step.
 
 ## Rollout order
 
