@@ -1,7 +1,8 @@
 import type { NextRequest } from 'next/server';
 
 import { ApiError, createErrorResponse } from '@/lib/api-helpers';
-import { createSupabaseServerClient } from '@/lib/supabase';
+import { readSessionToken } from '@/lib/session-cookie';
+import { getServices } from '@/modules/container';
 
 export interface AuthenticatedUser {
   userId: string;
@@ -11,17 +12,17 @@ export interface AuthenticatedUser {
 export async function getAuthenticatedUser(
   request: NextRequest,
 ): Promise<AuthenticatedUser> {
-  const supabase = createSupabaseServerClient({
-    getAll: () => request.cookies.getAll(),
-  });
-
-  const { data, error } = await supabase.auth.getUser();
-
-  if (error || !data.user || !data.user.email) {
+  const token = readSessionToken(request);
+  if (!token) {
     throw new ApiError(401, 'unauthorized');
   }
 
-  return { userId: data.user.id, email: data.user.email };
+  const user = await getServices().auth.authenticate(token);
+  if (!user) {
+    throw new ApiError(401, 'unauthorized');
+  }
+
+  return { userId: user.userId, email: user.email };
 }
 
 type AuthenticatedRouteHandler<Context> = (

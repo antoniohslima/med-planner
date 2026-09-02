@@ -12,13 +12,15 @@ describe('requiresAuthentication', () => {
     '/api/v1/day/open',
     '/api/v1/reviews',
     '/api/v1/progress',
+    '/api/v1/auth/logout',
+    '/api/v1/auth/me',
   ];
 
   it.each(protectedPaths)('protects %s', (pathname) => {
     expect(requiresAuthentication(pathname)).toBe(true);
   });
 
-  const publicPaths = ['/api/v1/catalog', '/api/v1/catalog/im-cardio-af'];
+  const publicPaths = ['/api/v1/catalog', '/api/v1/catalog/im-cardio-af', '/api/v1/auth/register', '/api/v1/auth/login'];
 
   it.each(publicPaths)('leaves %s public', (pathname) => {
     expect(requiresAuthentication(pathname)).toBe(false);
