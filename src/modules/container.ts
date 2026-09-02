@@ -13,6 +13,8 @@ import { createAccountRepository } from './account/account.repository';
 import { createAccountService, type AccountService } from './account/account.service';
 import { createActiveSetRepository } from './active-set/active-set.repository';
 import { createActiveSetService, type ActiveSetService } from './active-set/active-set.service';
+import { createAuthRepository } from './auth/auth.repository';
+import { createAuthService, type AuthService } from './auth/auth.service';
 import { createCustomSubjectRepository } from './custom-subject/custom-subject.repository';
 import {
   createCustomSubjectService,
@@ -50,6 +52,7 @@ export interface Services {
   activeSet: ActiveSetService;
   subjectProgress: SubjectProgressService;
   account: AccountService;
+  auth: AuthService;
   streak: StreakService;
   dayPlan: DayPlanService;
   reconciliation: ReconciliationService;
@@ -65,6 +68,7 @@ export function buildServices(exec: Executor): Services {
   const activeSet = createActiveSetService(createActiveSetRepository(exec));
   const subjectProgress = createSubjectProgressService(createSubjectProgressRepository(exec));
   const account = createAccountService(createAccountRepository(exec));
+  const auth = createAuthService(createAuthRepository(exec));
   const streak = createStreakService(createStreakRepository(exec));
   const reviewLogRepository = createReviewLogRepository(exec);
   const customSubjectRepository = createCustomSubjectRepository(exec);
@@ -103,6 +107,7 @@ export function buildServices(exec: Executor): Services {
     activeSet,
     subjectProgress,
     account,
+    auth,
     streak,
     dayPlan,
     reconciliation,
