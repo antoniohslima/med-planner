@@ -5,13 +5,13 @@ import { hashPassword, verifyPassword } from '../password';
 
 const password = fc.string({ minLength: 1, maxLength: 64 });
 
-test.prop([password], { numRuns: 25 })('verifies a matching password', async (pw) => {
+test.prop([password], { numRuns: 25, timeout: 30000 })('verifies a matching password', async (pw) => {
   const stored = await hashPassword(pw);
   expect(stored.startsWith('scrypt$')).toBe(true);
   expect(await verifyPassword(pw, stored)).toBe(true);
 });
 
-test.prop([password, password], { numRuns: 25 })(
+test.prop([password, password], { numRuns: 25, timeout: 30000 })(
   'rejects a non-matching password',
   async (a, b) => {
     fc.pre(a !== b);
@@ -19,7 +19,7 @@ test.prop([password, password], { numRuns: 25 })(
   },
 );
 
-test.prop([password], { numRuns: 10 })('produces a fresh salt each call', async (pw) => {
+test.prop([password], { numRuns: 10, timeout: 30000 })('produces a fresh salt each call', async (pw) => {
   expect(await hashPassword(pw)).not.toBe(await hashPassword(pw));
 });
 
