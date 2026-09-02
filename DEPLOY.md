@@ -1,6 +1,6 @@
 # Deploy
 
-Target: **Vercel** (Next.js) + **Supabase** (Postgres + Auth). One deploy, no
+Target: **Vercel** (Next.js) + **Supabase** (Postgres). One deploy, no
 separate services.
 
 ## 1. Provision
@@ -10,22 +10,12 @@ separate services.
    pooler* or the *direct connection*. The app runs multi-statement
    transactions (`registerBlock`, `openDay`), so do **not** use the
    transaction-mode pooler on `6543`.
-2. From **Project Settings → API**, copy the project URL and the `anon` key.
-3. In **Authentication → URL Configuration**, set:
-   - **Site URL**: the production Vercel URL (e.g. `https://<project>.vercel.app`
-     or your custom domain).
-   - **Redirect URLs**: add the production URL, every Vercel preview pattern
-     you use (e.g. `https://<project>-*.vercel.app`), and
-     `http://localhost:3000` for local development.
-   Without this, OAuth/magic-link callbacks silently fail in production.
 
 ## 2. Environment variables (Vercel → Project → Settings → Environment Variables)
 
 | Variable | Value | Exposure |
 | --- | --- | --- |
 | `DATABASE_URL` | Supabase session-mode connection string (port `5432`) | Server |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | Public |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase `anon` key | Public |
 
 Set the same values locally in `.env.local` (see `.env.example`).
 
