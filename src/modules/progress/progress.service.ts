@@ -31,6 +31,8 @@ export interface SubjectProgressView {
 export interface AreaProgressView {
   areaId: string;
   name: string;
+  /** Root (great area) name — e.g. "Pediatria", "Clínica Médica". */
+  rootName: string;
   effectiveAccuracy: number;
   subjectCount: number;
   reviewedCount: number;
@@ -76,6 +78,11 @@ function areaIdOf(subjectId: string, ancestorIds: string[]): string {
   return ancestorIds[0] ?? subjectId;
 }
 
+/** The root (great area) id that a subject belongs to. */
+function rootIdOf(subjectId: string, ancestorIds: string[]): string {
+  return ancestorIds[ancestorIds.length - 1] ?? subjectId;
+}
+
 export function createProgressService(deps: ProgressServiceDeps): ProgressService {
   return {
     async getProgressOverview(userId) {
@@ -118,7 +125,7 @@ export function createProgressService(deps: ProgressServiceDeps): ProgressServic
       const alerts: string[] = [];
       const areaAccumulator = new Map<
         string,
-        { subjects: SubjectProgressView[]; correct: number; attempted: number }
+        { rootId: string; subjects: SubjectProgressView[]; correct: number; attempted: number }
       >();
 
       for (const subjectId of activeSubjectIds) {
@@ -166,7 +173,13 @@ export function createProgressService(deps: ProgressServiceDeps): ProgressServic
         }
 
         const areaId = areaIdOf(subjectId, catalogSubject.ancestorIds);
-        const bucket = areaAccumulator.get(areaId) ?? { subjects: [], correct: 0, attempted: 0 };
+        const rootId = rootIdOf(subjectId, catalogSubject.ancestorIds);
+        const bucket = areaAccumulator.get(areaId) ?? {
+          rootId,
+          subjects: [],
+          correct: 0,
+          attempted: 0,
+        };
         bucket.subjects.push(view);
         bucket.correct += recentCorrect;
         bucket.attempted += recentAttempted;
@@ -177,12 +190,13 @@ export function createProgressService(deps: ProgressServiceDeps): ProgressServic
         .map(([areaId, bucket]) => ({
           areaId,
           name: labels.get(areaId) ?? areaId,
+          rootName: labels.get(bucket.rootId) ?? bucket.rootId,
           effectiveAccuracy: calculateEffectiveAccuracy(bucket.correct, bucket.attempted),
           subjectCount: bucket.subjects.length,
           reviewedCount: bucket.subjects.filter((subject) => subject.reviewCount > 0).length,
           subjects: bucket.subjects.sort((a, b) => a.name.localeCompare(b.name)),
         }))
-        .sort((a, b) => a.name.localeCompare(b.name));
+        .sort((a, b) => a.rootName.localeCompare(b.rootName) || a.name.localeCompare(b.name));
 
       const totalActiveSubjects = activeSubjectIds.length;
       const estimatedCycleDays = Math.ceil(totalActiveSubjects / dailyGoalBlocks);

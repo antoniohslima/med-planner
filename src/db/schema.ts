@@ -1,9 +1,9 @@
 import { sql } from 'drizzle-orm';
 import {
-  type AnyPgColumn,
   boolean,
   check,
   date,
+  foreignKey,
   integer,
   jsonb,
   numeric,
@@ -39,18 +39,29 @@ export const catalogVersion = pgTable('catalog_version', {
   fileHash: text('file_hash'),
 });
 
-export const catalogNode = pgTable('catalog_node', {
-  id: text('id').primaryKey(),
-  parentId: text('parent_id').references((): AnyPgColumn => catalogNode.id),
-  name: text('name'),
-  level: integer('level'),
-  weight: integer('weight'),
-  incidence: numeric('incidence'),
-  archived: boolean('archived').notNull().default(false),
-  catalogVersion: integer('catalog_version')
-    .notNull()
-    .references(() => catalogVersion.number),
-});
+export const catalogNode = pgTable(
+  'catalog_node',
+  {
+    id: text('id').notNull(),
+    parentId: text('parent_id'),
+    name: text('name'),
+    level: integer('level'),
+    weight: integer('weight'),
+    incidence: numeric('incidence'),
+    archived: boolean('archived').notNull().default(false),
+    catalogVersion: integer('catalog_version')
+      .notNull()
+      .references(() => catalogVersion.number),
+  },
+  (table) => [
+    primaryKey({ columns: [table.id, table.catalogVersion] }),
+    foreignKey({
+      columns: [table.parentId, table.catalogVersion],
+      foreignColumns: [table.id, table.catalogVersion],
+      name: 'catalog_node_parent_fk',
+    }),
+  ],
+);
 
 export const activeSet = pgTable(
   'active_set',
@@ -170,9 +181,7 @@ export const customSubject = pgTable(
     id: text('id').primaryKey(), // format: "custom:{uuid}"
     userId: uuid('user_id').notNull().references(() => user.id),
     name: text('name').notNull(),
-    parentId: text('parent_id')
-      .notNull()
-      .references(() => catalogNode.id),
+    parentId: text('parent_id').notNull(),
     weight: integer('weight').notNull(),
     incidence: numeric('incidence').notNull(),
     catalogVersion: integer('catalog_version')
@@ -183,5 +192,10 @@ export const customSubject = pgTable(
   (table) => [
     check('custom_subject_weight_range', sql`${table.weight} between 1 and 5`),
     check('custom_subject_incidence_range', sql`${table.incidence} between 0 and 5`),
+    foreignKey({
+      columns: [table.parentId, table.catalogVersion],
+      foreignColumns: [catalogNode.id, catalogNode.catalogVersion],
+      name: 'custom_subject_parent_fk',
+    }),
   ],
 );

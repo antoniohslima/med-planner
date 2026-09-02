@@ -42,6 +42,7 @@ interface SubjectView {
 interface AreaView {
   areaId: string;
   name: string;
+  rootName: string;
   subjectCount: number;
   subjects: SubjectView[];
 }
@@ -224,6 +225,19 @@ export default function CatalogPage() {
 
   const areaOptions: AreaOption[] = useMemo(() => flattenAreas(nodes), [nodes]);
 
+  /**
+   * Level-2 area names can collide across great areas (e.g. `Cardiologia`
+   * exists in both Pediatria and Clínica Médica). Prefix with the root name
+   * only when the same name appears in more than one root.
+   */
+  function labelFor(area: { name: string; rootName: string }, allAreas: AreaView[]): string {
+    const roots = new Set<string>();
+    for (const other of allAreas) {
+      if (other.name === area.name) roots.add(other.rootName);
+    }
+    return roots.size > 1 ? `${area.rootName} · ${area.name}` : area.name;
+  }
+
   const activeCustom = useMemo(
     () => customSubjects.filter((s) => active.has(s.id)),
     [customSubjects, active],
@@ -237,6 +251,7 @@ export default function CatalogPage() {
       areas.push({
         areaId: CUSTOM_GROUP_ID,
         name: 'Meus assuntos',
+        rootName: 'Meus assuntos',
         subjectCount: activeCustom.length,
         subjects: activeCustom.map((c) => ({
           subjectId: c.id,
@@ -380,7 +395,7 @@ export default function CatalogPage() {
                     key={a.areaId}
                     active={areaFilter === a.areaId}
                     onClick={() => setAreaFilter(a.areaId)}
-                    label={a.name}
+                    label={labelFor(a, allAreas)}
                     count={a.subjectCount}
                     dot={a.areaId === CUSTOM_GROUP_ID ? 'var(--muted)' : areaDot(a.areaId)}
                   />
@@ -444,7 +459,7 @@ export default function CatalogPage() {
                           }}
                         />
                         <span className="text-[0.78125rem] font-bold uppercase tracking-[0.02em]">
-                          {area.name}
+                          {labelFor(area, allAreas)}
                         </span>
                         <span className="tnum text-[0.7188rem] font-medium text-[var(--faint)]">
                           {area.subjects.length} de {area.subjectCount} assuntos

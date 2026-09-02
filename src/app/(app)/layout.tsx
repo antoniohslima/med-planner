@@ -178,7 +178,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </button>
         </header>
 
-        <main className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4 pb-28 pt-5 md:overflow-hidden md:px-8 md:pb-8 md:pt-8">
+        <main className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4 pb-28 pt-5 md:px-8 md:pb-8 md:pt-8">
           {children}
         </main>
       </div>
