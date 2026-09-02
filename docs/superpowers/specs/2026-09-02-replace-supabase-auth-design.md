@@ -160,14 +160,38 @@ to `user`; add a `session` `pgTable` mirroring the SQL above.
 
 ## Removals
 
+**Removed (auth coupling only):**
+
 - Files: `src/app/(auth)/auth/callback/route.ts`, `src/lib/supabase.ts`,
   `src/lib/supabase-browser.ts`, `src/lib/site-url.ts` (confirm no other
-  importers — current grep shows only login page + callback), and the
-  `supabase/` directory.
+  importers — current grep shows only login page + callback).
 - Deps: `@supabase/ssr`, `@supabase/supabase-js` from `package.json`.
-- Env: drop `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-  `NEXT_PUBLIC_SITE_URL` from `.env.example` and the deployment docs
-  (`README` / `docs/`); note the `DATABASE_URL`-only requirement.
+- Env: drop the "Supabase Auth" block (`NEXT_PUBLIC_SUPABASE_URL`,
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`) from `.env.example`;
+  add `SEED_EMAIL` / `SEED_PASSWORD`, drop `SEED_USER_ID`.
+- Docs: `DEPLOY.md` — remove the "Authentication → URL Configuration" step and
+  the two `NEXT_PUBLIC_SUPABASE_*` env rows. `README.md` — drop the
+  "email confirmation locally" aside. Both keep Supabase as the Postgres host.
+
+**Intentionally kept:**
+
+- `supabase/` directory + `scripts/dev-local.sh` (`npm run local:up`) — used
+  only as a local Postgres/Studio/Mailpit provider, not an app dependency.
+  Mailpit becomes unused but harmless.
+- Supabase as the production Postgres host in `DEPLOY.md`.
+
+## Seed script
+
+`src/db/seed.ts` currently attaches seed data to a pre-existing `SEED_USER_ID`
+(a Supabase auth uid). With `user.password_hash NOT NULL`, that path can no
+longer create a user. Rework: when `SEED_EMAIL` + `SEED_PASSWORD` are set, call
+`getServices().auth.register({ email, password })` to create the user, then
+`onboarding.onboard(user.id, email, ...)` as today. This doubles as the
+sanctioned "recreate my account" path.
+
+`account.ensureUser`'s `INSERT ... onConflictDoNothing` branch becomes dead code
+(a valid session always implies a `user` row via FK + `register`); leave it, but
+it must never be the row's creator — it does not set `password_hash`.
 
 ## Testing
 
