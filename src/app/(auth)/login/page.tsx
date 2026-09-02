@@ -1,11 +1,12 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { ActivityIcon, EyeIcon } from '@/components/ui/icons';
+import { getSiteUrl } from '@/lib/site-url';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
@@ -23,12 +24,25 @@ function translateAuthError(error: unknown): string {
 }
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(
+    searchParams.get('error') === 'auth_callback'
+      ? 'Não foi possível confirmar o e-mail. O link pode ter expirado — tente entrar ou solicite um novo.'
+      : null,
+  );
   const [busy, setBusy] = useState(false);
 
   async function submit(event: React.FormEvent) {
@@ -38,7 +52,11 @@ export default function LoginPage() {
     const supabase = createSupabaseBrowserClient();
     try {
       if (mode === 'signup') {
-        const { error } = await supabase.auth.signUp({ email, password });
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: `${getSiteUrl()}/auth/callback` },
+        });
         if (error) throw error;
         setMessage('Conta criada. Confirme seu e-mail se necessário, depois entre.');
         setMode('signin');
