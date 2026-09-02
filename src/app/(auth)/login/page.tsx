@@ -1,24 +1,20 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { Suspense, useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { ActivityIcon, EyeIcon } from '@/components/ui/icons';
-import { getSiteUrl } from '@/lib/site-url';
-import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
   invalid_credentials: 'E-mail ou senha incorretos.',
-  user_already_exists: 'Já existe uma conta com esse e-mail.',
-  email_not_confirmed: 'Confirme seu e-mail antes de entrar.',
-  weak_password: 'A senha é muito fraca. Use pelo menos 6 caracteres.',
-  over_email_send_rate_limit: 'Muitas tentativas. Aguarde um momento e tente novamente.',
+  email_taken: 'Já existe uma conta com esse e-mail.',
+  weak_password: 'A senha é muito fraca. Use pelo menos 8 caracteres.',
+  validation: 'Verifique os dados e tente novamente.',
 };
 
-function translateAuthError(error: unknown): string {
-  const code = (error as { code?: string } | null)?.code;
+function messageForCode(code: string | undefined): string {
   if (code && AUTH_ERROR_MESSAGES[code]) return AUTH_ERROR_MESSAGES[code];
   return 'Não foi possível concluir. Verifique seus dados e tente novamente.';
 }
@@ -33,41 +29,42 @@ export default function LoginPage() {
 
 function LoginForm() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
-  const [message, setMessage] = useState<string | null>(
-    searchParams.get('error') === 'auth_callback'
-      ? 'Não foi possível confirmar o e-mail. O link pode ter expirado — tente entrar ou solicite um novo.'
-      : null,
-  );
+  const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    setBusy(true);
     setMessage(null);
-    const supabase = createSupabaseBrowserClient();
+
+    if (mode === 'signup' && password !== confirmPassword) {
+      setMessage('As senhas não coincidem.');
+      return;
+    }
+
+    setBusy(true);
     try {
-      if (mode === 'signup') {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: `${getSiteUrl()}/auth/callback` },
-        });
-        if (error) throw error;
-        setMessage('Conta criada. Confirme seu e-mail se necessário, depois entre.');
-        setMode('signin');
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        router.push('/');
-        router.refresh();
+      const path = mode === 'signup' ? '/api/v1/auth/register' : '/api/v1/auth/login';
+      const res = await fetch(path, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        setMessage(messageForCode(body?.error));
+        return;
       }
-    } catch (error) {
-      setMessage(translateAuthError(error));
+
+      router.push('/');
+      router.refresh();
+    } catch {
+      setMessage('Não foi possível concluir. Verifique sua conexão e tente novamente.');
     } finally {
       setBusy(false);
     }
@@ -179,6 +176,23 @@ function LoginForm() {
               />
             </div>
 
+            {mode === 'signup' && (
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="confirmPassword" className="text-[0.8125rem] font-semibold">
+                  Confirmar senha
+                </label>
+                <Input
+                  id="confirmPassword"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="••••••••"
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                />
+              </div>
+            )}
+
             <Button
               type="submit"
               variant="primary"
@@ -202,6 +216,7 @@ function LoginForm() {
             onClick={() => {
               setMode(mode === 'signin' ? 'signup' : 'signin');
               setMessage(null);
+              setConfirmPassword('');
             }}
             className="group text-center text-sm text-[var(--muted)] transition-colors duration-[var(--duration-fast)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:text-[var(--text)]"
           >
