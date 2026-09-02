@@ -4,6 +4,7 @@ import {
   check,
   date,
   foreignKey,
+  index,
   integer,
   jsonb,
   numeric,
@@ -18,10 +19,26 @@ import {
 
 export const user = pgTable('user', {
   id: uuid('id').primaryKey().defaultRandom(),
-  email: text('email').notNull(),
+  email: text('email').notNull().unique(),
+  passwordHash: text('password_hash').notNull(),
   timezone: text('timezone').notNull().default('America/Sao_Paulo'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+
+export const session = pgTable(
+  'session',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tokenHash: text('token_hash').notNull().unique(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    expiresAt: timestamp('expires_at').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    lastUsedAt: timestamp('last_used_at'),
+  },
+  (table) => [index('session_user_id_idx').on(table.userId)],
+);
 
 export const preferences = pgTable('preferences', {
   userId: uuid('user_id')

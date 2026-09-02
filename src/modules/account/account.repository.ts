@@ -47,9 +47,18 @@ export function createAccountRepository(exec: Executor): AccountRepository {
     },
 
     async ensureUser(userId, email, timezone) {
+      // Temporary placeholder for Supabase auth flow. This will be replaced
+      // during the auth migration to self-contained auth.
+      const placeholderPasswordHash =
+        '$scrypt$n=16384,r=8,p=1$aW52YWxpZA$aW52YWxpZA'; // placeholder
       await exec
         .insert(user)
-        .values({ id: userId, email, ...(timezone ? { timezone } : {}) })
+        .values({
+          id: userId,
+          email,
+          passwordHash: placeholderPasswordHash,
+          ...(timezone ? { timezone } : {}),
+        })
         .onConflictDoNothing({ target: user.id });
     },
 
