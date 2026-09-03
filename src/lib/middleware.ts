@@ -1,8 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
-import { createSupabaseServerClient } from '@/lib/supabase';
+import { SESSION_COOKIE } from '@/lib/session-cookie';
 
-const PUBLIC_API_PATHS = ['/api/v1/catalog'];
+const PUBLIC_API_PATHS = [
+  '/api/v1/catalog',
+  '/api/v1/auth/register',
+  '/api/v1/auth/login',
+];
 
 export function requiresAuthentication(pathname: string): boolean {
   if (!pathname.startsWith('/api/v1/')) {
@@ -15,30 +19,13 @@ export function requiresAuthentication(pathname: string): boolean {
   );
 }
 
-export async function handleApiAuthentication(
-  request: NextRequest,
-): Promise<NextResponse> {
-  const response = NextResponse.next({ request });
+export function handleApiAuthentication(request: NextRequest): NextResponse {
+  const gated = requiresAuthentication(request.nextUrl.pathname);
+  const hasToken = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
 
-  const supabase = createSupabaseServerClient({
-    getAll: () => request.cookies.getAll(),
-    setAll: (cookiesToSet, headers) => {
-      cookiesToSet.forEach(({ name, value, options }) => {
-        response.cookies.set(name, value, options);
-      });
-      Object.entries(headers).forEach(([key, value]) => {
-        response.headers.set(key, value);
-      });
-    },
-  });
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (requiresAuthentication(request.nextUrl.pathname) && !user) {
+  if (gated && !hasToken) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
 
-  return response;
+  return NextResponse.next({ request });
 }

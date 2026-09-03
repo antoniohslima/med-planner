@@ -1,10 +1,10 @@
 /**
  * Development seed. Publishes the catalog from `catalog/tree.json` (if none is
- * live yet) and, when `SEED_USER_ID` is set, onboards that user and registers a
- * couple of reviews so the day plan has something to show.
+ * live yet) and, when `SEED_EMAIL` + `SEED_PASSWORD` are set, creates that
+ * account via `auth.register`, onboards it, and registers a couple of reviews so
+ * the day plan has something to show. Sign in later with the same credentials.
  *
  * Requires DATABASE_URL. Run with: `npx tsx src/db/seed.ts`
- * `SEED_USER_ID` should be a real Supabase auth user id to be able to sign in.
  */
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -12,6 +12,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 
 import { getServices, openDay, registerBlock } from '@/modules/container';
+import { EmailTakenError } from '@/modules/auth/auth.service';
 import { parseCatalogTree } from '@/modules/catalog/catalog.validator';
 
 async function ensureCatalog(): Promise<void> {
@@ -31,9 +32,22 @@ async function ensureCatalog(): Promise<void> {
   console.log(`✓ Published catalog version ${version}.`);
 }
 
-async function seedUser(userId: string): Promise<void> {
+async function seedUser(email: string, password: string): Promise<void> {
   const services = getServices();
-  await services.onboarding.onboard(userId, `${userId}@seed.local`, {
+
+  let userId: string;
+  try {
+    const { user } = await services.auth.register({ email, password });
+    userId = user.id;
+  } catch (error) {
+    if (error instanceof EmailTakenError) {
+      console.log(`· Account ${email} already exists — skipping user seed.`);
+      return;
+    }
+    throw error;
+  }
+
+  await services.onboarding.onboard(userId, email, {
     journeyStage: 'dedicated',
     dailyGoal: 30,
     focusAreas: ['ped-cardiologia'],
@@ -59,11 +73,12 @@ async function main(): Promise<void> {
   }
   await ensureCatalog();
 
-  const seedUserId = process.env.SEED_USER_ID;
-  if (seedUserId) {
-    await seedUser(seedUserId);
+  const seedEmail = process.env.SEED_EMAIL;
+  const seedPassword = process.env.SEED_PASSWORD;
+  if (seedEmail && seedPassword) {
+    await seedUser(seedEmail, seedPassword);
   } else {
-    console.log('· SEED_USER_ID not set — skipping user seed.');
+    console.log('· Set SEED_EMAIL and SEED_PASSWORD to seed a user.');
   }
 }
 

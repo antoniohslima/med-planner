@@ -25,6 +25,12 @@ export interface PreferencesInput {
 
 export interface AccountRepository {
   getUser(userId: string): Promise<UserRow | null>;
+  /**
+   * No-op. The `user` row is always created by `auth.register` before any code
+   * path that would call this runs (callers execute post-register or behind
+   * `withAuth`, and a valid session implies a `user` row via FK). Kept for
+   * interface stability; callers may be simplified in a later pass.
+   */
   ensureUser(userId: string, email: string, timezone?: string): Promise<void>;
   setTimezone(userId: string, timezone: string): Promise<void>;
   getPreferences(userId: string): Promise<PreferencesRow | null>;
@@ -46,11 +52,10 @@ export function createAccountRepository(exec: Executor): AccountRepository {
       return row ? { id: row.id, email: row.email, timezone: row.timezone } : null;
     },
 
-    async ensureUser(userId, email, timezone) {
-      await exec
-        .insert(user)
-        .values({ id: userId, email, ...(timezone ? { timezone } : {}) })
-        .onConflictDoNothing({ target: user.id });
+    async ensureUser() {
+      // No-op: accounts are always created by auth.register before this runs.
+      // Kept for interface stability; callers may be simplified in a later pass.
+      return;
     },
 
     async setTimezone(userId, timezone) {

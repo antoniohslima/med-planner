@@ -16,16 +16,16 @@ by deploy.
 ## Getting started (full local stack)
 
 One command brings up everything — Docker (Colima) → Supabase local (Postgres +
-Auth + Studio + Mailpit) → migrations → catalog → the app:
+Studio + Mailpit) → migrations → catalog → the app:
 
 ```bash
 npm install
 npm run local:up      # → http://localhost:3000  (Studio :54323, emails :54324)
 ```
 
-Then open http://localhost:3000, create an account (email + password — no email
-confirmation locally), finish onboarding, and the adaptive day plan appears. Stop
-everything (data is preserved) with:
+Then open http://localhost:3000, create an account (email + password), finish
+onboarding, and the adaptive day plan appears. Stop everything (data is
+preserved) with:
 
 ```bash
 npm run local:down

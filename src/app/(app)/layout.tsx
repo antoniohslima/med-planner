@@ -13,7 +13,6 @@ import {
   LogOutIcon,
   SlidersIcon,
 } from '@/components/ui/icons';
-import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 
 const TABS = [
   { href: '/', label: 'Hoje', Icon: HomeIcon },
@@ -71,18 +70,26 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    void createSupabaseBrowserClient()
-      .auth.getUser()
-      .then(({ data }) => {
-        if (!cancelled) setEmail(data.user?.email ?? null);
+    void fetch('/api/v1/auth/me')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body: { data?: { email?: string } } | null) => {
+        if (cancelled) return;
+        if (!body?.data) {
+          router.push('/login');
+          return;
+        }
+        setEmail(body.data.email ?? null);
+      })
+      .catch(() => {
+        if (!cancelled) router.push('/login');
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [router]);
 
   async function signOut() {
-    await createSupabaseBrowserClient().auth.signOut();
+    await fetch('/api/v1/auth/logout', { method: 'POST' }).catch(() => undefined);
     router.push('/login');
     router.refresh();
   }

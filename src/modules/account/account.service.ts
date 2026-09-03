@@ -23,6 +23,10 @@ export interface EffectivePreferences {
 }
 
 export interface AccountService {
+  /**
+   * No-op. The `user` row is always created by `auth.register` before any
+   * caller of this runs; kept for interface stability.
+   */
   ensureUser(userId: string, email: string, timezone?: string): Promise<void>;
   getProfile(userId: string): Promise<AccountProfile | null>;
   /** Preferences merged with defaults + the user's timezone — used by day-plan. */
