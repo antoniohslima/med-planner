@@ -51,8 +51,18 @@ export function createOnboardingService(deps: OnboardingServiceDeps): Onboarding
       }
 
       const subjects = await deps.catalog.getActiveSubjects(version);
+      // If the user picked focus areas (grande área root ids), keep only subjects
+      // that descend from one of them. Empty ⇒ activate everything (current default).
+      const focus = new Set(input.focusAreas ?? []);
+      const filtered =
+        focus.size === 0
+          ? subjects
+          : subjects.filter((subject) => {
+              const root = subject.ancestorIds[subject.ancestorIds.length - 1];
+              return root !== undefined && focus.has(root);
+            });
       // Deterministic order so the same catalog always staggers identically.
-      const ordered = [...subjects].sort((a, b) => a.subjectId.localeCompare(b.subjectId));
+      const ordered = [...filtered].sort((a, b) => a.subjectId.localeCompare(b.subjectId));
       const cycleDays = Math.max(1, Math.ceil(ordered.length / dailyGoalBlocks));
 
       // Spread entry days backward across the first cycle so subjects come due

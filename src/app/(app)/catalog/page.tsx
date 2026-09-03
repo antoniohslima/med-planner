@@ -20,10 +20,17 @@ import {
   PlusIcon,
   SearchIcon,
   SlidersIcon,
-  StarIcon,
 } from '@/components/ui/icons';
 import { Input } from '@/components/ui/Input';
 import { apiGet, apiSend } from '@/lib/api-client';
+import {
+  IMPORTANCE_DESCRIPTION,
+  IMPORTANCE_LABEL,
+  IMPORTANCE_ORDER,
+  IMPORTANCE_TONE,
+  importanceTier,
+  type ImportanceTier,
+} from '@/lib/importance';
 
 type ReviewStatus = 'onTrack' | 'overdue' | 'mandatory';
 
@@ -79,7 +86,7 @@ const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
 ];
 
 const SORT_OPTIONS: { key: SortMode; label: string }[] = [
-  { key: 'priority', label: 'Peso · Incidência' },
+  { key: 'priority', label: 'Importância' },
   { key: 'recent', label: 'Última revisão' },
   { key: 'name', label: 'Nome (A-Z)' },
 ];
@@ -102,19 +109,6 @@ function areaDot(areaId: string): string {
   return AREA_DOT_COLORS[h % AREA_DOT_COLORS.length];
 }
 
-function weightToStars(weight: number): number {
-  const clamped = Math.min(5, Math.max(1, Math.round(weight)));
-  return 6 - clamped;
-}
-
-function incidenceView(incidence: number): { fill: number; label: string; tone: string } {
-  if (incidence <= 0) return { fill: 0, label: '—', tone: 'var(--faint)' };
-  if (incidence < 1.5) return { fill: 1, label: 'Baixa', tone: '#94a3b8' };
-  if (incidence < 2.75) return { fill: 2, label: 'Média', tone: '#4ade80' };
-  if (incidence < 4) return { fill: 3, label: 'Alta', tone: '#16a34a' };
-  return { fill: 4, label: 'Muito alta', tone: '#15803d' };
-}
-
 function sinceLabel(days: number | null): string {
   if (days === null) return 'sem revisão';
   if (days === 0) return 'hoje';
@@ -126,10 +120,11 @@ function sortSubjects<T extends SubjectView>(subjects: T[], mode: SortMode): T[]
   const copy = [...subjects];
   switch (mode) {
     case 'priority':
-      copy.sort(
-        (a, b) =>
-          a.weight - b.weight || b.incidence - a.incidence || a.name.localeCompare(b.name),
-      );
+      copy.sort((a, b) => {
+        const orderA = IMPORTANCE_ORDER[importanceTier(a.incidence)];
+        const orderB = IMPORTANCE_ORDER[importanceTier(b.incidence)];
+        return orderB - orderA || a.name.localeCompare(b.name);
+      });
       break;
     case 'recent':
       copy.sort((a, b) => {
@@ -224,19 +219,6 @@ export default function CatalogPage() {
   }
 
   const areaOptions: AreaOption[] = useMemo(() => flattenAreas(nodes), [nodes]);
-
-  /**
-   * Level-2 area names can collide across great areas (e.g. `Cardiologia`
-   * exists in both Pediatria and Clínica Médica). Prefix with the root name
-   * only when the same name appears in more than one root.
-   */
-  function labelFor(area: { name: string; rootName: string }, allAreas: AreaView[]): string {
-    const roots = new Set<string>();
-    for (const other of allAreas) {
-      if (other.name === area.name) roots.add(other.rootName);
-    }
-    return roots.size > 1 ? `${area.rootName} · ${area.name}` : area.name;
-  }
 
   const activeCustom = useMemo(
     () => customSubjects.filter((s) => active.has(s.id)),
@@ -395,7 +377,7 @@ export default function CatalogPage() {
                     key={a.areaId}
                     active={areaFilter === a.areaId}
                     onClick={() => setAreaFilter(a.areaId)}
-                    label={labelFor(a, allAreas)}
+                    label={a.name}
                     count={a.subjectCount}
                     dot={a.areaId === CUSTOM_GROUP_ID ? 'var(--muted)' : areaDot(a.areaId)}
                   />
@@ -409,25 +391,24 @@ export default function CatalogPage() {
             {/* column header */}
             <div
               className="grid flex-none gap-4 border-b border-[var(--border)] bg-[var(--surface-2)] px-[18px] py-3 text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-[var(--faint)]"
-              style={{ gridTemplateColumns: '1fr 120px 176px 92px 88px' }}
+              style={{ gridTemplateColumns: '1fr 140px 92px 88px' }}
             >
               <span>Assunto</span>
-              <span className="text-center">Importância</span>
               <span className="flex items-center justify-center gap-1.5">
-                Incidência
+                Importância
                 <span
                   className="group relative inline-flex cursor-help"
                   tabIndex={0}
-                  aria-label="O que significa incidência"
+                  aria-label="O que significa importância"
                 >
                   <InfoIcon size={12} className="text-[var(--faint)]" />
                   <span className="pointer-events-none absolute left-1/2 top-5 z-10 w-[240px] -translate-x-1/2 rounded-[8px] bg-[#111827] p-2.5 text-[0.7188rem] font-medium normal-case leading-relaxed tracking-normal text-white opacity-0 shadow-[0_8px_24px_rgba(0,0,0,.25)] transition-opacity duration-100 group-hover:opacity-100 group-focus:opacity-100">
                     <span className="mb-1.5 block font-bold">Como cai em prova</span>
                     <span className="flex flex-col gap-0.5 text-white/85">
-                      <span><b className="text-white">Muito alta</b> · cai em quase toda prova</span>
+                      <span><b className="text-white">Maior</b> · cai em quase toda prova</span>
                       <span><b className="text-white">Alta</b> · recorrente nas bancas</span>
-                      <span><b className="text-white">Média</b> · aparece às vezes</span>
-                      <span><b className="text-white">Baixa</b> · raro em provas</span>
+                      <span><b className="text-white">Baixa</b> · aparece às vezes</span>
+                      <span><b className="text-white">Menor</b> · raro em provas</span>
                     </span>
                   </span>
                 </span>
@@ -459,7 +440,7 @@ export default function CatalogPage() {
                           }}
                         />
                         <span className="text-[0.78125rem] font-bold uppercase tracking-[0.02em]">
-                          {labelFor(area, allAreas)}
+                          {area.name}
                         </span>
                         <span className="tnum text-[0.7188rem] font-medium text-[var(--faint)]">
                           {area.subjects.length} de {area.subjectCount} assuntos
@@ -514,13 +495,11 @@ export default function CatalogPage() {
 }
 
 function SubjectRow({ subject }: { subject: SubjectView }) {
-  const stars = weightToStars(subject.weight);
-  const inc = incidenceView(subject.incidence);
-  const barHeights = ['5px', '8px', '11px', '14px'];
+  const tier: ImportanceTier = importanceTier(subject.incidence);
   return (
     <div
       className="grid items-center gap-4 border-t border-[var(--border)] px-[18px] py-2.5 transition-colors duration-[var(--duration-fast)] hover:bg-[var(--surface-2)]"
-      style={{ gridTemplateColumns: '1fr 120px 176px 92px 88px' }}
+      style={{ gridTemplateColumns: '1fr 140px 92px 88px' }}
     >
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="truncate text-[0.84375rem] font-semibold">{subject.name}</span>
@@ -528,28 +507,10 @@ function SubjectRow({ subject }: { subject: SubjectView }) {
           <span className="truncate text-[0.7188rem] text-[var(--faint)]">{subject.path}</span>
         )}
       </div>
-      <div className="flex items-center justify-center gap-0.5" aria-label={`Importância ${stars} de 5`}>
-        {Array.from({ length: 5 }).map((_, i) => (
-          <StarIcon
-            key={i}
-            size={14}
-            filled={i < stars}
-            className={i < stars ? 'text-[#eab308]' : 'text-[#e5e7eb]'}
-          />
-        ))}
-      </div>
-      <div
-        className="flex items-end justify-center gap-0.5"
-        aria-label={`Incidência ${inc.label}`}
-        title={`Incidência: ${inc.label}`}
-      >
-        {barHeights.map((h, i) => (
-          <span
-            key={i}
-            className="w-1 rounded-[1px]"
-            style={{ height: h, background: i < inc.fill ? inc.tone : '#e5e7eb' }}
-          />
-        ))}
+      <div className="flex justify-center">
+        <Badge tone={IMPORTANCE_TONE[tier]} title={IMPORTANCE_DESCRIPTION[tier]}>
+          {IMPORTANCE_LABEL[tier]}
+        </Badge>
       </div>
       <span className="tnum text-center text-xs text-[var(--muted)]">
         {sinceLabel(subject.daysSinceReview)}

@@ -5,12 +5,14 @@ import { useState } from 'react';
 import { cn } from './cn';
 import { ChevronRightIcon } from './icons';
 import { Toggle } from './Toggle';
+import { IMPORTANCE_LABEL, importanceTier } from '@/lib/importance';
 
 export interface TreeNodeData {
   id: string;
   name: string;
   isSubject: boolean;
   weight?: number | null;
+  incidence?: number | null;
   children: TreeNodeData[];
 }
 
@@ -70,8 +72,10 @@ function Row({
           >
             {node.name}
           </span>
-          {typeof node.weight === 'number' && (
-            <span className="tnum flex-none text-xs text-[var(--faint)]">w{node.weight}</span>
+          {typeof node.incidence === 'number' && (
+            <span className="flex-none text-xs text-[var(--faint)]">
+              {IMPORTANCE_LABEL[importanceTier(node.incidence)]}
+            </span>
           )}
           <Toggle
             checked={checked}

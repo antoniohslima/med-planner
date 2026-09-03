@@ -7,14 +7,18 @@ import { cn } from '@/components/ui/cn';
 import {
   AlertCircleIcon,
   ChevronDownIcon,
-  ChevronUpIcon,
-  InfoIcon,
   PlusIcon,
 } from '@/components/ui/icons';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Toggle } from '@/components/ui/Toggle';
 import { apiSend } from '@/lib/api-client';
+import {
+  IMPORTANCE_DESCRIPTION,
+  IMPORTANCE_LABEL,
+  TIER_TO_SIGNALS,
+  type ImportanceTier,
+} from '@/lib/importance';
 
 export interface AreaOption {
   id: string;
@@ -70,16 +74,8 @@ interface Props {
   onCreated: (subject: CreatedCustomSubject, addToActiveSet: boolean) => void;
 }
 
-const WEIGHT_HINTS: Record<number, string> = {
-  1: '1 · Revisar sempre — máxima prioridade nas revisões.',
-  2: '2 · Revisar com frequência.',
-  3: '3 · Frequência intermediária.',
-  4: '4 · Revisar ocasionalmente.',
-  5: '5 · Raro — só reaparece em intervalos longos.',
-};
-
 const MAX_NAME = 200;
-const INCIDENCE_STEP = 0.1;
+const TIER_OPTIONS: ImportanceTier[] = ['maior', 'alta', 'baixa', 'menor'];
 
 export function NewCustomSubjectModal(props: Props) {
   // Mount the form only while the modal is open so its state resets on each open.
@@ -89,8 +85,7 @@ export function NewCustomSubjectModal(props: Props) {
 function NewCustomSubjectModalInner({ open, onClose, areas, onCreated }: Props) {
   const [name, setName] = useState('');
   const [parentId, setParentId] = useState('');
-  const [weight, setWeight] = useState(3);
-  const [incidence, setIncidence] = useState('2.5');
+  const [tier, setTier] = useState<ImportanceTier>('alta');
   const [addToActiveSet, setAddToActiveSet] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -116,15 +111,8 @@ function NewCustomSubjectModalInner({ open, onClose, areas, onCreated }: Props) 
   }, [areaMenuOpen]);
 
   const trimmedName = name.trim();
-  const incidenceNumber = Number(incidence.replace(',', '.'));
-  const incidenceValid =
-    incidence.trim().length > 0 &&
-    Number.isFinite(incidenceNumber) &&
-    incidenceNumber >= 0 &&
-    incidenceNumber <= 5;
   const nameValid = trimmedName.length > 0 && trimmedName.length <= MAX_NAME;
-  const canSubmit =
-    nameValid && parentId.length > 0 && weight >= 1 && weight <= 5 && incidenceValid && !saving;
+  const canSubmit = nameValid && parentId.length > 0 && !saving;
 
   const areaOptions = useMemo(() => areas, [areas]);
   const areaBreadcrumb = useMemo(() => ancestorNames(areaOptions, parentId), [areaOptions, parentId]);
@@ -134,14 +122,15 @@ function NewCustomSubjectModalInner({ open, onClose, areas, onCreated }: Props) 
     setSaving(true);
     setError(null);
     try {
+      const signals = TIER_TO_SIGNALS[tier];
       const result = await apiSend<{ subject: CreatedCustomSubject }>(
         '/api/v1/custom-subjects',
         'POST',
         {
           name: trimmedName,
           parentId,
-          weight,
-          incidence: incidenceNumber,
+          weight: signals.weight,
+          incidence: signals.incidence,
         },
       );
       onCreated(result.subject, addToActiveSet);
@@ -151,12 +140,6 @@ function NewCustomSubjectModalInner({ open, onClose, areas, onCreated }: Props) 
     } finally {
       setSaving(false);
     }
-  }
-
-  function stepIncidence(delta: number) {
-    const current = Number.isFinite(incidenceNumber) ? incidenceNumber : 0;
-    const next = Math.min(5, Math.max(0, Number((current + delta).toFixed(1))));
-    setIncidence(String(next));
   }
 
   function selectArea(id: string) {
@@ -307,86 +290,39 @@ function NewCustomSubjectModalInner({ open, onClose, areas, onCreated }: Props) 
           )}
         </div>
 
-        {/* Weight */}
+        {/* Importância */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <span className="text-[0.8125rem] font-semibold">
-              Peso <span className="text-[var(--danger)]">*</span>
+              Importância <span className="text-[var(--danger)]">*</span>
             </span>
             <span className="text-[0.7188rem] text-[var(--faint)]">
-              1 = revisar sempre · 5 = raramente
+              Quanto cai em prova
             </span>
           </div>
           <div className="flex gap-0.5 rounded-[var(--radius-md)] bg-[var(--canvas)] p-[3px]">
-            {[1, 2, 3, 4, 5].map((w) => {
-              const selected = weight === w;
+            {TIER_OPTIONS.map((option) => {
+              const selected = tier === option;
               return (
                 <button
-                  key={w}
+                  key={option}
                   type="button"
-                  onClick={() => setWeight(w)}
+                  onClick={() => setTier(option)}
                   aria-pressed={selected}
                   className={cn(
-                    'tnum flex h-[38px] flex-1 cursor-pointer items-center justify-center rounded-[8px] text-sm font-semibold transition-[background-color,color,box-shadow] duration-[var(--duration-fast)]',
+                    'flex h-[38px] flex-1 cursor-pointer items-center justify-center rounded-[8px] text-sm font-semibold transition-[background-color,color,box-shadow] duration-[var(--duration-fast)]',
                     selected
                       ? 'bg-[var(--surface)] text-[var(--accent-text)] shadow-[0_1px_3px_rgba(16,24,40,.12),inset_0_0_0_1.5px_var(--accent)]'
                       : 'bg-transparent text-[var(--muted)] hover:text-[var(--text)]',
                   )}
                 >
-                  {w}
+                  {IMPORTANCE_LABEL[option]}
                 </button>
               );
             })}
           </div>
-          <span className="flex items-center gap-1.5 text-[0.7813rem] text-[var(--muted)]">
-            <InfoIcon size={14} className="text-[var(--faint)]" />
-            {WEIGHT_HINTS[weight]}
-          </span>
-        </div>
-
-        {/* Incidence */}
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="custom-incidence" className="text-[0.8125rem] font-semibold">
-            Incidência em prova <span className="text-[var(--danger)]">*</span>
-          </label>
-          <div
-            className={cn(
-              'flex h-11 items-center gap-1 rounded-[var(--radius-md)] border bg-[var(--surface)] pl-3.5 pr-1.5',
-              !incidenceValid
-                ? 'border-[var(--danger)]'
-                : 'border-[var(--border-strong)] focus-within:border-[var(--accent)]',
-            )}
-          >
-            <input
-              id="custom-incidence"
-              type="text"
-              inputMode="decimal"
-              value={incidence}
-              onChange={(e) => setIncidence(e.target.value)}
-              className="tnum flex-1 bg-transparent text-sm font-semibold text-[var(--text)] outline-none placeholder:text-[var(--faint)]"
-              placeholder="0"
-            />
-            <div className="flex flex-col gap-0.5">
-              <button
-                type="button"
-                onClick={() => stepIncidence(INCIDENCE_STEP)}
-                aria-label="Aumentar incidência"
-                className="grid h-4 w-[26px] cursor-pointer place-items-center rounded-[5px] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--muted)] transition-colors hover:text-[var(--text)]"
-              >
-                <ChevronUpIcon size={12} />
-              </button>
-              <button
-                type="button"
-                onClick={() => stepIncidence(-INCIDENCE_STEP)}
-                aria-label="Diminuir incidência"
-                className="grid h-4 w-[26px] cursor-pointer place-items-center rounded-[5px] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--muted)] transition-colors hover:text-[var(--text)]"
-              >
-                <ChevronDownIcon size={12} />
-              </button>
-            </div>
-          </div>
-          <span className="text-[0.7188rem] text-[var(--faint)]">
-            0 a 5 · quanto maior, mais o motor prioriza (decimal permitido).
+          <span className="text-[0.7813rem] text-[var(--muted)]">
+            {IMPORTANCE_DESCRIPTION[tier]}
           </span>
         </div>
 

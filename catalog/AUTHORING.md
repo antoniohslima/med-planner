@@ -1,14 +1,13 @@
 # Catalog authoring guide
 
 How the study catalog is built and how to extend it. The catalog is a versioned
-tree of **subjects** (leaves) grouped under areas/systems. `catalog/tree.json` is
-the single source of truth; it is validated in CI and published to the database
-by the existing pipeline. This guide documents the pattern so new subjects and
-areas stay consistent with what is already there.
+tree of **subjects** (leaves) grouped under **grandes áreas → especialidades →
+subtemas**. `catalog/tree.json` is the single source of truth; it is validated
+in CI and published to the database by the existing pipeline.
 
-The initial tree was generated from the curated incidence document(s) in
-[`sources/`](./sources) (Pediatria + Ginecologia e Obstetrícia). More areas will
-be added the same way.
+The tree is generated from the curated incidence spreadsheet in
+[`sources/`](./sources) (`guia-incidencia-residencia.xlsx`). Hand edits to
+`tree.json` are allowed but must obey the same rules.
 
 ---
 
@@ -17,51 +16,54 @@ be added the same way.
 A node is one of:
 
 ```jsonc
-// intermediate node (área / sistema / subgrupo) — groups subjects, no metrics
-{ "id": "ped-cardiologia", "parent_id": "ped", "name": "Cardiologia" }
+// intermediate node (grande área / especialidade / subtema) — groups subjects, no metrics
+{ "id": "cm-cardiologia", "parent_id": "cm", "name": "Cardiologia" }
 
 // subject (leaf) — the atomic unit that gets reviewed
-{ "id": "ped-cardiologia-cardiopatias-congenitas", "parent_id": "ped-cardiologia",
-  "name": "Cardiopatias Congênitas", "weight": 5, "incidence": 4 }
+{ "id": "cm-cardiologia-sindrome-coronariana-aguda", "parent_id": "cm-cardiologia",
+  "name": "Síndrome Coronariana Aguda", "weight": 5, "incidence": 4 }
 ```
 
 - The tree is a **flat array**; hierarchy is expressed only through `parent_id`.
 - A node is a **subject** iff no other node names it as a `parent_id`.
-- **Depth ≤ 4:** `área (1) → sistema (2) → subgrupo (3) → subject (4)`. A subject
-  may sit directly under a sistema (depth 3) when there is no subgrupo.
+- **Depth ≤ 4:** `grande área (1) → especialidade (2) → subtema (3) → subject (4)`.
+  A subject may sit directly under a especialidade (depth 3) when there is no
+  subtema.
 - Names are **Portuguese** (the end user is a Brazilian resident-exam student).
-- `parent_id` is `null` only for áreas (roots).
+- `parent_id` is `null` only for grandes áreas (roots).
 
 ### Levels
 
 | Level | Role | `parent_id` | Metrics |
 |---|---|---|---|
-| Área | Top division (`Pediatria`, `Ginecologia e Obstetrícia`) | `null` | none |
-| Sistema / sub-área | Specialty or major division (`Cardiologia`, `Ginecologia`) | área | none |
-| Subgrupo | Optional finer grouping (`Doenças Exantemáticas`, `O Parto`) | sistema | none |
-| Subject | Reviewed topic (`Bronquiolite`) | subgrupo or sistema | `weight` + `incidence` |
+| Grande Área | Top division (`Clínica Médica`, `Clínica Cirúrgica`, `Pediatria`, `Ginecologia e Obstetrícia`) | `null` | none |
+| Especialidade | Sub-área (`Cardiologia`, `Endocrinologia`) | grande área | none |
+| Subtema | Optional finer grouping (`Distúrbios do Ritmo`) | especialidade | none |
+| Subject | Reviewed topic (`Fibrilação Atrial`) | subtema or especialidade | `weight` + `incidence` |
 
 ---
 
-## 2. `weight` and `incidence`
+## 2. `weight` and `incidence` (engine only)
 
 Both are required on every subject and forbidden on intermediate nodes. They are
-**distinct signals with distinct engine roles**:
+kept in the tree because the engine reads them, but the UI shows only a single
+**Importância** tier (see §3).
 
-- **`incidence`** — how frequently the subject appears in the target exams. Drives
-  `importance` in the priority formula: `importance = incidence / NEUTRAL_INCIDENCE`
-  (`NEUTRAL_INCIDENCE = 2.5`, in `src/engine/calculate-priority.ts`). Higher
-  incidence ⇒ higher priority.
+- **`incidence`** — how frequently the subject appears in the target exams.
+  Drives `importance` in the priority formula: `importance = incidence /
+  NEUTRAL_INCIDENCE` (`NEUTRAL_INCIDENCE = 2.5`, in
+  `src/engine/calculate-priority.ts`). Higher incidence ⇒ higher priority.
 - **`weight`** (1–5) — how often the subject should be revisited (knowledge-decay
   speed). Indexes the review-interval tables (`TARGET_INTERVALS`, `MAX_INTERVALS`)
   and the mandatory-review threshold. Higher weight ⇒ shorter intervals ⇒ reviewed
   more often.
 
-### Tier → (weight, incidence)
+---
 
-The source documents grade each subject with a star **tier**; the importer maps
-it as below. When adding subjects by hand, use the same mapping (values are
-tunable — change them here and in the importer together):
+## 3. Tier → (weight, incidence)
+
+The source spreadsheet grades each subject in one of four tiers; the importer
+maps it as below. When adding subjects by hand, use the same mapping.
 
 | Tier | ★ | `weight` | `incidence` |
 |---|---|---|---|
@@ -70,24 +72,31 @@ tunable — change them here and in the importer together):
 | Baixa Incidência | ★★☆☆ | 3 | 2 |
 | Menor Incidência | ★☆☆☆ | 2 | 1 |
 
-`weight` 1 is intentionally reserved for future negligible subjects.
+`weight` 1 is reserved for future negligible subjects. The inverse of this table
+lives in `src/lib/importance.ts` (`TIER_TO_SIGNALS`), which is the single source
+consumed by the UI (both for rendering and for the custom-subject form).
 
 ---
 
-## 3. Subject IDs (slugs)
+## 4. Subject IDs (slugs)
 
 IDs are **opaque and immutable once published** — review history (`review_log`,
 `subject_progress`, `active_set`, `plan_item`) is keyed by `subject_id`, and the
 publish pipeline rejects a subject that disappears or turns into an intermediate
 node (`diffAgainstLiveSubjects`).
 
-Scheme: `{area-prefix}-{...ancestor slugs}-{subject slug}`, where each slug is the
-name ASCII-normalized (strip accents, lowercase, non-alphanumeric → `-`). Area
-prefixes: `ped` (Pediatria), `go` (Ginecologia e Obstetrícia).
+Scheme: `{area-prefix}-{...ancestor slugs}-{subject slug}`, where each slug is
+the name ASCII-normalized (strip accents, lowercase, non-alphanumeric → `-`).
+Great-area prefixes:
+
+- `cm` — Clínica Médica
+- `cc` — Clínica Cirúrgica
+- `ped` — Pediatria
+- `go` — Ginecologia e Obstetrícia
 
 ```
-ped-cardiologia-cardiopatias-congenitas
-go-ginecologia-ginecologia-endocrina-contracepcao
+cm-cardiologia-sindrome-coronariana-aguda
+go-ginecologia-e-obstetricia-endocrina-contracepcao
 ```
 
 Never renumber or re-slug an existing published subject. If a name is corrected
@@ -95,42 +104,41 @@ cosmetically, keep the original `id`.
 
 ---
 
-## 4. Source-document format (for the importer)
+## 5. Source spreadsheet format (for the importer)
 
-Each `.docx` in `sources/` encodes the hierarchy **purely by font size** (`w:sz`),
-consistently across areas. `scripts/import-incidence-catalog.ts` classifies each
-paragraph:
+`catalog/sources/guia-incidencia-residencia.xlsx`, sheet **Guia de Incidência**,
+one subject per row:
 
-| `w:sz` | Meaning |
+| Column | Meaning |
 |---|---|
-| ≥ 40 | Área (root) |
-| 30 | Tier header (★ count → weight/incidence; **not** a node) |
-| 24 | Sistema / sub-área |
-| 20 | Subgrupo |
-| 22 with a leading `•` | Subject |
-| 22 without a bullet | Intro/legend line — ignored |
+| `ID` | Row id in the source (informational; unused by the importer) |
+| `Grande Área` | Root node (one of the four grandes áreas above) |
+| `Especialidade` | Level-2 node |
+| `Subtema (Pai Imediato)` | Optional level-3 node; empty ⇒ subject sits directly under especialidade |
+| `Assunto Pai` | Informational (duplicates Subtema or Especialidade); unused |
+| `Assunto` | Subject name |
+| `Importância` | Human tier label (informational; unused when `Nível` is set) |
+| `Nível (1-4)` | Tier: 4 = Maior, 3 = Alta, 2 = Baixa, 1 = Menor |
 
-The same sistema/subgrupo recurs under several tiers; the importer **merges them
-into one node** (keyed by path) and each subject keeps the incidence of the tier
-it appears in. Duplicate subjects across tiers keep the **highest** incidence.
+Intermediate nodes are dedup'd by path — the same especialidade / subtema is
+created once regardless of how many rows reference it. Duplicate assuntos with
+the same path keep the **highest** `incidence`.
 
 ---
 
-## 5. Adding content
+## 6. Adding content
 
-### A new area (or more subjects) from a document
-1. Confirm the `.docx` follows the font-size convention in §4.
-2. For a new area, add its `{ prefix, name }` to the `AREAS` map in
-   `scripts/import-incidence-catalog.ts` (otherwise it falls back to a slug prefix
-   and the raw title).
-3. Drop the file in `catalog/sources/` and run:
+### From the spreadsheet
+1. Edit `catalog/sources/guia-incidencia-residencia.xlsx` (add rows, adjust
+   tiers, correct names).
+2. Regenerate:
    ```bash
-   npx tsx scripts/import-incidence-catalog.ts
+   npx tsx scripts/import-incidence-xlsx.ts
    ```
-   It regenerates `catalog/tree.json` from **all** sources and self-validates.
+   The script overwrites `catalog/tree.json` and self-validates.
 
 ### By hand
-Edit `catalog/tree.json` directly, following §1–§3. Intermediate nodes carry no
+Edit `catalog/tree.json` directly, following §1–§4. Intermediate nodes carry no
 metrics; subjects carry both.
 
 ### Then, always
@@ -142,9 +150,9 @@ needs `DATABASE_URL`) is a deploy step — see [DEPLOY.md](../DEPLOY.md).
 
 ---
 
-## 6. Guardrails
+## 7. Guardrails
 
-The importer fails loudly on: a subject with no sistema/subgrupo parent, a subject
-outside any tier, an unrecognized tier line, or a tree deeper than 4. The
-validator additionally enforces unique IDs, resolvable parents, no cycles, and the
-subject/intermediate metric invariants.
+The importer fails loudly on: a row missing `Grande Área` / `Especialidade` /
+`Assunto`, an invalid `Nível`, or a tree that ends up deeper than 4. The
+validator additionally enforces unique IDs, resolvable parents, no cycles, and
+the subject/intermediate metric invariants.

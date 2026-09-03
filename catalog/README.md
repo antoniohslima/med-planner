@@ -4,10 +4,11 @@
 CI ([validate-catalog](../scripts/validate-catalog.ts)) and published to the
 database by [publish-catalog](../scripts/publish-catalog.ts).
 
-The current tree is generated from the curated incidence documents in
-[`sources/`](./sources) — see [AUTHORING.md](./AUTHORING.md) for the full pattern
-(font-size → level mapping, tier → weight/incidence, slug scheme, how to add an
-area). Hand edits to `tree.json` are also allowed and must obey the rules below.
+The current tree is generated from the curated incidence spreadsheet in
+[`sources/guia-incidencia-residencia.xlsx`](./sources) — see
+[AUTHORING.md](./AUTHORING.md) for the full pattern (column → level mapping,
+tier → weight/incidence, slug scheme, how to add rows or a new grande área).
+Hand edits to `tree.json` are also allowed and must obey the rules below.
 
 ## Node shape
 
@@ -35,7 +36,7 @@ area). Hand edits to `tree.json` are also allowed and must obey the rules below.
 
 ## Workflow
 
-1. Add/curate content — drop a same-format `.docx` in `sources/` and run
-   `npx tsx scripts/import-incidence-catalog.ts`, or hand-edit `tree.json`.
+1. Add/curate content — edit `sources/guia-incidencia-residencia.xlsx` and run
+   `npx tsx scripts/import-incidence-xlsx.ts`, or hand-edit `tree.json`.
 2. `npm run validate:catalog` (also runs in CI on any `catalog/**` change).
 3. Merge → `publish-catalog` loads the new version into the database.

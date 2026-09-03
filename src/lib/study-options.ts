@@ -35,13 +35,14 @@ interface TreeNode {
   children: TreeNode[];
 }
 
-/** The main study areas: the non-subject children directly under each root. */
+/**
+ * The main study areas: only the great areas (root nodes). Level-2 specialties
+ * are hidden here to keep chip lists (onboarding "Foco", catalog filter) small
+ * — a single grande área folds ~15 specialties behind one option.
+ */
 export function collectAreas(nodes: TreeNode[]): AreaOption[] {
-  const areas: AreaOption[] = [];
-  for (const root of nodes) {
-    for (const child of root.children) {
-      if (!child.isSubject) areas.push({ id: child.id, name: child.name });
-    }
-  }
-  return areas.sort((a, b) => a.name.localeCompare(b.name));
+  return nodes
+    .filter((root) => !root.isSubject)
+    .map((root) => ({ id: root.id, name: root.name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }

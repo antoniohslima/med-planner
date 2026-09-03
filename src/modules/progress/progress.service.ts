@@ -70,15 +70,7 @@ function statusFor(weight: SubjectSnapshot['weight'], daysSinceReview: number | 
   return 'onTrack';
 }
 
-/** The level-2 node (area) that a subject belongs to. */
-function areaIdOf(subjectId: string, ancestorIds: string[]): string {
-  // ancestorIds is [parent, grandparent, …, root]; the area is the node just
-  // below the root, i.e. the second-to-last ancestor.
-  if (ancestorIds.length >= 2) return ancestorIds[ancestorIds.length - 2];
-  return ancestorIds[0] ?? subjectId;
-}
-
-/** The root (great area) id that a subject belongs to. */
+/** The root (grande área) id that a subject belongs to. */
 function rootIdOf(subjectId: string, ancestorIds: string[]): string {
   return ancestorIds[ancestorIds.length - 1] ?? subjectId;
 }
@@ -146,8 +138,10 @@ export function createProgressService(deps: ProgressServiceDeps): ProgressServic
 
         // Breadcrumb: ancestors are [parent, …, root]; drop the great area (last)
         // so the row shows just the sub-path under it — e.g. "Cardiologia · Ritmo".
+        // Reverse so it reads root-first: "Cardiologia · Ritmo" not "Ritmo · Cardiologia".
         const ancestorNames = catalogSubject.ancestorIds
           .slice(0, -1)
+          .reverse()
           .map((id) => labels.get(id) ?? id)
           .filter((name) => name.length > 0);
         const path = ancestorNames.join(' · ');
@@ -172,9 +166,8 @@ export function createProgressService(deps: ProgressServiceDeps): ProgressServic
           );
         }
 
-        const areaId = areaIdOf(subjectId, catalogSubject.ancestorIds);
         const rootId = rootIdOf(subjectId, catalogSubject.ancestorIds);
-        const bucket = areaAccumulator.get(areaId) ?? {
+        const bucket = areaAccumulator.get(rootId) ?? {
           rootId,
           subjects: [],
           correct: 0,
@@ -183,20 +176,20 @@ export function createProgressService(deps: ProgressServiceDeps): ProgressServic
         bucket.subjects.push(view);
         bucket.correct += recentCorrect;
         bucket.attempted += recentAttempted;
-        areaAccumulator.set(areaId, bucket);
+        areaAccumulator.set(rootId, bucket);
       }
 
       const areas: AreaProgressView[] = [...areaAccumulator.entries()]
-        .map(([areaId, bucket]) => ({
-          areaId,
-          name: labels.get(areaId) ?? areaId,
+        .map(([rootId, bucket]) => ({
+          areaId: rootId,
+          name: labels.get(rootId) ?? rootId,
           rootName: labels.get(bucket.rootId) ?? bucket.rootId,
           effectiveAccuracy: calculateEffectiveAccuracy(bucket.correct, bucket.attempted),
           subjectCount: bucket.subjects.length,
           reviewedCount: bucket.subjects.filter((subject) => subject.reviewCount > 0).length,
           subjects: bucket.subjects.sort((a, b) => a.name.localeCompare(b.name)),
         }))
-        .sort((a, b) => a.rootName.localeCompare(b.rootName) || a.name.localeCompare(b.name));
+        .sort((a, b) => a.name.localeCompare(b.name));
 
       const totalActiveSubjects = activeSubjectIds.length;
       const estimatedCycleDays = Math.ceil(totalActiveSubjects / dailyGoalBlocks);
