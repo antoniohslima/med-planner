@@ -219,6 +219,46 @@ export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
     if (existing) {
       const existingItems = await repository.getItems(existing.id);
       if (existingItems.length > 0) {
+        // Regenerate today's plan when the daily goal changed and the user has
+        // not started yet (every item still pending, none added by hand). This
+        // lets a goal change in settings take effect the same day.
+        const storedGoal = (existing.snapshotFactors as { dailyGoal?: number } | null)?.dailyGoal;
+        const preferences = await account.getEffectivePreferences(userId);
+        const notStarted = existingItems.every((item) => item.status === 'pending');
+        const noManualItems = existingItems.every((item) => item.origin !== 'manual');
+        if (
+          notStarted &&
+          noManualItems &&
+          typeof storedGoal === 'number' &&
+          storedGoal !== preferences.dailyGoal
+        ) {
+          const snapshot = await buildSnapshot(userId, logicalDay);
+          const regenerated = composePlan(snapshot);
+          await repository.deleteItems(existing.id);
+          if (regenerated.items.length > 0) {
+            await repository.insertItems(
+              regenerated.items.map((item) => ({
+                planId: existing.id,
+                subjectId: item.subjectId,
+                blocks: item.blocks,
+                origin: item.origin,
+                status: 'pending' as const,
+                factors: {
+                  ...item.factors,
+                  priority: item.priority,
+                  effectiveAccuracy: item.effectiveAccuracy,
+                  daysSinceReview: item.daysSinceReview,
+                } satisfies StoredPlanFactors,
+              })),
+            );
+          }
+          await repository.setSnapshotFactors(existing.id, {
+            dailyGoal: snapshot.dailyGoal,
+            catalogVersion: snapshot.catalogVersion,
+            constraintsApplied: regenerated.constraintsApplied,
+          });
+          return toView(existing.id, logicalDay, await repository.getItems(existing.id), names);
+        }
         return toView(existing.id, logicalDay, existingItems, names);
       }
 

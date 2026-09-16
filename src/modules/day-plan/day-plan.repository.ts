@@ -12,6 +12,7 @@ export interface DayPlanRow {
   logicalDay: string;
   engineVersion: string | null;
   snapshotVersion: number | null;
+  snapshotFactors: unknown;
   createdAt: Date;
 }
 
@@ -48,6 +49,10 @@ export interface DayPlanRepository {
   /** Insert the plan header; idempotent on (user_id, logical_day). */
   insertPlan(plan: NewDayPlan): Promise<{ id: string; created: boolean }>;
   insertItems(items: NewPlanItem[]): Promise<void>;
+  /** Remove every item of a plan — used to regenerate a not-yet-started day. */
+  deleteItems(planId: string): Promise<void>;
+  /** Overwrite the plan header's stored snapshot factors after a regeneration. */
+  setSnapshotFactors(planId: string, snapshotFactors: unknown): Promise<void>;
   setItemStatus(itemId: string, status: PlanItemStatus): Promise<void>;
   /** Owner + day for a plan item, for authorization on defer/discard. */
   getItemOwner(itemId: string): Promise<{ userId: string; logicalDay: string; status: PlanItemStatus } | null>;
@@ -60,6 +65,7 @@ function mapPlan(row: typeof dayPlan.$inferSelect): DayPlanRow {
     logicalDay: row.logicalDay,
     engineVersion: row.engineVersion,
     snapshotVersion: row.snapshotVersion,
+    snapshotFactors: row.snapshotFactors,
     createdAt: row.createdAt,
   };
 }
@@ -118,6 +124,14 @@ export function createDayPlanRepository(exec: Executor): DayPlanRepository {
     async insertItems(items) {
       if (items.length === 0) return;
       await exec.insert(planItem).values(items);
+    },
+
+    async deleteItems(planId) {
+      await exec.delete(planItem).where(eq(planItem.planId, planId));
+    },
+
+    async setSnapshotFactors(planId, snapshotFactors) {
+      await exec.update(dayPlan).set({ snapshotFactors }).where(eq(dayPlan.id, planId));
     },
 
     async setItemStatus(itemId, status) {

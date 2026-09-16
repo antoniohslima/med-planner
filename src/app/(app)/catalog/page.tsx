@@ -32,7 +32,7 @@ import {
   type ImportanceTier,
 } from '@/lib/importance';
 
-type ReviewStatus = 'onTrack' | 'overdue' | 'mandatory';
+type ReviewStatus = 'new' | 'onTrack' | 'overdue' | 'mandatory';
 
 interface SubjectView {
   subjectId: string;
@@ -80,6 +80,7 @@ type SortMode = 'priority' | 'name' | 'recent';
 
 const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
   { key: 'all', label: 'Todos' },
+  { key: 'new', label: 'Nunca vistos' },
   { key: 'onTrack', label: 'Em dia' },
   { key: 'overdue', label: 'Atrasados' },
   { key: 'mandatory', label: 'Urgentes' },
@@ -91,12 +92,14 @@ const SORT_OPTIONS: { key: SortMode; label: string }[] = [
   { key: 'name', label: 'Nome (A-Z)' },
 ];
 
-const statusTone: Record<ReviewStatus, 'success' | 'warning' | 'danger'> = {
+const statusTone: Record<ReviewStatus, 'neutral' | 'success' | 'warning' | 'danger'> = {
+  new: 'neutral',
   onTrack: 'success',
   overdue: 'warning',
   mandatory: 'danger',
 };
 const statusLabel: Record<ReviewStatus, string> = {
+  new: 'Nunca visto',
   onTrack: 'Em dia',
   overdue: 'Atrasado',
   mandatory: 'Urgente',
@@ -244,7 +247,7 @@ export default function CatalogPage() {
           effectiveAccuracy: 0,
           reviewCount: 0,
           daysSinceReview: null,
-          reviewStatus: 'onTrack' as ReviewStatus,
+          reviewStatus: 'new' as ReviewStatus,
         })),
       });
     }

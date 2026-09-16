@@ -43,8 +43,6 @@ interface ProfileSummary {
   onboarded: boolean;
 }
 
-const SCORES = [0, 1, 2, 3, 4, 5];
-
 export default function DayPlanPage() {
   const router = useRouter();
   const [data, setData] = useState<DayOpen | null>(null);
@@ -171,7 +169,7 @@ export default function DayPlanPage() {
                     <UndoIcon size={15} /> Desfazer
                   </button>
                 )}
-                <Button variant="secondary" size="sm" onClick={() => setAddOpen(true)}>
+                <Button size="sm" onClick={() => setAddOpen(true)}>
                   <PlusIcon size={14} strokeWidth={3} /> Adicionar assunto
                 </Button>
               </div>
@@ -379,20 +377,10 @@ function PlanItemCard({
         <div className="reveal" data-open={active && !done ? 'true' : 'false'}>
           <div>
             <div className="flex flex-col gap-3 border-t border-[var(--border)] bg-[var(--surface-2)] p-4">
-              <p className="text-[0.8125rem] font-semibold">Quantas de 5 corretas?</p>
-              <div className="flex gap-2">
-                {SCORES.map((score) => (
-                  <button
-                    key={score}
-                    type="button"
-                    disabled={busy}
-                    onClick={() => onScore(score)}
-                    className="tnum flex h-[46px] flex-1 items-center justify-center rounded-[9px] border border-[var(--border-strong)] bg-[var(--surface)] text-[1.0625rem] font-semibold cursor-pointer transition-[background-color,border-color,color,transform,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:-translate-y-[1px] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)] hover:shadow-[var(--shadow-1)] active:scale-95 active:duration-[var(--duration-instant)] disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:shadow-[var(--ring)]"
-                  >
-                    {score}
-                  </button>
-                ))}
-              </div>
+              <p className="text-[0.8125rem] font-semibold">
+                Quantas de {questions} você acertou?
+              </p>
+              <ScoreInput total={questions} busy={busy} onSubmit={onScore} />
               <div className="flex justify-end gap-5 text-[0.8125rem]">
                 <button
                   type="button"
@@ -416,6 +404,78 @@ function PlanItemCard({
         </div>
       </Card>
     </li>
+  );
+}
+
+function ScoreInput({
+  total,
+  busy,
+  onSubmit,
+}: {
+  total: number;
+  busy: boolean;
+  onSubmit: (correct: number) => void;
+}) {
+  const [value, setValue] = useState(0);
+  const clamp = (n: number) => Math.max(0, Math.min(total, n));
+
+  // Up to 10 questions: one tap per option. Beyond that: a stepper.
+  if (total <= 10) {
+    return (
+      <div className="flex flex-wrap gap-2">
+        {Array.from({ length: total + 1 }, (_, score) => (
+          <button
+            key={score}
+            type="button"
+            disabled={busy}
+            onClick={() => onSubmit(score)}
+            className="tnum flex h-[46px] min-w-[46px] flex-1 items-center justify-center rounded-[9px] border border-[var(--border-strong)] bg-[var(--surface)] text-[1.0625rem] font-semibold cursor-pointer transition-[background-color,border-color,color,transform,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:-translate-y-[1px] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)] hover:shadow-[var(--shadow-1)] active:scale-95 active:duration-[var(--duration-instant)] disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:shadow-[var(--ring)]"
+          >
+            {score}
+          </button>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          aria-label="Diminuir"
+          disabled={busy || value <= 0}
+          onClick={() => setValue((v) => clamp(v - 1))}
+          className="grid h-11 w-11 flex-none place-items-center rounded-[9px] border border-[var(--border-strong)] bg-[var(--surface)] text-xl font-bold cursor-pointer transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:shadow-[var(--ring)]"
+        >
+          −
+        </button>
+        <input
+          type="number"
+          inputMode="numeric"
+          min={0}
+          max={total}
+          value={value}
+          disabled={busy}
+          onChange={(e) => setValue(clamp(Number(e.target.value) || 0))}
+          className="tnum h-11 w-full min-w-0 flex-1 rounded-[9px] border border-[var(--border-strong)] bg-[var(--surface)] text-center text-[1.25rem] font-bold outline-none transition-[border-color,box-shadow] focus:border-[var(--accent)] focus:shadow-[var(--ring)]"
+          aria-label={`Acertos de ${total}`}
+        />
+        <span className="tnum flex-none text-sm font-medium text-[var(--muted)]">/ {total}</span>
+        <button
+          type="button"
+          aria-label="Aumentar"
+          disabled={busy || value >= total}
+          onClick={() => setValue((v) => clamp(v + 1))}
+          className="grid h-11 w-11 flex-none place-items-center rounded-[9px] border border-[var(--border-strong)] bg-[var(--surface)] text-xl font-bold cursor-pointer transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:shadow-[var(--ring)]"
+        >
+          +
+        </button>
+      </div>
+      <Button disabled={busy} onClick={() => onSubmit(value)} className="w-full">
+        Registrar {value} de {total}
+      </Button>
+    </div>
   );
 }
 

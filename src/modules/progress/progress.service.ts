@@ -11,7 +11,7 @@ import { customSubjectsToActive } from '@/modules/custom-subject/custom-subject.
 import type { CustomSubjectRepository } from '@/modules/custom-subject/custom-subject.repository';
 import type { SubjectProgressService } from '@/modules/subject-progress/subject-progress.service';
 
-export type ReviewStatus = 'onTrack' | 'overdue' | 'mandatory';
+export type ReviewStatus = 'new' | 'onTrack' | 'overdue' | 'mandatory';
 
 export interface SubjectProgressView {
   subjectId: string;
@@ -133,7 +133,10 @@ export function createProgressService(deps: ProgressServiceDeps): ProgressServic
         const referenceDay = lastReviewDay ?? entryById.get(subjectId)?.entryDay ?? null;
         const daysSinceReview =
           referenceDay === null ? null : Math.max(0, differenceInDays(referenceDay, today));
-        const reviewStatus = statusFor(weight, daysSinceReview);
+        // A subject with no reviews yet is "new", not "on track": it was never
+        // studied, so it should read as pending work rather than up-to-date.
+        const reviewStatus: ReviewStatus =
+          lastReviewDay === null ? 'new' : statusFor(weight, daysSinceReview);
         const alert = weight === 1 && daysSinceReview !== null && daysSinceReview > MAX_INTERVALS[1];
 
         // Breadcrumb: ancestors are [parent, …, root]; drop the great area (last)

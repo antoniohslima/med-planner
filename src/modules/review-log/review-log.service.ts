@@ -1,8 +1,27 @@
+import { BLOCK_SIZE } from '@/engine/compose-plan';
+
 import type { DayPlanService } from '@/modules/day-plan/day-plan.service';
 import type { StreakService } from '@/modules/streak/streak.service';
 import type { SubjectProgressService } from '@/modules/subject-progress/subject-progress.service';
 
 import type { ReviewLogRepository, ReviewLogRow } from './review-log.repository';
+
+/**
+ * Split a subject's total correct answers across its `blocks` blocks of five
+ * questions each, filling earlier blocks first. e.g. 7 correct over 2 blocks
+ * → [5, 2]. Each entry stays within [0, BLOCK_SIZE], which the projection and
+ * effective-accuracy math both assume.
+ */
+function distributeCorrect(correctCount: number, blocks: number): number[] {
+  const scores: number[] = [];
+  let remaining = Math.max(0, Math.min(correctCount, blocks * BLOCK_SIZE));
+  for (let i = 0; i < blocks; i += 1) {
+    const inBlock = Math.min(BLOCK_SIZE, remaining);
+    scores.push(inBlock);
+    remaining -= inBlock;
+  }
+  return scores;
+}
 
 /**
  * Collaborators for a single review transaction. In production every member is
@@ -52,16 +71,35 @@ export async function registerBlock(
     null;
   const origin = pendingItem ? 'planned' : 'free';
 
-  const { row: review, created } = await deps.reviewLog.insert({
-    userId,
-    subjectId,
-    logicalDay,
-    correctCount,
-    origin,
-    idempotencyKey,
-  });
+  // The item's question count is `blocks * 5`; the caller reports how many of
+  // those were correct. We store one review row per underlying block (each a
+  // 0..5 score) so the projection window and effective-accuracy math stay valid.
+  const blocks = Math.max(1, pendingItem?.blocks ?? 1);
+  const scores = distributeCorrect(correctCount, blocks);
 
-  if (!created) {
+  let anyCreated = false;
+  let firstReview: ReviewLogRow | null = null;
+  for (let i = 0; i < scores.length; i += 1) {
+    // A stable per-block key keeps the whole action idempotent on replay.
+    const blockKey = blocks === 1 ? idempotencyKey : `${idempotencyKey}:${i}`;
+    const { row, created } = await deps.reviewLog.insert({
+      userId,
+      subjectId,
+      logicalDay,
+      correctCount: scores[i],
+      origin,
+      idempotencyKey: blockKey,
+    });
+    if (i === 0) firstReview = row;
+    if (created) {
+      anyCreated = true;
+      await deps.subjectProgress.applyReview(userId, subjectId, scores[i], logicalDay);
+    }
+  }
+
+  const review = firstReview!;
+
+  if (!anyCreated) {
     const snapshot = await deps.streak.getSnapshot(userId);
     return {
       review,
@@ -71,8 +109,6 @@ export async function registerBlock(
     };
   }
 
-  // Append-only truth is written; now update the projections.
-  await deps.subjectProgress.applyReview(userId, subjectId, correctCount, logicalDay);
   if (pendingItem) {
     await deps.dayPlan.setItemStatus(pendingItem.id, 'done');
   }
@@ -113,7 +149,14 @@ export async function undoLastReview(
   const last = await deps.reviewLog.findLastOfDay(userId, logicalDay);
   if (!last) return { undone: false };
 
-  await deps.reviewLog.deleteById(last.id);
+  // A single subject registration writes one review per block, so undo removes
+  // the whole same-day batch for that subject, not just the last block.
+  const sameDayBatch = (await deps.reviewLog.listBySubject(userId, last.subjectId)).filter(
+    (review) => review.logicalDay === logicalDay,
+  );
+  for (const review of sameDayBatch) {
+    await deps.reviewLog.deleteById(review.id);
+  }
 
   const remaining = await deps.reviewLog.listBySubject(userId, last.subjectId);
   await deps.subjectProgress.recomputeFromLog(

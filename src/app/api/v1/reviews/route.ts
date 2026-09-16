@@ -8,7 +8,10 @@ export const runtime = 'nodejs';
 
 const registerReviewSchema = z.object({
   subject_id: z.string().min(1),
-  correct_count: z.number().int().min(0).max(5),
+  // Total correct across the item's questions (blocks × 5). The service clamps
+  // to the item's real size and splits it into per-block scores; 200 is the
+  // hard ceiling (max daily goal).
+  correct_count: z.number().int().min(0).max(200),
   idempotency_key: z.string().min(1),
 });
 

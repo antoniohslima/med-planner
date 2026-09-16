@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/icons';
 import { apiGet } from '@/lib/api-client';
 
-type ReviewStatus = 'onTrack' | 'overdue' | 'mandatory';
+type ReviewStatus = 'new' | 'onTrack' | 'overdue' | 'mandatory';
 
 interface SubjectView {
   subjectId: string;
@@ -52,12 +52,14 @@ interface DayHistory {
   blocksReviewed: number;
 }
 
-const statusTone: Record<ReviewStatus, 'success' | 'warning' | 'danger'> = {
+const statusTone: Record<ReviewStatus, 'neutral' | 'success' | 'warning' | 'danger'> = {
+  new: 'neutral',
   onTrack: 'success',
   overdue: 'warning',
   mandatory: 'danger',
 };
 const statusLabel: Record<ReviewStatus, string> = {
+  new: 'Nunca visto',
   onTrack: 'Em dia',
   overdue: 'Atrasado',
   mandatory: 'Urgente',
