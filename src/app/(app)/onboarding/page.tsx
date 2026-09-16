@@ -193,7 +193,6 @@ export default function OnboardingPage() {
                   {dailyGoal}
                 </span>
                 <span className="text-[0.9375rem] font-semibold">questões / dia</span>
-                <span className="text-[0.8125rem] text-[var(--muted)]">≈ {Math.round(dailyGoal / 5)} blocos</span>
               </div>
               <div className="flex flex-col gap-2.5">
                 <input

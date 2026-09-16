@@ -1,5 +1,5 @@
-export const DAILY_GOAL_MIN = 20;
-export const DAILY_GOAL_MAX = 60;
+export const DAILY_GOAL_MIN = 10;
+export const DAILY_GOAL_MAX = 200;
 export const DAILY_GOAL_STEP = 5;
 
 export interface JourneyStage {
@@ -9,9 +9,21 @@ export interface JourneyStage {
 }
 
 export const JOURNEY_STAGES: JourneyStage[] = [
-  { value: 'exploring', label: 'Só explorando', description: 'Conhecendo o material.' },
-  { value: 'dedicated', label: 'No ritmo', description: 'Estudando quase todos os dias.' },
-  { value: 'final', label: 'Reta final', description: 'A prova está próxima.' },
+  {
+    value: 'exploring',
+    label: 'Começando',
+    description: 'Ainda montando a rotina de estudos.',
+  },
+  {
+    value: 'dedicated',
+    label: 'No ritmo',
+    description: 'Estudando quase todos os dias.',
+  },
+  {
+    value: 'final',
+    label: 'Reta final',
+    description: 'A prova está próxima.',
+  },
 ];
 
 export const TIMEZONES: { value: string; label: string }[] = [

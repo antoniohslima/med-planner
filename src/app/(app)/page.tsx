@@ -13,12 +13,15 @@ import {
   CheckIcon,
   ClockIcon,
   FlameIcon,
+  PlusIcon,
   SnowflakeIcon,
   SparklesIcon,
   TargetIcon,
   UndoIcon,
 } from '@/components/ui/icons';
 import { ApiClientError, apiGet, apiSend } from '@/lib/api-client';
+
+import { AddSubjectToDayModal } from './AddSubjectToDayModal';
 
 interface PlanItem {
   id: string;
@@ -50,6 +53,7 @@ export default function DayPlanPage() {
   const [busy, setBusy] = useState(false);
   const [didReview, setDidReview] = useState(false);
   const [onboarded, setOnboarded] = useState(true);
+  const [addOpen, setAddOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -154,18 +158,23 @@ export default function DayPlanPage() {
         <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
           {/* Blocks column */}
           <div className="flex flex-col gap-3.5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-[1.0625rem] font-bold tracking-[-0.01em]">Blocos de hoje</h2>
-              {didReview && (
-                <button
-                  type="button"
-                  onClick={() => void undo()}
-                  disabled={busy}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)] cursor-pointer transition-colors duration-[var(--duration-fast)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:text-[var(--text)]"
-                >
-                  <UndoIcon size={15} /> Desfazer
-                </button>
-              )}
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-[1.0625rem] font-bold tracking-[-0.01em]">Assuntos de hoje</h2>
+              <div className="flex items-center gap-3">
+                {didReview && (
+                  <button
+                    type="button"
+                    onClick={() => void undo()}
+                    disabled={busy}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)] cursor-pointer transition-colors duration-[var(--duration-fast)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:text-[var(--text)]"
+                  >
+                    <UndoIcon size={15} /> Desfazer
+                  </button>
+                )}
+                <Button variant="secondary" size="sm" onClick={() => setAddOpen(true)}>
+                  <PlusIcon size={14} strokeWidth={3} /> Adicionar assunto
+                </Button>
+              </div>
             </div>
 
             <ul className="stagger-children flex flex-col gap-2.5">
@@ -191,12 +200,21 @@ export default function DayPlanPage() {
           </div>
         </div>
       )}
+
+      <AddSubjectToDayModal
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        excludedSubjectIds={new Set(plan.items.map((item) => item.subjectId))}
+        onAdded={load}
+      />
     </div>
   );
 }
 
 function StreakCard({ streak, plan }: { streak: DayOpen['streak']; plan: DayOpen['plan'] }) {
   const pct = plan.totalBlocks > 0 ? Math.round((plan.doneBlocks / plan.totalBlocks) * 100) : 0;
+  const totalQuestions = plan.totalBlocks * 5;
+  const doneQuestions = plan.doneBlocks * 5;
   return (
     <Card className="flex flex-col gap-4 p-5">
       <div className="flex items-center justify-between">
@@ -220,7 +238,7 @@ function StreakCard({ streak, plan }: { streak: DayOpen['streak']; plan: DayOpen
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between text-[0.8125rem]">
           <span className="font-semibold">
-            <span className="tnum">{plan.doneBlocks}</span> / <span className="tnum">{plan.totalBlocks}</span> blocos
+            <span className="tnum">{doneQuestions}</span> / <span className="tnum">{totalQuestions}</span> questões
           </span>
           <span className="tnum text-[var(--muted)]">{pct}%</span>
         </div>
@@ -254,9 +272,10 @@ function CompletionCard({
   started: boolean;
 }) {
   const heading = done ? 'Dia concluído' : started ? 'Quase lá' : 'Vamos começar';
+  const remainingQuestions = remaining * 5;
   const message = done
     ? 'O plano de amanhã se adapta ao que você fez hoje.'
-    : `${remaining === 1 ? 'Falta 1 bloco' : `Faltam ${remaining} blocos`}. O plano de amanhã se adapta ao que você fizer hoje.`;
+    : `${remainingQuestions === 1 ? 'Falta 1 questão' : `Faltam ${remainingQuestions} questões`}. O plano de amanhã se adapta ao que você fizer hoje.`;
 
   return (
     <Card
@@ -298,6 +317,7 @@ function PlanItemCard({
 }) {
   const done = item.status === 'done';
   const accuracyPct = Math.round(item.effectiveAccuracy * 100);
+  const questions = item.blocks * 5;
   const style = { '--i': Math.min(index, 6) } as CSSProperties;
 
   return (
@@ -323,16 +343,22 @@ function PlanItemCard({
         >
           <span
             className={cn(
-              'grid h-11 w-11 flex-none place-items-center rounded-[8px] transition-[background-color,color,transform] duration-[var(--duration-base)] ease-[var(--ease-out)]',
+              'flex h-11 w-14 flex-none flex-col items-center justify-center gap-0 rounded-[8px] transition-[background-color,color,transform] duration-[var(--duration-base)] ease-[var(--ease-out)]',
               done
                 ? 'scale-in rounded-full bg-[var(--accent)] text-white shadow-[var(--shadow-accent)]'
                 : 'bg-[var(--accent-soft)] text-[var(--accent-text)]',
             )}
+            aria-label={done ? 'Concluído' : `${questions} questões`}
           >
             {done ? (
               <CheckIcon size={24} strokeWidth={3} />
             ) : (
-              <span className="tnum text-[1.1875rem] font-bold">{item.blocks}</span>
+              <>
+                <span className="tnum text-[1.1875rem] font-bold leading-none">{questions}</span>
+                <span className="text-[0.625rem] font-semibold uppercase tracking-[0.06em] opacity-80">
+                  quest.
+                </span>
+              </>
             )}
           </span>
           <span className="min-w-0 flex-1">

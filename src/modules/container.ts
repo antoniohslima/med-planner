@@ -172,3 +172,13 @@ export async function undoLastReview(userId: string): Promise<UndoLastReviewResu
     performUndoLastReview(reviewLogDeps(buildServices(tx)), { userId, logicalDay }),
   );
 }
+
+export async function addSubjectToDay(
+  userId: string,
+  subjectId: string,
+): Promise<import('./day-plan/day-plan.service').AddSubjectResult> {
+  const logicalDay = await resolveLogicalDay(userId);
+  return getDatabase().transaction((tx) =>
+    buildServices(tx).dayPlan.addSubjectToDay(userId, logicalDay, subjectId),
+  );
+}

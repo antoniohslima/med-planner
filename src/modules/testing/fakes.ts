@@ -162,6 +162,7 @@ export function makeFakeDayPlanService(seed: {
       item.status = status;
       return true;
     },
+    addSubjectToDay: notImplemented('addSubjectToDay') as DayPlanService['addSubjectToDay'],
   } satisfies DayPlanService;
 }
 

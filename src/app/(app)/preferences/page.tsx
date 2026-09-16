@@ -2,11 +2,8 @@
 
 import { useEffect, useState } from 'react';
 
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Modal } from '@/components/ui/Modal';
-import { cn } from '@/components/ui/cn';
 import { CheckIcon } from '@/components/ui/icons';
 import { apiGet, apiSend } from '@/lib/api-client';
 import {
@@ -14,8 +11,6 @@ import {
   DAILY_GOAL_MIN,
   DAILY_GOAL_STEP,
   TIMEZONES,
-  collectAreas,
-  type AreaOption,
 } from '@/lib/study-options';
 
 interface Preferences {
@@ -24,35 +19,21 @@ interface Preferences {
   journeyStage: string | null;
 }
 
-interface CatalogNode {
-  id: string;
-  name: string;
-  isSubject: boolean;
-  children: CatalogNode[];
-}
-
 export default function PreferencesPage() {
   const [dailyGoal, setDailyGoal] = useState(30);
-  const [focusAreas, setFocusAreas] = useState<string[]>([]);
   const [timezone, setTimezone] = useState('America/Sao_Paulo');
-  const [areas, setAreas] = useState<AreaOption[]>([]);
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function load() {
       try {
-        const [me, catalog] = await Promise.all([
-          apiGet<{ preferences: Preferences | null; user: { timezone: string | null } }>('/api/v1/me'),
-          apiGet<{ nodes: CatalogNode[] }>('/api/v1/catalog'),
-        ]);
-        if (me.preferences) {
-          setDailyGoal(me.preferences.dailyGoal);
-          setFocusAreas(me.preferences.focusAreas);
-        }
+        const me = await apiGet<{
+          preferences: Preferences | null;
+          user: { timezone: string | null };
+        }>('/api/v1/me');
+        if (me.preferences) setDailyGoal(me.preferences.dailyGoal);
         if (me.user.timezone) setTimezone(me.user.timezone);
-        setAreas(collectAreas(catalog.nodes));
       } finally {
         setLoading(false);
       }
@@ -65,7 +46,6 @@ export default function PreferencesPage() {
     try {
       await apiSend('/api/v1/me/preferences', 'PATCH', {
         daily_goal: dailyGoal,
-        focus_areas: focusAreas,
         timezone,
       });
       setStatus('saved');
@@ -74,12 +54,6 @@ export default function PreferencesPage() {
       setStatus('error');
     }
   }
-
-  function toggleArea(id: string) {
-    setFocusAreas((prev) => (prev.includes(id) ? prev.filter((a) => a !== id) : [...prev, id]));
-  }
-
-  const areaName = (id: string) => areas.find((a) => a.id === id)?.name ?? id;
 
   if (loading)
     return <div className="shimmer h-72 w-full max-w-[720px] rounded-[var(--radius-lg)]" />;
@@ -94,8 +68,7 @@ export default function PreferencesPage() {
             Meta diária
           </label>
           <span className="tnum text-sm text-[var(--muted)]">
-            <strong className="text-[var(--text)]">{dailyGoal}</strong> questões ·{' '}
-            {Math.round(dailyGoal / 5)} blocos
+            <strong className="text-[var(--text)]">{dailyGoal}</strong> questões
           </span>
         </div>
         <input
@@ -111,28 +84,6 @@ export default function PreferencesPage() {
         <div className="mt-1 flex justify-between text-xs text-[var(--faint)]">
           <span>{DAILY_GOAL_MIN}</span>
           <span>{DAILY_GOAL_MAX}</span>
-        </div>
-      </Card>
-
-      <Card className="p-5">
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-medium">Áreas de foco</span>
-          <Button variant="secondary" size="sm" onClick={() => setPickerOpen(true)}>
-            Escolher
-          </Button>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {focusAreas.length === 0 ? (
-            <span className="text-sm text-[var(--muted)]">
-              Nenhuma — a prioridade distribui os assuntos igualmente.
-            </span>
-          ) : (
-            focusAreas.map((id) => (
-              <Badge key={id} tone="accent">
-                {areaName(id)}
-              </Badge>
-            ))
-          )}
         </div>
       </Card>
 
@@ -171,50 +122,6 @@ export default function PreferencesPage() {
         )}
       </div>
 
-      <Modal
-        open={pickerOpen}
-        onClose={() => setPickerOpen(false)}
-        title="Áreas de foco"
-        footer={<Button onClick={() => setPickerOpen(false)}>Concluído</Button>}
-      >
-        <p className="mb-3 text-sm text-[var(--muted)]">
-          Assuntos nas áreas de foco recebem 1,5× de prioridade.
-        </p>
-        <ul className="space-y-1">
-          {areas.map((area) => {
-            const selected = focusAreas.includes(area.id);
-            return (
-              <li key={area.id}>
-                <button
-                  type="button"
-                  onClick={() => toggleArea(area.id)}
-                  aria-pressed={selected}
-                  className="group flex w-full items-center gap-3 rounded-[var(--radius-md)] px-2 py-2.5 text-left text-sm cursor-pointer transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:bg-[var(--surface-2)] focus-visible:outline-none focus-visible:bg-[var(--surface-2)]"
-                >
-                  <span
-                    className={cn(
-                      'grid h-5 w-5 flex-none place-items-center rounded-[6px] border transition-[background-color,border-color,transform] duration-[var(--duration-base)] ease-[var(--ease-out)]',
-                      selected
-                        ? 'scale-100 border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-contrast)]'
-                        : 'border-[var(--border-strong)] text-transparent group-hover:border-[var(--muted)]',
-                    )}
-                  >
-                    <CheckIcon
-                      size={14}
-                      strokeWidth={3}
-                      className={cn(
-                        'transition-transform duration-[var(--duration-base)] ease-[var(--ease-out)]',
-                        selected ? 'scale-100' : 'scale-0',
-                      )}
-                    />
-                  </span>
-                  {area.name}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </Modal>
     </div>
   );
 }

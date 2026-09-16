@@ -7,8 +7,8 @@ import type {
 
 /** Default daily question goal when a user has no preferences row yet. */
 export const DEFAULT_DAILY_GOAL = 30;
-export const MIN_DAILY_GOAL = 20;
-export const MAX_DAILY_GOAL = 60;
+export const MIN_DAILY_GOAL = 10;
+export const MAX_DAILY_GOAL = 200;
 export const DEFAULT_TIMEZONE = 'America/Sao_Paulo';
 
 export interface AccountProfile {

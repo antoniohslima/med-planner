@@ -4,7 +4,7 @@ import type { Executor } from '@/db/client';
 import { dayPlan, planItem } from '@/db/schema';
 
 export type PlanItemStatus = 'pending' | 'done' | 'deferred' | 'discarded';
-export type PlanItemOrigin = 'priority' | 'mandatory';
+export type PlanItemOrigin = 'priority' | 'mandatory' | 'manual';
 
 export interface DayPlanRow {
   id: string;

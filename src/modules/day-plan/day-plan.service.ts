@@ -60,6 +60,10 @@ export interface DayPlanServiceDeps {
   customSubjects: CustomSubjectRepository;
 }
 
+export type AddSubjectResult =
+  | { ok: true; view: DayPlanView }
+  | { ok: false; reason: 'subject_not_active' | 'plan_not_open' | 'already_in_plan' };
+
 export interface DayPlanService {
   buildSnapshot(userId: string, logicalDay: string): Promise<Snapshot>;
   openDay(userId: string, logicalDay: string): Promise<DayPlanView>;
@@ -71,6 +75,16 @@ export interface DayPlanService {
   setItemStatus(itemId: string, status: PlanItemStatus): Promise<void>;
   /** Change an item's status only if it belongs to `userId`. Returns success. */
   updateItemStatus(userId: string, itemId: string, status: PlanItemStatus): Promise<boolean>;
+  /**
+   * Manually append a subject to today's plan as a single-block item. The
+   * subject must be in the user's active set (catalog or custom). Duplicates
+   * on the same day are rejected.
+   */
+  addSubjectToDay(
+    userId: string,
+    logicalDay: string,
+    subjectId: string,
+  ): Promise<AddSubjectResult>;
 }
 
 const clampWeight = (weight: number): SubjectSnapshot['weight'] => {
@@ -293,6 +307,55 @@ export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
       if (!owner || owner.userId !== userId) return false;
       await repository.setItemStatus(itemId, status);
       return true;
+    },
+
+    async addSubjectToDay(userId, logicalDay, subjectId) {
+      const plan = await repository.findPlan(userId, logicalDay);
+      if (!plan) return { ok: false, reason: 'plan_not_open' };
+
+      const activeEntries = await activeSet.listActive(userId);
+      const isActive = activeEntries.some((entry) => entry.subjectId === subjectId);
+      if (!isActive) return { ok: false, reason: 'subject_not_active' };
+
+      const items = await repository.getItems(plan.id);
+      if (items.some((item) => item.subjectId === subjectId)) {
+        return { ok: false, reason: 'already_in_plan' };
+      }
+
+      const [progress] = await subjectProgress.getForSubjects(userId, [subjectId]);
+      const recentScores = progress?.recentScores ?? [];
+      const recentCorrect = recentScores.reduce((sum, score) => sum + score, 0);
+      const recentAttempted = recentScores.length * BLOCK_SIZE;
+      const effectiveAccuracy = recentAttempted > 0 ? recentCorrect / recentAttempted : 0;
+      const lastDay = progress?.lastReviewDay ?? null;
+      const daysSinceReview = lastDay ? Math.max(0, differenceInDays(lastDay, logicalDay)) : 0;
+
+      const factors: StoredPlanFactors = {
+        importance: 0,
+        deficit: 0,
+        urgency: 0,
+        focusBoost: 0,
+        priority: 0,
+        effectiveAccuracy,
+        daysSinceReview,
+      };
+
+      await repository.insertItems([
+        {
+          planId: plan.id,
+          subjectId,
+          blocks: 1,
+          origin: 'manual',
+          status: 'pending',
+          factors,
+        },
+      ]);
+
+      const names = await subjectNames(userId);
+      return {
+        ok: true,
+        view: toView(plan.id, logicalDay, await repository.getItems(plan.id), names),
+      };
     },
   };
 }
