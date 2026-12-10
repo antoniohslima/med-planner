@@ -6,6 +6,7 @@ export type SubjectSnapshot = {
   subjectId: SubjectId;
   weight: 1 | 2 | 3 | 4 | 5;
   incidence: number;
+  incidenceSource?: 'board' | 'general';
   recentCorrect: number;
   recentAttempted: number;
   daysSinceReview: number;

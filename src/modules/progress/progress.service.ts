@@ -2,6 +2,7 @@ import { BLOCK_SIZE } from '@/engine/compose-plan';
 import { MAX_INTERVALS, TARGET_INTERVALS } from '@/engine/calculate-priority';
 import { calculateEffectiveAccuracy } from '@/engine/effective-accuracy';
 import type { SubjectSnapshot } from '@/engine/types';
+import { resolveEffectiveIncidence } from '@/lib/board-incidence';
 import { differenceInDays, toLogicalDay } from '@/shared/logical-clock';
 
 import type { AccountService } from '@/modules/account/account.service';
@@ -9,6 +10,7 @@ import type { ActiveSetService } from '@/modules/active-set/active-set.service';
 import type { CatalogService } from '@/modules/catalog/catalog.service';
 import { customSubjectsToActive } from '@/modules/custom-subject/custom-subject.mapper';
 import type { CustomSubjectRepository } from '@/modules/custom-subject/custom-subject.repository';
+import type { GoalService } from '@/modules/goal/goal.service';
 import type { SubjectProgressService } from '@/modules/subject-progress/subject-progress.service';
 
 export type ReviewStatus = 'new' | 'onTrack' | 'overdue' | 'mandatory';
@@ -18,6 +20,7 @@ export interface SubjectProgressView {
   name: string;
   weight: number;
   incidence: number;
+  incidenceSource: 'board' | 'general';
   /** Breadcrumb of ancestor names (closest first), excluding the great area. */
   path: string;
   effectiveAccuracy: number;
@@ -53,6 +56,7 @@ export interface ProgressServiceDeps {
   activeSet: ActiveSetService;
   subjectProgress: SubjectProgressService;
   customSubjects: CustomSubjectRepository;
+  goal: GoalService;
   now: () => Date;
 }
 
@@ -92,13 +96,16 @@ export function createProgressService(deps: ProgressServiceDeps): ProgressServic
       };
       if (version === null) return emptyOverview;
 
-      const [catalogSubjects, labels, activeEntries, ancestorMap, customRows] = await Promise.all([
-        deps.catalog.getActiveSubjects(version),
-        deps.catalog.getNodeLabels(version),
-        deps.activeSet.listActive(userId),
-        deps.catalog.getAncestorMap(version),
-        deps.customSubjects.list(userId),
-      ]);
+      const [catalogSubjects, labels, activeEntries, ancestorMap, customRows, studyGoal] =
+        await Promise.all([
+          deps.catalog.getActiveSubjects(version),
+          deps.catalog.getNodeLabels(version),
+          deps.activeSet.listActive(userId),
+          deps.catalog.getAncestorMap(version),
+          deps.customSubjects.list(userId),
+          deps.goal.getGoal(userId),
+        ]);
+      const goalBoards = studyGoal?.configured ? studyGoal.boards : [];
       const catalogById = new Map(catalogSubjects.map((subject) => [subject.subjectId, subject]));
       for (const custom of customSubjectsToActive(customRows, ancestorMap)) {
         catalogById.set(custom.subjectId, custom);
@@ -149,11 +156,18 @@ export function createProgressService(deps: ProgressServiceDeps): ProgressServic
           .filter((name) => name.length > 0);
         const path = ancestorNames.join(' · ');
 
+        const effectiveIncidence = resolveEffectiveIncidence(
+          subjectId,
+          catalogSubject.incidence,
+          goalBoards,
+        );
+
         const view: SubjectProgressView = {
           subjectId,
           name: catalogSubject.name,
           weight,
-          incidence: catalogSubject.incidence,
+          incidence: effectiveIncidence.incidence,
+          incidenceSource: effectiveIncidence.source,
           path,
           effectiveAccuracy,
           reviewCount: progress?.reviewCount ?? 0,

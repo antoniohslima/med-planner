@@ -192,6 +192,17 @@ export const streakState = pgTable(
   ],
 );
 
+export const studyGoal = pgTable('study_goal', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => user.id),
+  specialty: text('specialty'),
+  institutions: jsonb('institutions').notNull().default([]),
+  boards: text('boards').array(),
+  configured: boolean('configured').notNull().default(false),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
 export const customSubject = pgTable(
   'custom_subject',
   {

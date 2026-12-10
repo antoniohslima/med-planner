@@ -12,10 +12,14 @@ import {
   LayersIcon,
   LogOutIcon,
   SlidersIcon,
+  TargetIcon,
 } from '@/components/ui/icons';
+import { RouteHeartbeat } from '@/components/ui/RouteHeartbeat';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 const TABS = [
   { href: '/', label: 'Hoje', Icon: HomeIcon },
+  { href: '/meta', label: 'Minha meta', Icon: TargetIcon },
   { href: '/progress', label: 'Progresso', Icon: ChartIcon },
   { href: '/catalog', label: 'Catálogo', Icon: LayersIcon },
   { href: '/preferences', label: 'Ajustes', Icon: SlidersIcon },
@@ -99,6 +103,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex h-dvh bg-[var(--canvas)] md:overflow-hidden">
+      <RouteHeartbeat />
       {/* ===== Desktop / tablet sidebar ===== */}
       <aside className="sticky top-0 hidden h-dvh w-[236px] flex-none flex-col border-r border-[var(--border)] bg-[var(--surface)] px-4 py-5 md:flex">
         <div className="px-2 pb-5">
@@ -155,6 +160,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               <p className="truncate text-[0.8125rem] font-semibold text-[var(--text)]">{userName}</p>
               <p className="truncate text-xs text-[var(--faint)]">Estudante</p>
             </div>
+            <ThemeToggle />
           </div>
           <button
             type="button"
@@ -175,14 +181,17 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         {/* Mobile top bar */}
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_92%,transparent)] px-4 py-3 backdrop-blur-sm md:hidden">
           <Brand size="sm" />
-          <button
-            type="button"
-            onClick={signOut}
-            className="grid h-9 w-9 place-items-center rounded-full text-[var(--muted)] cursor-pointer transition-[background-color,color] duration-[var(--duration-fast)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:shadow-[var(--ring)]"
-            aria-label="Sair"
-          >
-            <LogOutIcon size={18} />
-          </button>
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={signOut}
+              className="grid h-9 w-9 place-items-center rounded-full text-[var(--muted)] cursor-pointer transition-[background-color,color] duration-[var(--duration-fast)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:shadow-[var(--ring)]"
+              aria-label="Sair"
+            >
+              <LogOutIcon size={18} />
+            </button>
+          </div>
         </header>
 
         <main className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4 pb-28 pt-5 md:px-8 md:pb-8 md:pt-8">

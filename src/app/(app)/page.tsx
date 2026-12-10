@@ -12,7 +12,7 @@ import {
   CalendarPlusIcon,
   CheckIcon,
   ClockIcon,
-  FlameIcon,
+  HeartPulseIcon,
   PlusIcon,
   SnowflakeIcon,
   SparklesIcon,
@@ -143,7 +143,7 @@ export default function DayPlanPage() {
           <h1 className="text-2xl font-bold tracking-[-0.02em]">Plano do dia</h1>
         </div>
         <div className="flex items-center gap-2.5 rounded-[10px] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3.5 py-2 transition-shadow duration-[var(--duration-base)] hover:shadow-[var(--shadow-1)]">
-          <FlameIcon size={18} className="text-[var(--accent)]" />
+          <HeartPulseIcon size={18} className="heartbeat text-[var(--accent)]" />
           <span className="tnum text-sm font-semibold text-[var(--accent-text)]">
             Sequência de {streak.currentStreak} {streak.currentStreak === 1 ? 'dia' : 'dias'}
           </span>
@@ -218,7 +218,7 @@ function StreakCard({ streak, plan }: { streak: DayOpen['streak']; plan: DayOpen
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <span className="grid h-11 w-11 flex-none place-items-center rounded-full bg-[var(--accent-soft)]">
-            <FlameIcon size={24} className="text-[var(--accent)]" />
+            <HeartPulseIcon size={24} className="heartbeat text-[var(--accent)]" />
           </span>
           <div className="flex flex-col">
             <span className="text-xs text-[var(--muted)]">Sequência</span>
@@ -501,6 +501,11 @@ function EmptyState({ onboarded }: { onboarded: boolean }) {
               </Button>
             </Link>
           )}
+          <Link href="/meta">
+            <Button variant="secondary" size="lg">
+              <TargetIcon size={18} /> Definir minha meta
+            </Button>
+          </Link>
           <Link href="/catalog">
             <Button variant="secondary" size="lg">
               Ver catálogo

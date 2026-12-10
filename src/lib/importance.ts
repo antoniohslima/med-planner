@@ -52,6 +52,18 @@ export const IMPORTANCE_ORDER: Record<ImportanceTier, number> = {
   menor: 1,
 };
 
+/** Guia tier (1–4) → filled hearts on the 5-heart incidence scale. */
+export const TIER_TO_HEARTS: Record<ImportanceTier, number> = {
+  maior: 5,
+  alta: 4,
+  baixa: 2,
+  menor: 1,
+};
+
+export function heartsForTier(tier: ImportanceTier): number {
+  return TIER_TO_HEARTS[tier];
+}
+
 /** Inverse of the tier → weight/incidence mapping in the importer. */
 export const TIER_TO_SIGNALS: Record<
   ImportanceTier,

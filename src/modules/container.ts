@@ -25,6 +25,8 @@ import { createCatalogService, type CatalogService } from './catalog/catalog.ser
 import { createDayPlanRepository } from './day-plan/day-plan.repository';
 import { createDayPlanService, type DayPlanService } from './day-plan/day-plan.service';
 import { ensureDayOpen, type DayOpenResult } from './day-plan/ensure-day-open';
+import { createGoalRepository } from './goal/goal.repository';
+import { createGoalService, type GoalService } from './goal/goal.service';
 import { createOnboardingService, type OnboardingService } from './onboarding/onboarding.service';
 import { createProgressService, type ProgressService } from './progress/progress.service';
 import {
@@ -60,6 +62,7 @@ export interface Services {
   progress: ProgressService;
   onboarding: OnboardingService;
   customSubject: CustomSubjectService;
+  goal: GoalService;
 }
 
 /** Build every service bound to a single executor (the db or a transaction). */
@@ -72,6 +75,7 @@ export function buildServices(exec: Executor): Services {
   const streak = createStreakService(createStreakRepository(exec));
   const reviewLogRepository = createReviewLogRepository(exec);
   const customSubjectRepository = createCustomSubjectRepository(exec);
+  const goal = createGoalService(createGoalRepository(exec));
 
   const dayPlan = createDayPlanService({
     repository: createDayPlanRepository(exec),
@@ -80,6 +84,7 @@ export function buildServices(exec: Executor): Services {
     subjectProgress,
     account,
     customSubjects: customSubjectRepository,
+    goal,
   });
 
   const reconciliation = createReconciliationService({
@@ -94,6 +99,7 @@ export function buildServices(exec: Executor): Services {
     activeSet,
     subjectProgress,
     customSubjects: customSubjectRepository,
+    goal,
     now,
   });
   const onboarding = createOnboardingService({ account, catalog, activeSet, now });
@@ -115,6 +121,7 @@ export function buildServices(exec: Executor): Services {
     progress,
     onboarding,
     customSubject,
+    goal,
   };
 }
 

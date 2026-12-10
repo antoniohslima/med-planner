@@ -1,0 +1,43 @@
+import { z } from 'zod';
+
+import { createSuccessResponse, validateRequestBody } from '@/lib/api-helpers';
+import { withAuth } from '@/lib/auth';
+import { getServices } from '@/modules/container';
+
+export const runtime = 'nodejs';
+
+const institutionSchema = z.object({
+  state: z.string().min(1),
+  name: z.string().min(1),
+  sigla: z.string().min(1),
+  board: z.string().nullable(),
+  process: z.string().nullable(),
+});
+
+const saveGoalSchema = z.object({
+  specialty: z.string().min(1),
+  institutions: z.array(institutionSchema).min(1).max(5),
+});
+
+// GET /api/v1/goal — current study goal (specialty + top 5 institutions).
+export const GET = withAuth(async (_request, user) => {
+  const services = getServices();
+  await services.account.ensureUser(user.userId, user.email);
+  const goal = await services.goal.getGoal(user.userId);
+  return createSuccessResponse({ goal });
+});
+
+// POST /api/v1/goal — save specialty + top 5 institutions (configures incidence).
+export const POST = withAuth(async (request, user) => {
+  const body = await request.json().catch(() => null);
+  const input = validateRequestBody(saveGoalSchema, body);
+
+  const services = getServices();
+  await services.account.ensureUser(user.userId, user.email);
+  const goal = await services.goal.saveGoal(user.userId, {
+    specialty: input.specialty,
+    institutions: input.institutions,
+  });
+
+  return createSuccessResponse({ goal });
+});
