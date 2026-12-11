@@ -163,6 +163,8 @@ export default function DayPlanPage() {
       await apiSend(`/api/v1/day/items/${id}/${action}`, 'POST');
       setActiveId(null);
       await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Não foi possível atualizar o item');
     } finally {
       setBusy(false);
     }
@@ -173,6 +175,8 @@ export default function DayPlanPage() {
     try {
       await apiSend('/api/v1/reviews/last', 'DELETE');
       await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Não foi possível desfazer a revisão');
     } finally {
       setBusy(false);
     }

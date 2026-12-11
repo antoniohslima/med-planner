@@ -1,8 +1,9 @@
 import { z } from 'zod';
 
-import { createSuccessResponse, validateRequestBody } from '@/lib/api-helpers';
+import { createErrorResponse, createSuccessResponse, validateRequestBody } from '@/lib/api-helpers';
 import { withAuth } from '@/lib/auth';
 import { getServices } from '@/modules/container';
+import { NoQuestionsMatchError } from '@/modules/question-bank/question-bank.service';
 
 export const runtime = 'nodejs';
 
@@ -25,15 +26,22 @@ const createSessionSchema = z.object({
 export const POST = withAuth(async (request, user) => {
   const body = await request.json().catch(() => null);
   const input = validateRequestBody(createSessionSchema, body);
-  const session = await getServices().questionBank.createSession(user.userId, {
-    subjectIds: input.subject_ids,
-    institution: input.institution ?? null,
-    year: input.year ?? null,
-    includeAnnulled: input.include_annulled,
-    includeOutdated: input.include_outdated,
-    includeProblematic: input.include_problematic,
-    quantity: input.quantity,
-    mode: input.mode,
-  });
-  return createSuccessResponse({ session });
+  try {
+    const session = await getServices().questionBank.createSession(user.userId, {
+      subjectIds: input.subject_ids,
+      institution: input.institution ?? null,
+      year: input.year ?? null,
+      includeAnnulled: input.include_annulled,
+      includeOutdated: input.include_outdated,
+      includeProblematic: input.include_problematic,
+      quantity: input.quantity,
+      mode: input.mode,
+    });
+    return createSuccessResponse({ session });
+  } catch (error) {
+    if (error instanceof NoQuestionsMatchError) {
+      return createErrorResponse(422, 'no_questions_match');
+    }
+    throw error;
+  }
 });

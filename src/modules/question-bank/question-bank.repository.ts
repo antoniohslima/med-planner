@@ -116,9 +116,10 @@ export interface QuestionBankRepository {
   getSessionQuestionIds(sessionId: string): Promise<string[]>;
   updateSession(sessionId: string, patch: QuestionSessionPatch): Promise<void>;
   getAttempt(sessionId: string, questionId: string): Promise<QuestionAttemptRow | null>;
+  /** Returns null when an attempt for (sessionId, questionId) already exists. */
   insertAttempt(
     row: Omit<QuestionAttemptRow, 'id' | 'createdAt'> & { createdAt?: Date },
-  ): Promise<QuestionAttemptRow>;
+  ): Promise<QuestionAttemptRow | null>;
   setAttemptMetacognition(
     attemptId: string,
     metacognition: Metacognition,
@@ -138,6 +139,8 @@ export interface QuestionBankRepository {
   insertHighlight(row: Omit<QuestionHighlightRow, 'id'>): Promise<QuestionHighlightRow>;
   deleteHighlight(userId: string, highlightId: string): Promise<boolean>;
 }
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function toQuestionRow(row: typeof question.$inferSelect): QuestionRow {
   return {
@@ -244,6 +247,7 @@ export function createQuestionBankRepository(exec: Executor): QuestionBankReposi
         })
         .returning();
       const session = inserted[0];
+      if (questionIds.length === 0) return toSessionRow(session);
       await exec.insert(questionSessionItem).values(
         questionIds.map((questionId, position) => ({
           sessionId: session.id,
@@ -255,6 +259,8 @@ export function createQuestionBankRepository(exec: Executor): QuestionBankReposi
     },
 
     async getSession(sessionId) {
+      // Non-UUID ids would make Postgres throw (invalid uuid syntax) → treat as not found.
+      if (!UUID_PATTERN.test(sessionId)) return null;
       const rows = await exec
         .select()
         .from(questionSession)
@@ -304,8 +310,12 @@ export function createQuestionBankRepository(exec: Executor): QuestionBankReposi
     },
 
     async insertAttempt(row) {
-      const inserted = await exec.insert(questionAttempt).values(row).returning();
-      return toAttemptRow(inserted[0]);
+      const inserted = await exec
+        .insert(questionAttempt)
+        .values(row)
+        .onConflictDoNothing({ target: [questionAttempt.sessionId, questionAttempt.questionId] })
+        .returning();
+      return inserted[0] ? toAttemptRow(inserted[0]) : null;
     },
 
     async setAttemptMetacognition(attemptId, metacognition, nextReviewDay) {

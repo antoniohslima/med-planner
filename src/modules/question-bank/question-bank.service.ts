@@ -34,6 +34,7 @@ import type {
   QuestionNoteRow,
   QuestionRow,
   QuestionSessionKind,
+  QuestionSessionPatch,
   QuestionSessionRow,
   QuestionSessionStatus,
   QuestionStatus,
@@ -43,6 +44,14 @@ export { PROVISIONAL_REVIEW_INTERVAL_CONFIG };
 export const SESSION_INACTIVITY_PAUSE_MINUTES = 60;
 export const MAX_QUESTION_DURATION_SECONDS = 7200;
 export const MAX_NOTE_BODY_LENGTH = 5000;
+
+/** Thrown by createSession when no question matches the requested filters. */
+export class NoQuestionsMatchError extends Error {
+  constructor() {
+    super('no_questions_match');
+    this.name = 'NoQuestionsMatchError';
+  }
+}
 
 export interface SessionFiltersInput {
   subjectIds: string[];
@@ -674,6 +683,23 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     );
   }
 
+  /**
+   * Registers user activity on a session: settles an inactivity gap first (so idle time
+   * never reaches elapsedSeconds), then makes sure the clock is running again. Also heals
+   * sessions with no running clock (lastResumedAt null while in_progress).
+   */
+  async function activateSession(session: QuestionSessionRow): Promise<QuestionSessionRow> {
+    if (session.status === 'finished') return session;
+    const settled = await settleSession(session);
+    const now = deps.now();
+    const patch: QuestionSessionPatch =
+      settled.status === 'paused' || settled.lastResumedAt === null
+        ? { status: 'in_progress', lastResumedAt: now, lastActivityAt: now }
+        : { lastActivityAt: now };
+    await repository.updateSession(settled.id, patch);
+    return { ...settled, ...patch };
+  }
+
   async function sessionView(userId: string, sessionId: string): Promise<SessionView | null> {
     const stored = await repository.getSession(sessionId);
     if (!stored || stored.userId !== userId) return null;
@@ -806,6 +832,8 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         quantity,
         logicalDay,
       });
+      // Never persist an empty session: it would sit forever in "Questões em andamento".
+      if (selectedQuestionIds.length === 0) throw new NoQuestionsMatchError();
       const session = await repository.createSession(
         userId,
         { ...input, mode },
@@ -980,28 +1008,19 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     async resumeSession(userId, sessionId) {
       const stored = await repository.getSession(sessionId);
       if (!stored || stored.userId !== userId) return null;
-      const session = await settleSession(stored);
-      if (session.status === 'paused') {
-        const now = deps.now();
-        await repository.updateSession(sessionId, {
-          status: 'in_progress',
-          lastResumedAt: now,
-          lastActivityAt: now,
-        });
-      } else if (session.status === 'in_progress') {
-        await repository.updateSession(sessionId, { lastActivityAt: deps.now() });
-      }
+      await activateSession(stored);
       return sessionView(userId, sessionId);
     },
 
     async answerQuestion(userId, sessionId, questionId, chosenAlternative, durationSeconds) {
-      const session = await repository.getSession(sessionId);
-      if (!session || session.userId !== userId) return null;
+      const stored = await repository.getSession(sessionId);
+      if (!stored || stored.userId !== userId) return null;
       const questionIds = await repository.getSessionQuestionIds(sessionId);
       if (!questionIds.includes(questionId)) return null;
       const questions = await repository.listQuestions();
       const question = questions.find((candidate) => candidate.id === questionId);
       if (!question) return null;
+      const session = await activateSession(stored);
 
       const existing = await repository.getAttempt(sessionId, questionId);
       const logicalDay = await deps.logicalDayFor(userId);
@@ -1012,7 +1031,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       if (!attempt) {
         const correct = chosenAlternative === question.correctAlternative;
         const nextReviewDay = nextReviewDayFor(logicalDay, null, weight);
-        attempt = await repository.insertAttempt({
+        const inserted = await repository.insertAttempt({
           userId,
           sessionId,
           questionId,
@@ -1024,17 +1043,25 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
           nextReviewDay,
           durationSeconds: clampDurationSeconds(durationSeconds),
         });
-        await subjectProgress.applyQuestionAttempt(
-          userId,
-          question.subjectId,
-          correct,
-          logicalDay,
-          nextReviewDay,
-        );
-        await repository.updateSession(sessionId, {
-          currentPosition: questionIds.indexOf(questionId),
-          lastActivityAt: deps.now(),
-        });
+        if (inserted) {
+          attempt = inserted;
+          await subjectProgress.applyQuestionAttempt(
+            userId,
+            question.subjectId,
+            correct,
+            logicalDay,
+            nextReviewDay,
+          );
+          await repository.updateSession(sessionId, {
+            currentPosition: questionIds.indexOf(questionId),
+            lastActivityAt: deps.now(),
+          });
+        } else {
+          // A concurrent request (double submit) recorded this answer first: reuse it
+          // and do not count the attempt twice in the subject progress.
+          attempt = await repository.getAttempt(sessionId, questionId);
+          if (!attempt) return null;
+        }
       }
 
       const attempts = await repository.listAttempts(userId);
@@ -1064,12 +1091,13 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     },
 
     async registerMetacognition(userId, sessionId, questionId, metacognition) {
-      const session = await repository.getSession(sessionId);
-      if (!session || session.userId !== userId) return null;
+      const stored = await repository.getSession(sessionId);
+      if (!stored || stored.userId !== userId) return null;
       const attempt = await repository.getAttempt(sessionId, questionId);
       if (!attempt || attempt.userId !== userId) return null;
       if (!metacognitionMatchesResult(metacognition, attempt.correct)) return null;
       const normalizedMetacognition = normalizeMetacognition(metacognition)!;
+      const session = await activateSession(stored);
       const context = await subjectContext();
       const weight = context.weights.get(attempt.subjectId) ?? 3;
       const priorAttempts = (await repository.listAttempts(userId))
