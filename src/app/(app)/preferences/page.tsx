@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { CheckIcon } from '@/components/ui/icons';
+import { CheckIcon, MoonIcon, SunIcon } from '@/components/ui/icons';
+import { useThemePreference } from '@/components/ui/ThemeToggle';
 import { apiGet, apiSend } from '@/lib/api-client';
 import {
   DAILY_GOAL_MAX,
@@ -12,6 +13,7 @@ import {
   DAILY_GOAL_STEP,
   TIMEZONES,
 } from '@/lib/study-options';
+import { ACCENTS, type ThemeMode } from '@/lib/theme';
 
 interface Preferences {
   dailyGoal: number;
@@ -108,6 +110,8 @@ export default function PreferencesPage() {
         </select>
       </Card>
 
+      <AppearanceCard />
+
       <div className="flex items-center gap-3">
         <Button onClick={save} disabled={status === 'saving'}>
           {status === 'saving' ? 'Salvando…' : 'Salvar'}
@@ -123,5 +127,83 @@ export default function PreferencesPage() {
       </div>
 
     </div>
+  );
+}
+
+const THEME_MODES: { id: ThemeMode; label: string; description: string }[] = [
+  { id: 'auto', label: 'Automático', description: 'Claro das 6h às 18h, escuro das 18h às 6h' },
+  { id: 'light', label: 'Sempre claro', description: 'Modo claro o tempo todo' },
+  { id: 'dark', label: 'Sempre escuro', description: 'Modo escuro o tempo todo' },
+];
+
+function AppearanceCard() {
+  const { mode, accent, effective, setMode, setAccent } = useThemePreference();
+  return (
+    <Card className="flex flex-col gap-4 p-5">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-medium">Aparência</span>
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)]">
+          {effective === 'light' ? <SunIcon size={15} /> : <MoonIcon size={15} />}
+          {effective === 'light' ? 'Modo claro agora' : 'Modo escuro agora'}
+        </span>
+      </div>
+      <div className="flex flex-col gap-2">
+        {THEME_MODES.map((option) => {
+          const selected = mode === option.id;
+          return (
+            <button
+              key={option.id}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => setMode(option.id)}
+              className={
+                selected
+                  ? 'flex w-full items-center justify-between gap-3 rounded-[10px] border border-[var(--accent)] bg-[var(--accent-soft)] px-3.5 py-2.5 text-left cursor-pointer focus-visible:outline-none focus-visible:shadow-[var(--ring)]'
+                  : 'flex w-full items-center justify-between gap-3 rounded-[10px] border border-[var(--border-strong)] px-3.5 py-2.5 text-left cursor-pointer transition-colors hover:bg-[var(--surface-2)] focus-visible:outline-none focus-visible:shadow-[var(--ring)]'
+              }
+            >
+              <span className="flex flex-col">
+                <span className={selected ? 'text-sm font-semibold text-[var(--accent-text)]' : 'text-sm font-semibold'}>
+                  {option.label}
+                </span>
+                <span className="text-xs text-[var(--muted)]">{option.description}</span>
+              </span>
+              {selected && <CheckIcon size={16} strokeWidth={3} className="text-[var(--accent)]" />}
+            </button>
+          );
+        })}
+      </div>
+      <div className="flex flex-col gap-2 border-t border-[var(--border)] pt-4">
+        <span className="text-[0.8125rem] font-medium">Cor de destaque</span>
+        <div className="flex flex-wrap gap-2">
+          {ACCENTS.map((option) => {
+            const selected = accent === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setAccent(option.id)}
+                className={
+                  selected
+                    ? 'inline-flex items-center gap-2 rounded-full border border-[var(--accent)] bg-[var(--accent-soft)] px-3 py-1.5 text-[0.8125rem] font-semibold text-[var(--accent-text)] cursor-pointer focus-visible:outline-none focus-visible:shadow-[var(--ring)]'
+                    : 'inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] px-3 py-1.5 text-[0.8125rem] font-medium text-[var(--muted)] cursor-pointer transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:shadow-[var(--ring)]'
+                }
+              >
+                <span
+                  className="h-3.5 w-3.5 rounded-full"
+                  style={{ background: option.swatch }}
+                />
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-xs leading-relaxed text-[var(--muted)]">
+          A cor de destaque muda em toda a página — botões, corações de incidência e o traço
+          de ECG — com versão clara e versão escura.
+        </p>
+      </div>
+    </Card>
   );
 }

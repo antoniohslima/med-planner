@@ -13,8 +13,10 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { cn } from '@/components/ui/cn';
+import { HeartIncidence } from '@/components/ui/HeartIncidence';
 import {
   ChevronDownIcon,
+  HeartPulseIcon,
   InfoIcon,
   LibraryIcon,
   PlusIcon,
@@ -22,12 +24,13 @@ import {
   SlidersIcon,
 } from '@/components/ui/icons';
 import { Input } from '@/components/ui/Input';
+import Link from 'next/link';
 import { apiGet, apiSend } from '@/lib/api-client';
 import {
   IMPORTANCE_DESCRIPTION,
   IMPORTANCE_LABEL,
   IMPORTANCE_ORDER,
-  IMPORTANCE_TONE,
+  heartsForTier,
   importanceTier,
   type ImportanceTier,
 } from '@/lib/importance';
@@ -40,6 +43,7 @@ interface SubjectView {
   path: string;
   weight: number;
   incidence: number;
+  incidenceSource?: 'board' | 'general';
   effectiveAccuracy: number;
   reviewCount: number;
   daysSinceReview: number | null;
@@ -162,6 +166,7 @@ export default function CatalogPage() {
   const [active, setActive] = useState<Set<string>>(new Set());
   const [customSubjects, setCustomSubjects] = useState<CustomSubject[]>([]);
   const [createOpen, setCreateOpen] = useState(false);
+  const [goal, setGoal] = useState<{ specialty: string | null; boards: string[]; configured: boolean } | null>(null);
   const dirtyRef = useRef(false);
 
   const reloadOverview = useCallback(async () => {
@@ -173,7 +178,7 @@ export default function CatalogPage() {
   useEffect(() => {
     async function load() {
       try {
-        const [progress, catalog, activeSet, customs] = await Promise.all([
+        const [progress, catalog, activeSet, customs, savedGoal] = await Promise.all([
           apiGet<ProgressOverview>('/api/v1/progress'),
           apiGet<{ nodes: CatalogNode[] }>('/api/v1/catalog'),
           apiGet<{ subjects: { subjectId: string }[] }>('/api/v1/active-set').catch(() => ({
@@ -182,11 +187,13 @@ export default function CatalogPage() {
           apiGet<{ subjects: CustomSubject[] }>('/api/v1/custom-subjects').catch(() => ({
             subjects: [],
           })),
+          apiGet<{ goal: { specialty: string | null; boards: string[]; configured: boolean } | null }>('/api/v1/goal').catch(() => ({ goal: null })),
         ]);
         setOverview(progress);
         setNodes(catalog.nodes);
         setActive(new Set(activeSet.subjects.map((s) => s.subjectId)));
         setCustomSubjects(customs.subjects);
+        setGoal(savedGoal.goal);
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Falha ao carregar o catálogo');
       } finally {
@@ -314,6 +321,38 @@ export default function CatalogPage() {
         <CatalogEmptyState onCreate={() => setCreateOpen(true)} />
       ) : (
         <>
+          {goal?.configured ? (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[var(--radius-md)] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 py-2.5 text-[0.8125rem]">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent-text)]">
+                <HeartPulseIcon size={16} /> Incidência personalizada ativa
+              </span>
+              <span className="text-[var(--muted)]">
+                Os corações valem para as suas bancas
+                {goal.boards.length > 0 ? ` (${goal.boards.join(', ')})` : ''}
+                {goal.specialty ? ` · ${goal.specialty}` : ''}. Sem dados de uma banca, vale a
+                média do Brasil.
+              </span>
+              <Link
+                href="/meta"
+                className="font-semibold text-[var(--accent-text)] underline underline-offset-2 hover:text-[var(--accent)]"
+              >
+                Ver minha meta
+              </Link>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-[0.8125rem]">
+              <span className="text-[var(--muted)]">
+                Os corações mostram a incidência geral no Brasil. Configure sua meta para ver a
+                incidência das bancas que você vai prestar.
+              </span>
+              <Link
+                href="/meta"
+                className="font-semibold text-[var(--accent-text)] underline underline-offset-2 hover:text-[var(--accent)]"
+              >
+                Configurar minha meta
+              </Link>
+            </div>
+          )}
           {/* ===== Search + status filters + sort ===== */}
           <div className="flex flex-col gap-2.5">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -398,20 +437,21 @@ export default function CatalogPage() {
             >
               <span>Assunto</span>
               <span className="flex items-center justify-center gap-1.5">
-                Importância
+                Incidência
                 <span
                   className="group relative inline-flex cursor-help"
                   tabIndex={0}
-                  aria-label="O que significa importância"
+                  aria-label="O que significa incidência"
                 >
                   <InfoIcon size={12} className="text-[var(--faint)]" />
                   <span className="pointer-events-none absolute left-1/2 top-5 z-10 w-[240px] -translate-x-1/2 rounded-[8px] bg-[#111827] p-2.5 text-[0.7188rem] font-medium normal-case leading-relaxed tracking-normal text-white opacity-0 shadow-[0_8px_24px_rgba(0,0,0,.25)] transition-opacity duration-100 group-hover:opacity-100 group-focus:opacity-100">
                     <span className="mb-1.5 block font-bold">Como cai em prova</span>
                     <span className="flex flex-col gap-0.5 text-white/85">
-                      <span><b className="text-white">Maior</b> · cai em quase toda prova</span>
-                      <span><b className="text-white">Alta</b> · recorrente nas bancas</span>
-                      <span><b className="text-white">Baixa</b> · aparece às vezes</span>
-                      <span><b className="text-white">Menor</b> · raro em provas</span>
+                      <span><b className="text-white">5 corações</b> · cai em quase toda prova</span>
+                      <span><b className="text-white">4 corações</b> · recorrente nas bancas</span>
+                      <span><b className="text-white">2 corações</b> · aparece às vezes</span>
+                      <span><b className="text-white">1 coração</b> · raro em provas</span>
+                      <span className="mt-1">Com a meta configurada, os corações valem para as suas bancas. Sem dados de uma banca, vale a média do Brasil.</span>
                     </span>
                   </span>
                 </span>
@@ -499,6 +539,8 @@ export default function CatalogPage() {
 
 function SubjectRow({ subject }: { subject: SubjectView }) {
   const tier: ImportanceTier = importanceTier(subject.incidence);
+  const sourceLabel =
+    subject.incidenceSource === 'board' ? 'para as suas bancas' : 'média do Brasil';
   return (
     <div
       className="grid items-center gap-4 border-t border-[var(--border)] px-[18px] py-2.5 transition-colors duration-[var(--duration-fast)] hover:bg-[var(--surface-2)]"
@@ -510,10 +552,14 @@ function SubjectRow({ subject }: { subject: SubjectView }) {
           <span className="truncate text-[0.7188rem] text-[var(--faint)]">{subject.path}</span>
         )}
       </div>
-      <div className="flex justify-center">
-        <Badge tone={IMPORTANCE_TONE[tier]} title={IMPORTANCE_DESCRIPTION[tier]}>
-          {IMPORTANCE_LABEL[tier]}
-        </Badge>
+      <div className="flex flex-col items-center gap-0.5">
+        <HeartIncidence
+          level={heartsForTier(tier)}
+          label={`${IMPORTANCE_LABEL[tier]} — ${IMPORTANCE_DESCRIPTION[tier]} (${sourceLabel})`}
+        />
+        <span className="text-[0.6875rem] font-medium leading-none text-[var(--muted)]">
+          {IMPORTANCE_LABEL[tier]} · {sourceLabel}
+        </span>
       </div>
       <span className="tnum text-center text-xs text-[var(--muted)]">
         {sinceLabel(subject.daysSinceReview)}

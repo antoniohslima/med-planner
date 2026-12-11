@@ -1,5 +1,6 @@
 import { BLOCK_SIZE, composePlan } from '@/engine/compose-plan';
 import type { Snapshot, SubjectId, SubjectSnapshot } from '@/engine/types';
+import { resolveEffectiveIncidence } from '@/lib/board-incidence';
 import { differenceInDays } from '@/shared/logical-clock';
 
 import type { AccountService } from '@/modules/account/account.service';
@@ -7,6 +8,7 @@ import type { ActiveSetService } from '@/modules/active-set/active-set.service';
 import type { CatalogService } from '@/modules/catalog/catalog.service';
 import { customSubjectsToActive } from '@/modules/custom-subject/custom-subject.mapper';
 import type { CustomSubjectRepository } from '@/modules/custom-subject/custom-subject.repository';
+import type { GoalService } from '@/modules/goal/goal.service';
 import type { SubjectProgressService } from '@/modules/subject-progress/subject-progress.service';
 
 import type {
@@ -16,7 +18,7 @@ import type {
 } from './day-plan.repository';
 
 /** Version of the snapshot-building logic; bump when its shape/semantics change. */
-export const SNAPSHOT_VERSION = 2;
+export const SNAPSHOT_VERSION = 3;
 
 /** Per-item factors persisted to plan_item.factors (jsonb). */
 export interface StoredPlanFactors {
@@ -58,6 +60,7 @@ export interface DayPlanServiceDeps {
   subjectProgress: SubjectProgressService;
   account: AccountService;
   customSubjects: CustomSubjectRepository;
+  goal: GoalService;
 }
 
 export type AddSubjectResult =
@@ -94,7 +97,7 @@ const clampWeight = (weight: number): SubjectSnapshot['weight'] => {
 };
 
 export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
-  const { repository, catalog, activeSet, subjectProgress, account, customSubjects } = deps;
+  const { repository, catalog, activeSet, subjectProgress, account, customSubjects, goal } = deps;
 
   async function subjectNames(userId: string): Promise<Map<string, string>> {
     const version = await catalog.getCurrentVersion();
@@ -109,11 +112,13 @@ export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
   }
 
   async function buildSnapshot(userId: string, logicalDay: string): Promise<Snapshot> {
-    const [preferences, catalogVersion, activeEntries] = await Promise.all([
+    const [preferences, catalogVersion, activeEntries, studyGoal] = await Promise.all([
       account.getEffectivePreferences(userId),
       catalog.getCurrentVersion(),
       activeSet.listActive(userId),
+      goal.getGoal(userId),
     ]);
+    const goalBoards = studyGoal?.configured ? studyGoal.boards : [];
 
     if (catalogVersion === null || activeEntries.length === 0) {
       return {
@@ -159,10 +164,17 @@ export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
         focusAreas.has(entry.subjectId) ||
         catalogSubject.ancestorIds.some((ancestor) => focusAreas.has(ancestor));
 
+      const effectiveIncidence = resolveEffectiveIncidence(
+        entry.subjectId,
+        catalogSubject.incidence,
+        goalBoards,
+      );
+
       subjects.push({
         subjectId: entry.subjectId as SubjectId,
         weight: clampWeight(catalogSubject.weight),
-        incidence: catalogSubject.incidence,
+        incidence: effectiveIncidence.incidence,
+        incidenceSource: effectiveIncidence.source,
         recentCorrect,
         recentAttempted,
         daysSinceReview,
