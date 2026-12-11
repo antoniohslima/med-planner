@@ -125,6 +125,10 @@ body {
 }
 
 /* Tabular numerals for streak / accuracy / counts. */
+.font-display {
+  font-family: var(--font-bricolage), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
 .tnum {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";

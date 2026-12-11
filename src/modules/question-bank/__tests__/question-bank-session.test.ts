@@ -26,7 +26,8 @@ function makeQuestion(id: string, overrides: Partial<QuestionRow> = {}): Questio
     statement: `Enunciado ${id}`,
     alternatives: ['A', 'B', 'C', 'D', 'E'],
     correctAlternative: 0,
-    institution: 'SES-PE',
+    process: 'SES-PE',
+    institution: null,
     board: 'IAUPE',
     year: 2025,
     examType: 'R1',
@@ -40,7 +41,8 @@ function makeQuestion(id: string, overrides: Partial<QuestionRow> = {}): Questio
 function makeService() {
   const repository = makeFakeQuestionBankRepository();
   repository.questions.push(
-    makeQuestion('example-1', { institution: 'Exemplo Pulso', source: 'example' }),
+    makeQuestion('example-1', { process: null,
+    institution: null, source: 'example' }),
     makeQuestion('q1'),
     makeQuestion('q2'),
     makeQuestion('q3'),
@@ -88,7 +90,7 @@ function makeService() {
 async function startSession(service: QuestionBankService) {
   return service.createSession('user-1', {
     subjectIds: [],
-    institution: 'SES-PE',
+    process: 'SES-PE',
     year: null,
     includeAnnulled: false,
     includeOutdated: false,
@@ -316,5 +318,71 @@ describe('timing helpers', () => {
     expect(clampDurationSeconds(999_999)).toBe(7200);
     expect(clampDurationSeconds(null)).toBeNull();
     expect(clampDurationSeconds(undefined)).toBeNull();
+  });
+});
+
+describe('named blocks, order and annulled questions', () => {
+  it('stores the block name and groups subjects in sequential order', async () => {
+    const { service, repository } = makeService();
+    repository.questions.push(
+      makeQuestion('ped-1', { subjectId: 'ped-a' }),
+      makeQuestion('cm-1', { subjectId: 'cm-a' }),
+      makeQuestion('ped-2', { subjectId: 'ped-a' }),
+      makeQuestion('cm-2', { subjectId: 'cm-a' }),
+    );
+    const session = await service.createSession('user-1', {
+      subjectIds: ['ped-a', 'cm-a'],
+      name: '  Pediatria   — semana 12 ',
+      order: 'sequential',
+      process: 'SES-PE',
+      year: null,
+      includeAnnulled: false,
+      includeOutdated: false,
+      includeProblematic: false,
+      quantity: 7,
+      mode: 'new_only',
+    });
+    expect(session.name).toBe('Pediatria — semana 12');
+    expect(session.questions.map((question) => question.subjectId)).toEqual([
+      'ped-a',
+      'ped-a',
+      'cm-a',
+      'cm-a',
+      'cm-a',
+      'cm-a',
+      'cm-a',
+    ]);
+    const ongoing = await service.listOngoingSessions('user-1');
+    expect(ongoing[0].name).toBe('Pediatria — semana 12');
+  });
+
+  it('keeps annulled questions out unless explicitly included', async () => {
+    const { service, repository } = makeService();
+    repository.questions.push(
+      makeQuestion('annulled-1', { status: 'annulled' }),
+    );
+    const base = {
+      subjectIds: [],
+      process: 'SES-PE',
+      year: null,
+      includeOutdated: false,
+      includeProblematic: false,
+      quantity: 10,
+      mode: 'new_only' as const,
+    };
+    const withoutAnnulled = await service.createSession('user-1', {
+      ...base,
+      includeAnnulled: false,
+    });
+    expect(
+      withoutAnnulled.questions.some((question) => question.id === 'annulled-1'),
+    ).toBe(false);
+    const withAnnulled = await service.createSession('user-1', {
+      ...base,
+      includeAnnulled: true,
+    });
+    expect(
+      withAnnulled.questions.some((question) => question.id === 'annulled-1'),
+    ).toBe(true);
   });
 });

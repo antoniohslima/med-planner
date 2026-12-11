@@ -14,15 +14,28 @@ import {
   NoteIcon,
   PauseIcon,
   PlayIcon,
+  SettingsIcon,
   XIcon,
 } from '@/components/ui/icons';
+import { Toggle } from '@/components/ui/Toggle';
 import { QuestionNotes, type PersonalNote } from '@/components/ui/QuestionNotes';
 import { ApiClientError, apiGet, apiSend } from '@/lib/api-client';
 import { HIGHLIGHT_COLORS, type HighlightColor } from '@/lib/highlight-segments';
 import { PROVISIONAL_REVIEW_INTERVAL_CONFIG } from '@/engine/review-intervals';
+import {
+  DEFAULT_SESSION_PREFERENCES,
+  readSessionPreferences,
+  saveSessionPreferences,
+  type SessionControlAction,
+  type SessionPreferences,
+} from '@/lib/session-preferences';
+import { useThemePreference } from '@/components/ui/ThemeToggle';
+
+import { PomodoroChip, SessionSettingsPanel } from './SessionSettings';
 
 type Metacognition = 'wrong' | 'correct' | 'guessed';
 type QuestionSelectionMode = 'new_only' | 'new_and_review' | 'review_only';
+type QuestionOrderMode = 'random' | 'sequential';
 
 interface CatalogNode {
   id: string;
@@ -65,7 +78,8 @@ interface QuestionView {
   subjectPath: string;
   statement: string;
   alternatives: string[];
-  institution: string;
+  process: string | null;
+  institution: string | null;
   board: string | null;
   year: number | null;
   examType: 'R1' | 'R+';
@@ -107,6 +121,7 @@ interface GuidedDay {
 
 interface SessionView {
   id: string;
+  name: string | null;
   kind: 'manual' | 'guided_day';
   logicalDay: string | null;
   guided: GuidedDay | null;
@@ -123,6 +138,7 @@ interface SessionView {
 
 interface OngoingSession {
   id: string;
+  name: string | null;
   kind: 'manual' | 'guided_day';
   logicalDay: string | null;
   status: 'in_progress' | 'paused' | 'finished';
@@ -145,7 +161,7 @@ interface SubjectAvailability {
 }
 
 interface Filters {
-  institutions: string[];
+  processes: string[];
   years: number[];
   totalQuestions: number;
   exampleQuestions: number;
@@ -168,7 +184,7 @@ interface Statistics {
   totalAttempted: number;
   totalCorrect: number;
   bySubject: StatisticsBucket[];
-  byInstitution: StatisticsBucket[];
+  byProcess: StatisticsBucket[];
 }
 
 const STATUS_LABEL: Record<QuestionView['status'], string> = {
@@ -264,9 +280,11 @@ export default function QuestionsPage() {
   const [statistics, setStatistics] = useState<Statistics | null>(null);
   const [search, setSearch] = useState('');
   const [selectedSubjects, setSelectedSubjects] = useState<Set<string>>(new Set());
-  const [institution, setInstitution] = useState('');
+  const [processFilter, setProcessFilter] = useState('');
+  const [blockName, setBlockName] = useState('');
+  const [orderMode, setOrderMode] = useState<QuestionOrderMode>('random');
   const [year, setYear] = useState('');
-  const [includeAnnulled, setIncludeAnnulled] = useState(false);
+  const [excludeAnnulled, setExcludeAnnulled] = useState(true);
   const [includeOutdated, setIncludeOutdated] = useState(false);
   const [includeProblematic, setIncludeProblematic] = useState(false);
   const [quantity, setQuantity] = useState(10);
@@ -297,12 +315,27 @@ export default function QuestionsPage() {
   const [pendingHighlight, setPendingHighlight] = useState<PendingHighlight | null>(null);
   const suppressAlternativeClickUntilRef = useRef(0);
   const deepLinkHandledRef = useRef(false);
+  const [preferences, setPreferences] = useState<SessionPreferences>(
+    DEFAULT_SESSION_PREFERENCES,
+  );
+  const { mode: themeMode, setMode: updateThemeMode } = useThemePreference();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [gamepadName, setGamepadName] = useState<string | null>(null);
+
+  useEffect(() => {
+    queueMicrotask(() => setPreferences(readSessionPreferences()));
+  }, []);
+
+  const updatePreferences = useCallback((next: SessionPreferences) => {
+    setPreferences(next);
+    saveSessionPreferences(next);
+  }, []);
 
   const loadFilters = useCallback(async () => {
     const params = new URLSearchParams();
-    if (institution) params.set('institution', institution);
+    if (processFilter) params.set('process', processFilter);
     if (year) params.set('year', year);
-    if (includeAnnulled) params.set('include_annulled', 'true');
+    if (!excludeAnnulled) params.set('include_annulled', 'true');
     if (includeOutdated) params.set('include_outdated', 'true');
     if (includeProblematic) params.set('include_problematic', 'true');
     const query = params.toString();
@@ -313,7 +346,7 @@ export default function QuestionsPage() {
     } catch {
       setFilters(null);
     }
-  }, [institution, year, includeAnnulled, includeOutdated, includeProblematic]);
+  }, [processFilter, year, excludeAnnulled, includeOutdated, includeProblematic]);
 
   const loadStatistics = useCallback(async () => {
     try {
@@ -456,9 +489,11 @@ export default function QuestionsPage() {
     try {
       const data = await apiSend<{ session: SessionView }>('/api/v1/questions/sessions', 'POST', {
         subject_ids: [...selectedSubjects],
-        institution: institution || null,
+        name: blockName.trim() || null,
+        order: orderMode,
+        process: processFilter || null,
         year: year ? Number(year) : null,
-        include_annulled: includeAnnulled,
+        include_annulled: !excludeAnnulled,
         include_outdated: includeOutdated,
         include_problematic: includeProblematic,
         quantity: Math.max(1, effectiveQuantity),
@@ -649,6 +684,7 @@ export default function QuestionsPage() {
     field: PendingHighlight['field'],
     alternativeIndex: number | null,
   ) {
+    if (!preferences.highlightEnabled) return;
     const selected = selectionWithin(container);
     if (!selected) return;
     suppressAlternativeClickUntilRef.current = Date.now() + 400;
@@ -781,6 +817,140 @@ export default function QuestionsPage() {
     }
   }
 
+  async function leaveSession() {
+    if (!session) return;
+    if (!paused && session.status !== 'finished') {
+      setBusy(true);
+      try {
+        await apiSend(`/api/v1/questions/sessions/${session.id}/pause`, 'POST', {
+          current_position: currentIndex,
+        });
+      } catch {
+        setError('Não foi possível pausar a sessão ao sair.');
+        setBusy(false);
+        return;
+      }
+      setBusy(false);
+    }
+    setSettingsOpen(false);
+    leaveToBuilder();
+  }
+
+  function handleControlAction(action: SessionControlAction) {
+    if (!session || !currentQuestion || busy) return;
+    if (action === 'pause') {
+      if (paused) void resumeFromPause();
+      else void pauseSession();
+      return;
+    }
+    if (paused) return;
+    if (action === 'confirm') {
+      if (feedback === null && chosen !== null) void answer();
+      return;
+    }
+    if (action === 'alternativePrev' || action === 'alternativeNext') {
+      if (feedback !== null) return;
+      const total = currentQuestion.alternatives.length;
+      const current = chosen ?? (action === 'alternativeNext' ? -1 : 0);
+      const next =
+        action === 'alternativeNext'
+          ? Math.min(total - 1, current + 1)
+          : Math.max(0, current - 1);
+      setChosen(next);
+      return;
+    }
+    if (feedback === null) return;
+    if (action === 'wrong' && !feedback.correct) void registerMetacognition('wrong');
+    if (action === 'correct' && feedback.correct) void registerMetacognition('correct');
+    if (action === 'guessed') void registerMetacognition('guessed');
+  }
+
+  const controlActionRef = useRef(handleControlAction);
+  const preferencesRef = useRef(preferences);
+  const feedbackRef = useRef(feedback);
+  const sessionActiveRef = useRef(false);
+  useEffect(() => {
+    controlActionRef.current = handleControlAction;
+    preferencesRef.current = preferences;
+    feedbackRef.current = feedback;
+    sessionActiveRef.current = session !== null && currentQuestion !== null;
+  });
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (!sessionActiveRef.current || event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const act = controlActionRef.current;
+      if (event.key >= '1' && event.key <= '5') {
+        if (feedbackRef.current === null) {
+          setChosen(Number(event.key) - 1);
+          event.preventDefault();
+        }
+      } else if (event.key === 'Enter') {
+        act('confirm');
+        event.preventDefault();
+      } else if (event.key === 'ArrowUp') {
+        act('alternativePrev');
+        event.preventDefault();
+      } else if (event.key === 'ArrowDown') {
+        act(feedbackRef.current === null ? 'alternativeNext' : 'guessed');
+        event.preventDefault();
+      } else if (event.key === 'ArrowLeft') {
+        act('wrong');
+        event.preventDefault();
+      } else if (event.key === 'ArrowRight') {
+        act('correct');
+        event.preventDefault();
+      } else if (event.key.toLowerCase() === 'p') {
+        act('pause');
+        event.preventDefault();
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    let frame = 0;
+    const previouslyPressed = new Set<number>();
+    function poll() {
+      const gamepads = navigator.getGamepads?.() ?? [];
+      const gamepad = [...gamepads].find((entry) => entry !== null) ?? null;
+      setGamepadName((current) => {
+        const next = gamepad ? gamepad.id : null;
+        return current === next ? current : next;
+      });
+      if (gamepad && sessionActiveRef.current && preferencesRef.current.gamepadEnabled) {
+        const mapping = preferencesRef.current.gamepadMapping;
+        (Object.keys(mapping) as SessionControlAction[]).forEach((action) => {
+          const buttonIndex = mapping[action];
+          const pressed = gamepad.buttons[buttonIndex]?.pressed === true;
+          if (pressed && !previouslyPressed.has(buttonIndex)) {
+            controlActionRef.current(action);
+          }
+        });
+        previouslyPressed.clear();
+        gamepad.buttons.forEach((button, index) => {
+          if (button.pressed) previouslyPressed.add(index);
+        });
+      }
+      frame = requestAnimationFrame(poll);
+    }
+    frame = requestAnimationFrame(poll);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   if (session && currentIndex >= session.questions.length) {
     const accuracy =
       session.totalQuestions > 0
@@ -796,7 +966,11 @@ export default function QuestionsPage() {
             <CheckIcon size={30} strokeWidth={2.6} className="text-[var(--accent)]" />
           </span>
           <span className="text-xl font-bold">
-            {session.kind === 'guided_day' ? 'Resumo do dia' : 'Sessão concluída'}
+            {session.kind === 'guided_day'
+              ? 'Resumo do dia'
+              : session.name
+                ? `${session.name} — concluído`
+                : 'Sessão concluída'}
           </span>
           <p className="tnum text-sm text-[var(--muted)]">
             {session.answeredCount} questões feitas · {session.correctCount} acertos (
@@ -872,48 +1046,105 @@ export default function QuestionsPage() {
         : 0);
     return (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="flex items-center gap-2 text-2xl font-bold tracking-[-0.02em]">
-            <LibraryIcon size={26} className="text-[var(--accent)]" />
-            {session.kind === 'guided_day' ? 'Sessão do dia' : 'Questões'}
-          </h1>
-          <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <span className="flex items-center gap-2">
+            <svg
+              viewBox="0 0 48 48"
+              className="heartbeat h-8 w-8 flex-none"
+              aria-hidden="true"
+            >
+              <path
+                d="M24 42S6 30 6 17.5C6 10.6 11.4 6 17.5 6c3 0 5.4 1.4 6.5 3.4C25.1 7.4 27.5 6 30.5 6 36.6 6 42 10.6 42 17.5 42 30 24 42 24 42z"
+                fill="var(--accent)"
+              />
+              <polyline
+                points="10,23 17,23 20,16 24,29 27,23 38,23"
+                fill="none"
+                stroke="#fff"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span className="font-display text-xl font-extrabold tracking-[-0.01em] text-[var(--text)]">
+              Pulso
+            </span>
+          </span>
+          <span className="min-w-0 text-sm text-[var(--muted)]">
+            <span className="font-semibold text-[var(--text)]">
+              {session.kind === 'guided_day'
+                ? 'Sessão do dia'
+                : (session.name ?? 'Sessão de questões')}
+            </span>
+            {preferences.showCounter && (
+              <span className="tnum">
+                {' '}
+                · Questão {Math.min(currentIndex + 1, session.totalQuestions)} de{' '}
+                {session.totalQuestions} · {session.answeredCount} respondidas
+              </span>
+            )}
+          </span>
+          <span className="flex-1" />
+          {preferences.pomodoroEnabled && !paused && (
+            <PomodoroChip
+              focusMinutes={preferences.pomodoroFocusMinutes}
+              breakMinutes={preferences.pomodoroBreakMinutes}
+            />
+          )}
+          {preferences.showTimer && (
             <span className="tnum flex items-center gap-1.5 text-sm text-[var(--muted)]">
               <ClockIcon size={16} />
               {formatDuration(displayElapsedSeconds)}
             </span>
-            <span className="tnum text-sm text-[var(--muted)]">
-              {session.answeredCount} de {session.totalQuestions} respondidas
-            </span>
-            {!paused && (
-              <>
-                <Button
-                  variant={notesOpen ? 'primary' : 'secondary'}
-                  size="sm"
-                  onClick={() =>
-                    setNotesOpenQuestionId(notesOpen ? null : currentQuestion.id)
-                  }
-                  aria-expanded={notesOpen}
-                >
-                  <NoteIcon size={15} />
-                  Anotar
-                  {currentQuestion.notes.length > 0
-                    ? ` (${currentQuestion.notes.length})`
-                    : ''}
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={busy}
-                  onClick={() => void pauseSession()}
-                >
-                  <PauseIcon size={15} />
-                  Pausar
-                </Button>
-              </>
-            )}
-          </div>
+          )}
+          {!paused && (
+            <Button
+              variant={notesOpen ? 'primary' : 'secondary'}
+              size="sm"
+              onClick={() =>
+                setNotesOpenQuestionId(notesOpen ? null : currentQuestion.id)
+              }
+              aria-expanded={notesOpen}
+            >
+              <NoteIcon size={15} />
+              Anotar
+              {currentQuestion.notes.length > 0
+                ? ` (${currentQuestion.notes.length})`
+                : ''}
+            </Button>
+          )}
+          <button
+            type="button"
+            aria-label="Configurações da sessão"
+            aria-expanded={settingsOpen}
+            onClick={() => setSettingsOpen((open) => !open)}
+            className={
+              settingsOpen
+                ? 'grid h-9 w-9 cursor-pointer place-items-center rounded-full bg-[var(--accent-strong)] text-[var(--accent-contrast)]'
+                : 'grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text)]'
+            }
+          >
+            <SettingsIcon size={18} />
+          </button>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={busy}
+            onClick={() => void leaveSession()}
+          >
+            ← Sair
+          </Button>
         </div>
+        {settingsOpen && (
+          <SessionSettingsPanel
+            preferences={preferences}
+            onChange={updatePreferences}
+            themeMode={themeMode}
+            onThemeModeChange={updateThemeMode}
+            onOpenNotes={() => setNotesOpenQuestionId(currentQuestion.id)}
+            gamepadName={gamepadName}
+          />
+        )}
         <div className="h-[7px] overflow-hidden rounded-full bg-[var(--canvas)]">
           <div
             className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-[var(--duration-base)]"
@@ -986,19 +1217,10 @@ export default function QuestionsPage() {
               {currentQuestion.subjectPath ? ' › ' : ''}
               {currentQuestion.subjectName}
             </span>
-            <span className="text-xs text-[var(--faint)]">
-              {currentQuestion.institution}
-              {currentQuestion.board ? ` · ${currentQuestion.board}` : ''}
-              {currentQuestion.year ? ` · ${currentQuestion.year}` : ''} ·{' '}
-              {currentQuestion.examType}
-              {STATUS_LABEL[currentQuestion.status]
-                ? ` · ${STATUS_LABEL[currentQuestion.status]}`
-                : ''}
-              {currentQuestion.source === 'example' ? ' · questão de exemplo' : ''}
-            </span>
           </div>
           <p
-            className="text-[0.9375rem] leading-relaxed"
+            className="leading-relaxed"
+            style={{ fontSize: `${0.9375 * preferences.fontScale}rem` }}
             onMouseUp={(event) => captureSelection(event.currentTarget, 'statement', null)}
             onTouchEnd={(event) => captureSelection(event.currentTarget, 'statement', null)}
           >
@@ -1010,11 +1232,13 @@ export default function QuestionsPage() {
               onHighlightClick={(highlightId) => void deleteHighlight(highlightId)}
             />
           </p>
-          <p className="flex items-center gap-1.5 text-xs text-[var(--faint)]">
-            <HighlighterIcon size={14} />
-            Selecione um trecho do enunciado ou de uma alternativa para marcar com cor.
-            Clique numa marcação para removê-la.
-          </p>
+          {preferences.highlightEnabled && (
+            <p className="flex items-center gap-1.5 text-xs text-[var(--faint)]">
+              <HighlighterIcon size={14} />
+              Selecione um trecho do enunciado ou de uma alternativa para marcar com cor.
+              Clique numa marcação para removê-la.
+            </p>
+          )}
           <div className="flex flex-col gap-2">
             {currentQuestion.alternatives.map((alternative, index) => {
               const isChosen = chosen === index;
@@ -1031,6 +1255,7 @@ export default function QuestionsPage() {
                     setChosen(index);
                   }}
                   aria-pressed={isChosen}
+                  style={{ fontSize: `${0.875 * preferences.fontScale}rem` }}
                   className={
                     isCorrect
                       ? 'flex items-start gap-3 rounded-[10px] border border-[var(--accent)] bg-[var(--accent-soft)] px-3.5 py-3 text-left text-sm font-medium'
@@ -1070,6 +1295,52 @@ export default function QuestionsPage() {
                 </button>
               );
             })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-4">
+            <span className="w-full text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--faint)]">
+              Fonte da questão
+            </span>
+            {currentQuestion.source === 'example' ? (
+              <span className="rounded-full border border-[var(--border-strong)] bg-[var(--surface-2)] px-3 py-1 text-xs font-semibold text-[var(--text)]">
+                Questão de exemplo
+              </span>
+            ) : (
+              <>
+                {currentQuestion.process && (
+                  <span className="rounded-full border border-[var(--border-strong)] bg-[var(--surface-2)] px-3 py-1 text-xs font-semibold text-[var(--text)]">
+                    Processo{' '}
+                    <b className="text-[var(--accent-text)]">{currentQuestion.process}</b>
+                  </span>
+                )}
+                {currentQuestion.institution && (
+                  <span className="rounded-full border border-[var(--border-strong)] bg-[var(--surface-2)] px-3 py-1 text-xs font-semibold text-[var(--text)]">
+                    Instituição{' '}
+                    <b className="text-[var(--accent-text)]">
+                      {currentQuestion.institution}
+                    </b>
+                  </span>
+                )}
+                {currentQuestion.board && (
+                  <span className="rounded-full border border-[var(--border-strong)] bg-[var(--surface-2)] px-3 py-1 text-xs font-semibold text-[var(--text)]">
+                    Banca <b className="text-[var(--accent-text)]">{currentQuestion.board}</b>
+                  </span>
+                )}
+                {currentQuestion.year && (
+                  <span className="tnum rounded-full border border-[var(--border-strong)] bg-[var(--surface-2)] px-3 py-1 text-xs font-semibold text-[var(--text)]">
+                    Ano <b className="text-[var(--accent-text)]">{currentQuestion.year}</b>
+                  </span>
+                )}
+                <span className="rounded-full border border-[var(--border-strong)] bg-[var(--surface-2)] px-3 py-1 text-xs font-semibold text-[var(--text)]">
+                  {currentQuestion.examType}
+                </span>
+                {STATUS_LABEL[currentQuestion.status] && (
+                  <span className="rounded-full border border-[var(--danger-border)] bg-[var(--danger-soft)] px-3 py-1 text-xs font-semibold text-[var(--danger-text)]">
+                    {STATUS_LABEL[currentQuestion.status]}
+                  </span>
+                )}
+              </>
+            )}
           </div>
 
           {feedback === null ? (
@@ -1219,9 +1490,13 @@ export default function QuestionsPage() {
                 key={ongoing.id}
                 className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[var(--radius-md)] border border-[var(--border)] px-4 py-3"
               >
-                {ongoing.kind === 'guided_day' && (
-                  <span className="rounded-full bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-white">
+                {ongoing.kind === 'guided_day' ? (
+                  <span className="rounded-full bg-[var(--accent-strong)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-contrast)]">
                     Sessão do dia
+                  </span>
+                ) : (
+                  <span className="text-sm font-semibold text-[var(--text)]">
+                    {ongoing.name ?? 'Sessão de questões'}
                   </span>
                 )}
                 <span
@@ -1260,6 +1535,20 @@ export default function QuestionsPage() {
           </ul>
         </Card>
       )}
+
+      <Card className="flex flex-col gap-4 p-5">
+        <label className="flex flex-col gap-1.5 text-sm font-semibold">
+          Nome do bloco
+          <input
+            type="text"
+            value={blockName}
+            maxLength={80}
+            onChange={(e) => setBlockName(e.target.value)}
+            placeholder="Ex.: Pediatria — semana 12 (opcional)"
+            className="h-11 w-full rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm font-normal text-[var(--text)] outline-none focus:border-[var(--accent)] focus:shadow-[var(--ring)]"
+          />
+        </label>
+      </Card>
 
       <Card className="flex flex-col gap-4 p-5">
         <span className="text-sm font-semibold">Assuntos</span>
@@ -1370,14 +1659,14 @@ export default function QuestionsPage() {
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--muted)]">
-            Instituição
+            Processo seletivo
             <select
-              value={institution}
-              onChange={(e) => setInstitution(e.target.value)}
+              value={processFilter}
+              onChange={(e) => setProcessFilter(e.target.value)}
               className="h-11 cursor-pointer rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)] focus:shadow-[var(--ring)]"
             >
               <option value="">Todas</option>
-              {(filters?.institutions ?? []).map((entry) => (
+              {(filters?.processes ?? []).map((entry) => (
                 <option key={entry} value={entry}>
                   {entry}
                 </option>
@@ -1418,16 +1707,62 @@ export default function QuestionsPage() {
             />
           </label>
         </div>
+        <div className="flex flex-col gap-2">
+          <span className="text-xs font-medium text-[var(--muted)]">
+            Ordem das questões
+          </span>
+          <div
+            className="grid grid-cols-2 gap-1 rounded-[var(--radius-md)] bg-[var(--surface-2)] p-1"
+            role="group"
+            aria-label="Ordem das questões"
+          >
+            {(
+              [
+                {
+                  value: 'random',
+                  label: 'Aleatório',
+                  hint: 'Assuntos misturados, sorteados a cada questão',
+                },
+                {
+                  value: 'sequential',
+                  label: 'Contínuo',
+                  hint: 'Um assunto inteiro, depois o próximo',
+                },
+              ] as const
+            ).map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={orderMode === option.value}
+                onClick={() => setOrderMode(option.value)}
+                className={
+                  orderMode === option.value
+                    ? 'cursor-pointer rounded-[8px] bg-[var(--accent-strong)] px-3 py-2.5 text-left text-[var(--accent-contrast)] shadow-[var(--shadow-1)]'
+                    : 'cursor-pointer rounded-[8px] px-3 py-2.5 text-left text-[var(--muted)] transition-colors hover:text-[var(--text)]'
+                }
+              >
+                <span className="block text-sm font-bold">{option.label}</span>
+                <span className="block text-xs opacity-90">{option.hint}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="flex items-center justify-between gap-4 rounded-[var(--radius-md)] border border-[var(--border)] px-4 py-3">
+          <span>
+            <span className="block text-sm font-semibold text-[var(--text)]">
+              Não utilizar questões anuladas
+            </span>
+            <span className="mt-0.5 block text-xs text-[var(--muted)]">
+              Questões anuladas pela banca ficam fora do bloco.
+            </span>
+          </span>
+          <Toggle
+            checked={excludeAnnulled}
+            onCheckedChange={setExcludeAnnulled}
+            label="Não utilizar questões anuladas"
+          />
+        </div>
         <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-          <label className="flex cursor-pointer items-center gap-2">
-            <input
-              type="checkbox"
-              checked={includeAnnulled}
-              onChange={(e) => setIncludeAnnulled(e.target.checked)}
-              className="h-4 w-4 cursor-pointer accent-[var(--accent)]"
-            />
-            Incluir anuladas
-          </label>
           <label className="flex cursor-pointer items-center gap-2">
             <input
               type="checkbox"
@@ -1448,7 +1783,7 @@ export default function QuestionsPage() {
           </label>
         </div>
         <p className="text-xs text-[var(--muted)]">
-          Anuladas, desatualizadas e problemáticas ficam fora por padrão. A quantidade
+          Desatualizadas e problemáticas ficam fora por padrão. A quantidade
           máxima respeita as {availableForMode} questões disponíveis neste modo
           {availableForMode > 100 ? ' (sessões de até 100 questões)' : ''}.
         </p>
@@ -1496,10 +1831,10 @@ function StatisticsCard({ statistics }: { statistics: Statistics | null }) {
         </div>
         <div className="flex flex-col gap-2">
           <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--faint)]">
-            Por instituição
+            Por processo
           </span>
           <ul className="flex flex-col gap-1.5">
-            {statistics.byInstitution.slice(0, 8).map((bucket) => (
+            {statistics.byProcess.slice(0, 8).map((bucket) => (
               <li key={bucket.key} className="flex items-center justify-between gap-3 text-sm">
                 <span className="min-w-0 truncate">{bucket.label}</span>
                 <span className="tnum flex-none text-[var(--muted)]">

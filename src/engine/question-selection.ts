@@ -1,4 +1,5 @@
 export type QuestionSelectionMode = 'new_only' | 'new_and_review' | 'review_only';
+export type QuestionOrderMode = 'random' | 'sequential';
 export type GuidedSubjectKind = 'new' | 'review';
 
 export interface QuestionCandidate {
@@ -471,4 +472,40 @@ export function composeGuidedDaySelection(input: {
     targetQuestions:
       (targetsByKind.get('new') ?? 0) + (targetsByKind.get('review') ?? 0),
   };
+}
+
+export function orderSessionQuestionIds(input: {
+  questionIds: string[];
+  subjectIdByQuestionId: Map<string, string>;
+  subjectOrder: string[];
+  order: QuestionOrderMode;
+  random?: () => number;
+}): string[] {
+  if (input.order === 'random') {
+    const random = input.random ?? Math.random;
+    const shuffled = [...input.questionIds];
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(random() * (index + 1));
+      [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+    }
+    return shuffled;
+  }
+  const subjectRank = new Map(input.subjectOrder.map((subjectId, index) => [subjectId, index]));
+  const firstSeenRank = new Map<string, number>();
+  for (const questionId of input.questionIds) {
+    const subjectId = input.subjectIdByQuestionId.get(questionId) ?? '';
+    if (!firstSeenRank.has(subjectId)) {
+      firstSeenRank.set(subjectId, firstSeenRank.size);
+    }
+  }
+  const rankOf = (questionId: string): number => {
+    const subjectId = input.subjectIdByQuestionId.get(questionId) ?? '';
+    const explicit = subjectRank.get(subjectId);
+    if (explicit !== undefined) return explicit;
+    return input.subjectOrder.length + (firstSeenRank.get(subjectId) ?? 0);
+  };
+  return input.questionIds
+    .map((questionId, index) => ({ questionId, index }))
+    .sort((left, right) => rankOf(left.questionId) - rankOf(right.questionId) || left.index - right.index)
+    .map((entry) => entry.questionId);
 }

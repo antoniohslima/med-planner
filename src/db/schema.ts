@@ -243,7 +243,8 @@ export const question = pgTable(
     statement: text('statement').notNull(),
     alternatives: jsonb('alternatives').$type<string[]>().notNull(),
     correctAlternative: integer('correct_alternative').notNull(),
-    institution: text('institution').notNull(),
+    process: text('process'),
+    institution: text('institution'),
     board: text('board'),
     year: integer('year'),
     examType: text('exam_type').$type<'R1' | 'R+'>().notNull().default('R1'),
@@ -273,6 +274,7 @@ export const questionSession = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     filters: jsonb('filters').notNull().default({}),
+    name: text('name'),
     kind: text('kind').$type<'manual' | 'guided_day'>().notNull().default('manual'),
     logicalDay: date('logical_day'),
     dayPlanId: uuid('day_plan_id').references(() => dayPlan.id, {

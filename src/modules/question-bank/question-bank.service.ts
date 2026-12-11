@@ -3,10 +3,12 @@ import {
   composeGuidedDaySelection,
   latestAttemptByQuestion,
   normalizeMetacognition,
+  orderSessionQuestionIds,
   selectManualQuestionIds,
   subjectQuestionAvailability,
   type GuidedDayAllocation,
   type Metacognition,
+  type QuestionOrderMode,
   type QuestionSelectionMode,
   type StoredMetacognition,
   type SubjectQuestionAvailability,
@@ -41,6 +43,9 @@ import type {
 } from './question-bank.repository';
 
 export { PROVISIONAL_REVIEW_INTERVAL_CONFIG };
+export type { QuestionOrderMode };
+export const MAX_SESSION_NAME_LENGTH = 80;
+export const DEFAULT_SESSION_NAME = 'Sessão de questões';
 export const SESSION_INACTIVITY_PAUSE_MINUTES = 60;
 export const MAX_QUESTION_DURATION_SECONDS = 7200;
 export const MAX_NOTE_BODY_LENGTH = 5000;
@@ -55,6 +60,9 @@ export class NoQuestionsMatchError extends Error {
 
 export interface SessionFiltersInput {
   subjectIds: string[];
+  name?: string | null;
+  order?: QuestionOrderMode;
+  process?: string | null;
   institution?: string | null;
   year?: number | null;
   includeAnnulled: boolean;
@@ -65,6 +73,7 @@ export interface SessionFiltersInput {
 }
 
 export interface QuestionAvailabilityFiltersInput {
+  process?: string | null;
   institution?: string | null;
   year?: number | null;
   includeAnnulled?: boolean;
@@ -79,7 +88,8 @@ export interface QuestionView {
   subjectPath: string;
   statement: string;
   alternatives: string[];
-  institution: string;
+  process: string | null;
+  institution: string | null;
   board: string | null;
   year: number | null;
   examType: 'R1' | 'R+';
@@ -123,7 +133,8 @@ export interface AnnotatedQuestionView {
   statement: string;
   alternatives: string[];
   correctAlternative: number;
-  institution: string;
+  process: string | null;
+  institution: string | null;
   board: string | null;
   year: number | null;
   examType: 'R1' | 'R+';
@@ -176,6 +187,7 @@ export interface GuidedDayResult {
 
 export interface SessionView {
   id: string;
+  name: string | null;
   kind: QuestionSessionKind;
   logicalDay: string | null;
   guided: GuidedDayView | null;
@@ -192,6 +204,7 @@ export interface SessionView {
 
 export interface OngoingSessionView {
   id: string;
+  name: string | null;
   kind: QuestionSessionKind;
   logicalDay: string | null;
   status: QuestionSessionStatus;
@@ -216,7 +229,7 @@ export interface AnswerResult {
 }
 
 export interface QuestionBankFilters {
-  institutions: string[];
+  processes: string[];
   years: number[];
   totalQuestions: number;
   exampleQuestions: number;
@@ -239,7 +252,7 @@ export interface QuestionBankStatistics {
   totalAttempted: number;
   totalCorrect: number;
   bySubject: StatisticsBucket[];
-  byInstitution: StatisticsBucket[];
+  byProcess: StatisticsBucket[];
 }
 
 export interface QuestionBankServiceDeps {
@@ -323,7 +336,8 @@ export function selectQuestions(
   return questions.filter((question) => {
     if (!statuses.has(question.status)) return false;
     if (leafSubjectIds !== null && !leafSubjectIds.has(question.subjectId)) return false;
-    if (input.institution && question.institution !== input.institution) return false;
+    const process = input.process ?? input.institution;
+    if (process && question.process !== process) return false;
     if (input.year !== null && input.year !== undefined && question.year !== input.year) {
       return false;
     }
@@ -412,6 +426,12 @@ export function normalizeNoteBody(body: string): string | null {
   return trimmed;
 }
 
+export function normalizeSessionName(name: string | null | undefined): string | null {
+  const trimmed = (name ?? '').trim().replace(/\s+/g, ' ');
+  if (trimmed.length === 0) return null;
+  return trimmed.slice(0, MAX_SESSION_NAME_LENGTH);
+}
+
 export function highlightRangeIsValid(
   question: Pick<QuestionRow, 'statement' | 'alternatives'>,
   input: CreateHighlightInput,
@@ -455,7 +475,8 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       statement: question.statement,
       alternatives: question.alternatives,
       correctAlternative: question.correctAlternative,
-      institution: 'Exemplo Pulso',
+      process: null,
+      institution: null,
       board: null,
       year: null,
       examType: 'R1',
@@ -537,6 +558,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       subjectPath: path,
       statement: question.statement,
       alternatives: question.alternatives,
+      process: question.process,
       institution: question.institution,
       board: question.board,
       year: question.year,
@@ -733,6 +755,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     const elapsedSeconds = sessionElapsedSeconds(session, deps.now());
     return {
       id: session.id,
+      name: session.name,
       kind: session.kind,
       logicalDay: session.logicalDay,
       guided: guidedViewFromSession(session, attempts, context),
@@ -755,7 +778,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         questions,
         {
           subjectIds: [],
-          institution: input.institution ?? null,
+          process: input.process ?? input.institution ?? null,
           year: input.year ?? null,
           includeAnnulled: input.includeAnnulled ?? false,
           includeOutdated: input.includeOutdated ?? false,
@@ -788,9 +811,13 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         },
       );
       return {
-        institutions: [...new Set(questions.map((question) => question.institution))].sort(
-          (a, b) => a.localeCompare(b, 'pt-BR'),
-        ),
+        processes: [
+          ...new Set(
+            questions
+              .map((question) => question.process)
+              .filter((process): process is string => process !== null),
+          ),
+        ].sort((a, b) => a.localeCompare(b, 'pt-BR')),
         years: [
           ...new Set(
             questions
@@ -825,21 +852,32 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       const eligible = shuffled(selectQuestions(questions, input, leafSubjectIds));
       const attempts = await repository.listAttempts(userId);
       const logicalDay = await deps.logicalDayFor(userId);
-      const selectedQuestionIds = selectManualQuestionIds({
+      const order = input.order ?? 'random';
+      const selectedIds = selectManualQuestionIds({
         candidates: eligible,
         attempts: attemptHistory(attempts),
         mode,
         quantity,
         logicalDay,
       });
+      const subjectIdByQuestionId = new Map(
+        eligible.map((question) => [question.id, question.subjectId]),
+      );
+      const selectedQuestionIds = orderSessionQuestionIds({
+        questionIds: selectedIds,
+        subjectIdByQuestionId,
+        subjectOrder: input.subjectIds,
+        order,
+      });
+      const name = normalizeSessionName(input.name);
       // Never persist an empty session: it would sit forever in "Questões em andamento".
       if (selectedQuestionIds.length === 0) throw new NoQuestionsMatchError();
       const session = await repository.createSession(
         userId,
-        { ...input, mode },
+        { ...input, mode, order, name },
         selectedQuestionIds,
         deps.now(),
-        { kind: 'manual' },
+        { kind: 'manual', name },
       );
       const view = await sessionView(userId, session.id);
       return view!;
@@ -969,6 +1007,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         const elapsedSeconds = sessionElapsedSeconds(session, deps.now());
         ongoing.push({
           id: session.id,
+          name: session.name,
           kind: session.kind,
           logicalDay: session.logicalDay,
           status: session.status,
@@ -1187,7 +1226,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       ]);
       const questionById = new Map(questions.map((question) => [question.id, question]));
       const bySubject = new Map<string, StatisticsBucket>();
-      const byInstitution = new Map<string, StatisticsBucket>();
+      const byProcess = new Map<string, StatisticsBucket>();
       const addTo = (
         buckets: Map<string, StatisticsBucket>,
         key: string,
@@ -1208,8 +1247,8 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
           attempt.correct,
         );
         const question = questionById.get(attempt.questionId);
-        const institution = question?.institution ?? 'Desconhecida';
-        addTo(byInstitution, institution, institution, attempt.correct);
+        const process = question?.process ?? 'Sem processo identificado';
+        addTo(byProcess, process, process, attempt.correct);
       }
       const sortBuckets = (buckets: Map<string, StatisticsBucket>) =>
         [...buckets.values()].sort((a, b) => b.attempted - a.attempted);
@@ -1217,7 +1256,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         totalAttempted: attempts.length,
         totalCorrect: attempts.filter((attempt) => attempt.correct).length,
         bySubject: sortBuckets(bySubject),
-        byInstitution: sortBuckets(byInstitution),
+        byProcess: sortBuckets(byProcess),
       };
     },
 
@@ -1284,7 +1323,8 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
               ...questionNotes.map((note) => note.body),
               subjectName,
               subjectPath,
-              question.institution,
+              question.process ?? '',
+              question.institution ?? '',
               question.board ?? '',
               question.statement,
             ].join(' '),
@@ -1302,6 +1342,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
           statement: question.statement,
           alternatives: question.alternatives,
           correctAlternative: question.correctAlternative,
+          process: question.process,
           institution: question.institution,
           board: question.board,
           year: question.year,
