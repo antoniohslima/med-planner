@@ -14,6 +14,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -272,6 +273,11 @@ export const questionSession = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     filters: jsonb('filters').notNull().default({}),
+    kind: text('kind').$type<'manual' | 'guided_day'>().notNull().default('manual'),
+    logicalDay: date('logical_day'),
+    dayPlanId: uuid('day_plan_id').references(() => dayPlan.id, {
+      onDelete: 'set null',
+    }),
     totalQuestions: integer('total_questions').notNull(),
     status: text('status')
       .$type<'in_progress' | 'paused' | 'finished'>()
@@ -284,7 +290,16 @@ export const questionSession = pgTable(
     createdAt: timestamp('created_at').defaultNow().notNull(),
     finishedAt: timestamp('finished_at'),
   },
-  (table) => [index('question_session_user_id_idx').on(table.userId)],
+  (table) => [
+    index('question_session_user_id_idx').on(table.userId),
+    uniqueIndex('question_session_guided_day_unique')
+      .on(table.userId, table.logicalDay)
+      .where(sql`${table.kind} = 'guided_day'`),
+    check(
+      'question_session_guided_day_fields',
+      sql`(${table.kind} = 'manual') or (${table.kind} = 'guided_day' and ${table.logicalDay} is not null)`,
+    ),
+  ],
 );
 
 export const questionSessionItem = pgTable(
@@ -322,7 +337,13 @@ export const questionAttempt = pgTable(
     chosenAlternative: integer('chosen_alternative').notNull(),
     correct: boolean('correct').notNull(),
     metacognition: text('metacognition').$type<
-      'confident_correct' | 'lucky_correct' | 'concept_error' | 'distraction_error'
+      | 'wrong'
+      | 'correct'
+      | 'guessed'
+      | 'confident_correct'
+      | 'lucky_correct'
+      | 'concept_error'
+      | 'distraction_error'
     >(),
     logicalDay: date('logical_day').notNull(),
     nextReviewDay: date('next_review_day'),

@@ -1,4 +1,4 @@
-import { MAX_INTERVALS, TARGET_INTERVALS } from "./calculate-priority";
+import { PROVISIONAL_REVIEW_INTERVAL_CONFIG } from "./review-intervals";
 import type { PlanItemKind, SubjectSnapshot } from "./types";
 
 export type PlanReason =
@@ -25,8 +25,10 @@ export function planItemKind(subject: SubjectSnapshot): PlanItemKind {
 
 export function explainPlanItem(subject: SubjectSnapshot): PlanExplanation {
   const kind = planItemKind(subject);
-  const targetInterval = TARGET_INTERVALS[subject.weight];
-  const maxInterval = MAX_INTERVALS[subject.weight];
+  const targetInterval =
+    PROVISIONAL_REVIEW_INTERVAL_CONFIG.correctDaysBySubjectWeight[subject.weight];
+  const maxInterval =
+    PROVISIONAL_REVIEW_INTERVAL_CONFIG.maximumDaysBySubjectWeight[subject.weight];
   const overdueDays = Math.max(0, subject.daysSinceReview - targetInterval);
   const nextReviewInDays = targetInterval;
 

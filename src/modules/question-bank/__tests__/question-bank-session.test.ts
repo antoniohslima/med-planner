@@ -5,7 +5,12 @@ import type { CatalogService } from '@/modules/catalog/catalog.service';
 import type { SubjectProgressService } from '@/modules/subject-progress/subject-progress.service';
 
 import type { QuestionRow } from '../question-bank.repository';
-import { makeFakeQuestionBankRepository } from '@/modules/testing/fakes';
+import {
+  makeFakeDayPlanService,
+  makeFakeQuestionBankRepository,
+  makeFakeStreakRepository,
+} from '@/modules/testing/fakes';
+import { createStreakService } from '@/modules/streak/streak.service';
 import {
   averageSecondsPerQuestion,
   clampDurationSeconds,
@@ -62,6 +67,12 @@ function makeService() {
       async setNextReviewDay() {},
     } as unknown as SubjectProgressService,
     account: {} as unknown as AccountService,
+    dayPlan: makeFakeDayPlanService({
+      planId: 'plan-1',
+      logicalDay: '2026-12-11',
+      items: [],
+    }),
+    streak: createStreakService(makeFakeStreakRepository()),
     now: () => new Date(nowMs),
     logicalDayFor: async () => '2026-12-11',
   });
@@ -196,7 +207,7 @@ describe('resume position', () => {
       'user-1',
       session.id,
       session.questions[0].id,
-      'confident_correct',
+      'correct',
     );
     await service.pauseSession('user-1', session.id, 1);
     const resumedAgain = await service.resumeSession('user-1', session.id);

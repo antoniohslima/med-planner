@@ -1,5 +1,5 @@
 import { BLOCK_SIZE } from '@/engine/compose-plan';
-import { MAX_INTERVALS, TARGET_INTERVALS } from '@/engine/calculate-priority';
+import { PROVISIONAL_REVIEW_INTERVAL_CONFIG } from '@/engine/review-intervals';
 import { calculateEffectiveAccuracy } from '@/engine/effective-accuracy';
 import type { SubjectSnapshot } from '@/engine/types';
 import { resolveEffectiveIncidence } from '@/lib/board-incidence';
@@ -78,8 +78,8 @@ const clampWeight = (weight: number): SubjectSnapshot['weight'] =>
 
 function statusFor(weight: SubjectSnapshot['weight'], daysSinceReview: number | null): ReviewStatus {
   if (daysSinceReview === null) return 'onTrack';
-  if (daysSinceReview > MAX_INTERVALS[weight]) return 'mandatory';
-  if (daysSinceReview > TARGET_INTERVALS[weight]) return 'overdue';
+  if (daysSinceReview > PROVISIONAL_REVIEW_INTERVAL_CONFIG.maximumDaysBySubjectWeight[weight]) return 'mandatory';
+  if (daysSinceReview > PROVISIONAL_REVIEW_INTERVAL_CONFIG.correctDaysBySubjectWeight[weight]) return 'overdue';
   return 'onTrack';
 }
 
@@ -183,7 +183,7 @@ export function createProgressService(deps: ProgressServiceDeps): ProgressServic
         // studied, so it should read as pending work rather than up-to-date.
         const reviewStatus: ReviewStatus =
           lastReviewDay === null ? 'new' : statusFor(weight, daysSinceReview);
-        const alert = weight === 1 && daysSinceReview !== null && daysSinceReview > MAX_INTERVALS[1];
+        const alert = weight === 1 && daysSinceReview !== null && daysSinceReview > PROVISIONAL_REVIEW_INTERVAL_CONFIG.maximumDaysBySubjectWeight[1];
 
         // Breadcrumb: ancestors are [parent, …, root]; drop the great area (last)
         // so the row shows just the sub-path under it — e.g. "Cardiologia · Ritmo".

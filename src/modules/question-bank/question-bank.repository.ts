@@ -1,6 +1,7 @@
 import { and, asc, desc, eq } from 'drizzle-orm';
 
 import type { Executor } from '@/db/client';
+import type { Metacognition, StoredMetacognition } from '@/engine/question-selection';
 import {
   question,
   questionAttempt,
@@ -11,11 +12,7 @@ import {
 } from '@/db/schema';
 
 export type QuestionStatus = 'valid' | 'annulled' | 'outdated' | 'problematic';
-export type Metacognition =
-  | 'confident_correct'
-  | 'lucky_correct'
-  | 'concept_error'
-  | 'distraction_error';
+export type { Metacognition, StoredMetacognition };
 
 export interface QuestionRow {
   id: string;
@@ -33,11 +30,15 @@ export interface QuestionRow {
 }
 
 export type QuestionSessionStatus = 'in_progress' | 'paused' | 'finished';
+export type QuestionSessionKind = 'manual' | 'guided_day';
 
 export interface QuestionSessionRow {
   id: string;
   userId: string;
   filters: Record<string, unknown>;
+  kind: QuestionSessionKind;
+  logicalDay: string | null;
+  dayPlanId: string | null;
   totalQuestions: number;
   status: QuestionSessionStatus;
   currentPosition: number;
@@ -65,10 +66,11 @@ export interface QuestionAttemptRow {
   subjectId: string;
   chosenAlternative: number;
   correct: boolean;
-  metacognition: Metacognition | null;
+  metacognition: StoredMetacognition | null;
   logicalDay: string;
   nextReviewDay: string | null;
   durationSeconds: number | null;
+  createdAt: Date;
 }
 
 export interface QuestionNoteRow {
@@ -103,13 +105,20 @@ export interface QuestionBankRepository {
     filters: Record<string, unknown>,
     questionIds: string[],
     startedAt: Date,
+    options?: {
+      kind?: QuestionSessionKind;
+      logicalDay?: string | null;
+      dayPlanId?: string | null;
+    },
   ): Promise<QuestionSessionRow>;
   getSession(sessionId: string): Promise<QuestionSessionRow | null>;
   listSessionsByUser(userId: string): Promise<QuestionSessionRow[]>;
   getSessionQuestionIds(sessionId: string): Promise<string[]>;
   updateSession(sessionId: string, patch: QuestionSessionPatch): Promise<void>;
   getAttempt(sessionId: string, questionId: string): Promise<QuestionAttemptRow | null>;
-  insertAttempt(row: Omit<QuestionAttemptRow, 'id'>): Promise<QuestionAttemptRow>;
+  insertAttempt(
+    row: Omit<QuestionAttemptRow, 'id' | 'createdAt'> & { createdAt?: Date },
+  ): Promise<QuestionAttemptRow>;
   setAttemptMetacognition(
     attemptId: string,
     metacognition: Metacognition,
@@ -152,6 +161,9 @@ function toSessionRow(row: typeof questionSession.$inferSelect): QuestionSession
     id: row.id,
     userId: row.userId,
     filters: (row.filters ?? {}) as Record<string, unknown>,
+    kind: row.kind,
+    logicalDay: row.logicalDay,
+    dayPlanId: row.dayPlanId,
     totalQuestions: row.totalQuestions,
     status: row.status,
     currentPosition: row.currentPosition,
@@ -176,6 +188,7 @@ function toAttemptRow(row: typeof questionAttempt.$inferSelect): QuestionAttempt
     logicalDay: row.logicalDay,
     nextReviewDay: row.nextReviewDay,
     durationSeconds: row.durationSeconds,
+    createdAt: row.createdAt,
   };
 }
 
@@ -216,12 +229,15 @@ export function createQuestionBankRepository(exec: Executor): QuestionBankReposi
       await exec.insert(question).values(rows).onConflictDoNothing();
     },
 
-    async createSession(userId, filters, questionIds, startedAt) {
+    async createSession(userId, filters, questionIds, startedAt, options) {
       const inserted = await exec
         .insert(questionSession)
         .values({
           userId,
           filters,
+          kind: options?.kind ?? 'manual',
+          logicalDay: options?.logicalDay ?? null,
+          dayPlanId: options?.dayPlanId ?? null,
           totalQuestions: questionIds.length,
           lastResumedAt: startedAt,
           lastActivityAt: startedAt,

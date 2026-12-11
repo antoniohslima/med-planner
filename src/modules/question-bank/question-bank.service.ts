@@ -1,14 +1,31 @@
-import { TARGET_INTERVALS } from '@/engine/calculate-priority';
+import { BLOCK_SIZE } from '@/engine/compose-plan';
+import {
+  composeGuidedDaySelection,
+  latestAttemptByQuestion,
+  normalizeMetacognition,
+  selectManualQuestionIds,
+  subjectQuestionAvailability,
+  type GuidedDayAllocation,
+  type Metacognition,
+  type QuestionSelectionMode,
+  type StoredMetacognition,
+  type SubjectQuestionAvailability,
+} from '@/engine/question-selection';
+import {
+  PROVISIONAL_REVIEW_INTERVAL_CONFIG,
+  reviewIntervalDays,
+} from '@/engine/review-intervals';
 import type { SubjectSnapshot } from '@/engine/types';
 import { addDays } from '@/shared/logical-clock';
 
 import type { AccountService } from '@/modules/account/account.service';
 import type { CatalogService } from '@/modules/catalog/catalog.service';
+import type { DayPlanService } from '@/modules/day-plan/day-plan.service';
+import type { StreakService } from '@/modules/streak/streak.service';
 import type { SubjectProgressService } from '@/modules/subject-progress/subject-progress.service';
 
 import { EXAMPLE_QUESTIONS } from './example-questions';
 import type {
-  Metacognition,
   QuestionAttemptRow,
   QuestionBankRepository,
   QuestionHighlightColor,
@@ -16,12 +33,13 @@ import type {
   QuestionHighlightRow,
   QuestionNoteRow,
   QuestionRow,
+  QuestionSessionKind,
   QuestionSessionRow,
   QuestionSessionStatus,
   QuestionStatus,
 } from './question-bank.repository';
 
-export const NOT_CONFIDENT_REVIEW_DAYS = 7;
+export { PROVISIONAL_REVIEW_INTERVAL_CONFIG };
 export const SESSION_INACTIVITY_PAUSE_MINUTES = 60;
 export const MAX_QUESTION_DURATION_SECONDS = 7200;
 export const MAX_NOTE_BODY_LENGTH = 5000;
@@ -34,6 +52,15 @@ export interface SessionFiltersInput {
   includeOutdated: boolean;
   includeProblematic: boolean;
   quantity: number;
+  mode?: QuestionSelectionMode;
+}
+
+export interface QuestionAvailabilityFiltersInput {
+  institution?: string | null;
+  year?: number | null;
+  includeAnnulled?: boolean;
+  includeOutdated?: boolean;
+  includeProblematic?: boolean;
 }
 
 export interface QuestionView {
@@ -108,8 +135,41 @@ export interface CreateHighlightInput {
   color: QuestionHighlightColor;
 }
 
+export interface GuidedDaySubjectView {
+  subjectId: string;
+  subjectName: string;
+  kind: 'new' | 'review';
+  requestedQuestions: number;
+  targetQuestions: number;
+  selectedQuestions: number;
+  missing: boolean;
+  shortageQuestions: number;
+}
+
+export interface GuidedDayView {
+  logicalDay: string;
+  planId: string;
+  allocations: GuidedDaySubjectView[];
+  missingSubjects: GuidedDaySubjectView[];
+  shortageSubjects: GuidedDaySubjectView[];
+  newQuestions: number;
+  reviewQuestions: number;
+  targetQuestions: number;
+  tomorrowSubjects: { subjectId: string; subjectName: string; questions: number }[];
+}
+
+export interface GuidedDayResult {
+  logicalDay: string;
+  session: SessionView | null;
+  guided: GuidedDayView | null;
+  created: boolean;
+}
+
 export interface SessionView {
   id: string;
+  kind: QuestionSessionKind;
+  logicalDay: string | null;
+  guided: GuidedDayView | null;
   status: QuestionSessionStatus;
   totalQuestions: number;
   answeredCount: number;
@@ -123,6 +183,8 @@ export interface SessionView {
 
 export interface OngoingSessionView {
   id: string;
+  kind: QuestionSessionKind;
+  logicalDay: string | null;
   status: QuestionSessionStatus;
   totalQuestions: number;
   answeredCount: number;
@@ -149,6 +211,11 @@ export interface QuestionBankFilters {
   years: number[];
   totalQuestions: number;
   exampleQuestions: number;
+  availableQuestions: number;
+  newQuestions: number;
+  reviewQuestions: number;
+  dueReviewQuestions: number;
+  subjectAvailability: SubjectQuestionAvailability[];
 }
 
 export interface StatisticsBucket {
@@ -171,13 +238,20 @@ export interface QuestionBankServiceDeps {
   catalog: CatalogService;
   subjectProgress: SubjectProgressService;
   account: AccountService;
+  dayPlan: Pick<DayPlanService, 'openDay' | 'getItemsForDay' | 'setItemStatus'>;
+  streak: Pick<StreakService, 'recordActivity'>;
   now: () => Date;
   logicalDayFor: (userId: string) => Promise<string>;
 }
 
 export interface QuestionBankService {
-  getFilters(): Promise<QuestionBankFilters>;
+  getFilters(
+    userId?: string | null,
+    input?: QuestionAvailabilityFiltersInput,
+  ): Promise<QuestionBankFilters>;
   createSession(userId: string, input: SessionFiltersInput): Promise<SessionView>;
+  getGuidedDay(userId: string): Promise<GuidedDayResult>;
+  startGuidedDay(userId: string): Promise<GuidedDayResult>;
   getSession(userId: string, sessionId: string): Promise<SessionView | null>;
   listOngoingSessions(userId: string): Promise<OngoingSessionView[]>;
   pauseSession(
@@ -197,7 +271,7 @@ export interface QuestionBankService {
     userId: string,
     sessionId: string,
     questionId: string,
-    metacognition: Metacognition,
+    metacognition: StoredMetacognition,
   ): Promise<{ nextReviewDay: string } | null>;
   getStatistics(userId: string): Promise<QuestionBankStatistics>;
   createNote(userId: string, questionId: string, body: string): Promise<QuestionNoteView | null>;
@@ -250,23 +324,31 @@ export function selectQuestions(
 
 export function nextReviewDayFor(
   logicalDay: string,
-  metacognition: Metacognition | null,
+  metacognition: StoredMetacognition | null,
   weight: SubjectSnapshot['weight'],
+  consecutiveCorrectAnswers = 1,
 ): string {
-  if (metacognition === 'confident_correct') {
-    return addDays(logicalDay, TARGET_INTERVALS[weight]);
-  }
-  return addDays(logicalDay, NOT_CONFIDENT_REVIEW_DAYS);
+  return addDays(
+    logicalDay,
+    reviewIntervalDays({
+      metacognition: normalizeMetacognition(metacognition),
+      subjectWeight: weight,
+      consecutiveCorrectAnswers,
+    }),
+  );
 }
 
 export function metacognitionMatchesResult(
-  metacognition: Metacognition,
+  metacognition: StoredMetacognition,
   correct: boolean,
 ): boolean {
+  const normalized = normalizeMetacognition(metacognition);
   return correct
-    ? metacognition === 'confident_correct' || metacognition === 'lucky_correct'
-    : metacognition === 'concept_error' || metacognition === 'distraction_error';
+    ? normalized === 'correct' || normalized === 'guessed'
+    : normalized === 'wrong' || normalized === 'guessed';
 }
+
+export { normalizeMetacognition };
 
 export function sessionElapsedSeconds(
   session: Pick<QuestionSessionRow, 'status' | 'elapsedSeconds' | 'lastResumedAt'>,
@@ -428,7 +510,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     attempt: {
       chosenAlternative: number;
       correct: boolean;
-      metacognition: Metacognition | null;
+      metacognition: StoredMetacognition | null;
       nextReviewDay: string | null;
     } | null,
     notes: QuestionNoteRow[] = [],
@@ -457,7 +539,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       correct: attempt?.correct ?? null,
       correctAlternative: attempt === null ? null : question.correctAlternative,
       comment: attempt === null ? null : question.comment,
-      metacognition: attempt?.metacognition ?? null,
+      metacognition: normalizeMetacognition(attempt?.metacognition ?? null),
       nextReviewDay: attempt?.nextReviewDay ?? null,
       notes: notes.map(toNoteView),
       highlights: highlights.map(toHighlightView),
@@ -490,6 +572,106 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       lastResumedAt: null,
     });
     return settled;
+  }
+
+  function attemptHistory(attempts: QuestionAttemptRow[]) {
+    return attempts.map((attempt) => ({
+      questionId: attempt.questionId,
+      correct: attempt.correct,
+      metacognition: attempt.metacognition,
+      logicalDay: attempt.logicalDay,
+      nextReviewDay: attempt.nextReviewDay,
+      createdAt: attempt.createdAt.toISOString(),
+    }));
+  }
+
+  function guidedSubjectView(allocation: GuidedDayAllocation): GuidedDaySubjectView {
+    return {
+      subjectId: allocation.subjectId,
+      subjectName: allocation.subjectName,
+      kind: allocation.kind,
+      requestedQuestions: allocation.requestedQuestions,
+      targetQuestions: allocation.targetQuestions,
+      selectedQuestions: allocation.selectedQuestions,
+      missing: allocation.missing,
+      shortageQuestions: allocation.shortageQuestions,
+    };
+  }
+
+  function guidedViewFromSession(
+    session: QuestionSessionRow,
+    attempts: QuestionAttemptRow[],
+    context: Awaited<ReturnType<typeof subjectContext>>,
+  ): GuidedDayView | null {
+    if (session.kind !== 'guided_day' || session.logicalDay === null) return null;
+    const stored = session.filters.guided;
+    if (!stored || typeof stored !== 'object') return null;
+    const guided = stored as Partial<GuidedDayView>;
+    if (!Array.isArray(guided.allocations)) return null;
+    const allocations = guided.allocations.filter(
+      (allocation): allocation is GuidedDaySubjectView =>
+        !!allocation &&
+        typeof allocation === 'object' &&
+        typeof allocation.subjectId === 'string' &&
+        typeof allocation.subjectName === 'string' &&
+        (allocation.kind === 'new' || allocation.kind === 'review'),
+    );
+    const tomorrow = addDays(session.logicalDay, 1);
+    const latestByQuestion = latestAttemptByQuestion(attemptHistory(attempts));
+    const questionSubjectById = new Map(
+      attempts.map((attempt) => [attempt.questionId, attempt.subjectId]),
+    );
+    const tomorrowCounts = new Map<string, number>();
+    for (const attempt of latestByQuestion.values()) {
+      if (attempt.nextReviewDay !== tomorrow) continue;
+      const subjectId = questionSubjectById.get(attempt.questionId);
+      if (!subjectId) continue;
+      tomorrowCounts.set(subjectId, (tomorrowCounts.get(subjectId) ?? 0) + 1);
+    }
+    return {
+      logicalDay: session.logicalDay,
+      planId: typeof guided.planId === 'string' ? guided.planId : session.dayPlanId ?? '',
+      allocations,
+      missingSubjects: allocations.filter((allocation) => allocation.missing),
+      shortageSubjects: allocations.filter(
+        (allocation) => allocation.shortageQuestions > 0,
+      ),
+      newQuestions:
+        typeof guided.newQuestions === 'number'
+          ? guided.newQuestions
+          : allocations
+              .filter((allocation) => allocation.kind === 'new')
+              .reduce((sum, allocation) => sum + allocation.selectedQuestions, 0),
+      reviewQuestions:
+        typeof guided.reviewQuestions === 'number'
+          ? guided.reviewQuestions
+          : allocations
+              .filter((allocation) => allocation.kind === 'review')
+              .reduce((sum, allocation) => sum + allocation.selectedQuestions, 0),
+      targetQuestions:
+        typeof guided.targetQuestions === 'number'
+          ? guided.targetQuestions
+          : allocations.reduce((sum, allocation) => sum + allocation.targetQuestions, 0),
+      tomorrowSubjects: [...tomorrowCounts.entries()]
+        .map(([subjectId, questions]) => ({
+          subjectId,
+          subjectName: context.labels.get(subjectId) ?? subjectId,
+          questions,
+        }))
+        .sort((left, right) => left.subjectName.localeCompare(right.subjectName, 'pt-BR')),
+    };
+  }
+
+  async function existingGuidedSession(
+    userId: string,
+    logicalDay: string,
+  ): Promise<QuestionSessionRow | null> {
+    const sessions = await repository.listSessionsByUser(userId);
+    return (
+      sessions.find(
+        (session) => session.kind === 'guided_day' && session.logicalDay === logicalDay,
+      ) ?? null
+    );
   }
 
   async function sessionView(userId: string, sessionId: string): Promise<SessionView | null> {
@@ -525,6 +707,9 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     const elapsedSeconds = sessionElapsedSeconds(session, deps.now());
     return {
       id: session.id,
+      kind: session.kind,
+      logicalDay: session.logicalDay,
+      guided: guidedViewFromSession(session, attempts, context),
       status: session.status,
       totalQuestions: session.totalQuestions,
       answeredCount: questions.filter((question) => question.answered).length,
@@ -538,8 +723,44 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
   }
 
   return {
-    async getFilters() {
+    async getFilters(userId, input = {}) {
       const questions = await ensureExampleQuestions();
+      const eligible = selectQuestions(
+        questions,
+        {
+          subjectIds: [],
+          institution: input.institution ?? null,
+          year: input.year ?? null,
+          includeAnnulled: input.includeAnnulled ?? false,
+          includeOutdated: input.includeOutdated ?? false,
+          includeProblematic: input.includeProblematic ?? false,
+          quantity: 0,
+        },
+        null,
+      );
+      const attempts = userId ? await repository.listAttempts(userId) : [];
+      const logicalDay = userId
+        ? await deps.logicalDayFor(userId)
+        : deps.now().toISOString().slice(0, 10);
+      const availability = subjectQuestionAvailability(
+        eligible,
+        attemptHistory(attempts),
+        logicalDay,
+      );
+      const totals = availability.reduce(
+        (sum, subject) => ({
+          availableQuestions: sum.availableQuestions + subject.totalQuestions,
+          newQuestions: sum.newQuestions + subject.newQuestions,
+          reviewQuestions: sum.reviewQuestions + subject.reviewQuestions,
+          dueReviewQuestions: sum.dueReviewQuestions + subject.dueReviewQuestions,
+        }),
+        {
+          availableQuestions: 0,
+          newQuestions: 0,
+          reviewQuestions: 0,
+          dueReviewQuestions: 0,
+        },
+      );
       return {
         institutions: [...new Set(questions.map((question) => question.institution))].sort(
           (a, b) => a.localeCompare(b, 'pt-BR'),
@@ -553,6 +774,8 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         ].sort((a, b) => b - a),
         totalQuestions: questions.length,
         exampleQuestions: questions.filter((question) => question.source === 'example').length,
+        ...totals,
+        subjectAvailability: availability,
       };
     },
 
@@ -572,18 +795,126 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         for (const subjectId of input.subjectIds) leafSubjectIds.add(subjectId);
       }
       const quantity = Math.min(100, Math.max(1, Math.round(input.quantity)));
-      const selected = shuffled(selectQuestions(questions, input, leafSubjectIds)).slice(
-        0,
+      const mode = input.mode ?? 'new_and_review';
+      const eligible = shuffled(selectQuestions(questions, input, leafSubjectIds));
+      const attempts = await repository.listAttempts(userId);
+      const logicalDay = await deps.logicalDayFor(userId);
+      const selectedQuestionIds = selectManualQuestionIds({
+        candidates: eligible,
+        attempts: attemptHistory(attempts),
+        mode,
         quantity,
-      );
+        logicalDay,
+      });
       const session = await repository.createSession(
         userId,
-        { ...input },
-        selected.map((question) => question.id),
+        { ...input, mode },
+        selectedQuestionIds,
         deps.now(),
+        { kind: 'manual' },
       );
       const view = await sessionView(userId, session.id);
       return view!;
+    },
+
+    async getGuidedDay(userId) {
+      const logicalDay = await deps.logicalDayFor(userId);
+      const existing = await existingGuidedSession(userId, logicalDay);
+      if (!existing) {
+        return { logicalDay, session: null, guided: null, created: false };
+      }
+      const session = await sessionView(userId, existing.id);
+      return {
+        logicalDay,
+        session,
+        guided: session?.guided ?? null,
+        created: false,
+      };
+    },
+
+    async startGuidedDay(userId) {
+      const logicalDay = await deps.logicalDayFor(userId);
+      const existing = await existingGuidedSession(userId, logicalDay);
+      if (existing) {
+        const session = await sessionView(userId, existing.id);
+        return {
+          logicalDay,
+          session,
+          guided: session?.guided ?? null,
+          created: false,
+        };
+      }
+
+      const [plan, preferences, questions, attempts] = await Promise.all([
+        deps.dayPlan.openDay(userId, logicalDay),
+        deps.account.getEffectivePreferences(userId),
+        ensureExampleQuestions(),
+        repository.listAttempts(userId),
+      ]);
+      const pendingSubjects = plan.items
+        .filter((item) => item.status === 'pending')
+        .map((item) => ({
+          subjectId: item.subjectId,
+          subjectName: item.subjectName,
+          kind: item.kind,
+          requestedQuestions: item.blocks * BLOCK_SIZE,
+        }));
+      const selection = composeGuidedDaySelection({
+        logicalDay,
+        dailyGoal: preferences.dailyGoal,
+        subjects: pendingSubjects,
+        candidates: questions,
+        attempts: attemptHistory(attempts),
+      });
+      const allocations = selection.allocations.map(guidedSubjectView);
+      const guided: GuidedDayView = {
+        logicalDay,
+        planId: plan.planId,
+        allocations,
+        missingSubjects: allocations.filter((allocation) => allocation.missing),
+        shortageSubjects: allocations.filter(
+          (allocation) => allocation.shortageQuestions > 0,
+        ),
+        newQuestions: selection.newQuestions,
+        reviewQuestions: selection.reviewQuestions,
+        targetQuestions: selection.targetQuestions,
+        tomorrowSubjects: [],
+      };
+      if (selection.questionIds.length === 0) {
+        return { logicalDay, session: null, guided, created: false };
+      }
+
+      let createdSession: QuestionSessionRow;
+      try {
+        createdSession = await repository.createSession(
+          userId,
+          { mode: 'guided_day', guided },
+          selection.questionIds,
+          deps.now(),
+          {
+            kind: 'guided_day',
+            logicalDay,
+            dayPlanId: plan.planId,
+          },
+        );
+      } catch {
+        const concurrent = await existingGuidedSession(userId, logicalDay);
+        if (!concurrent) throw new Error('Não foi possível criar a sessão do dia.');
+        const session = await sessionView(userId, concurrent.id);
+        return {
+          logicalDay,
+          session,
+          guided: session?.guided ?? guided,
+          created: false,
+        };
+      }
+      const session = await sessionView(userId, createdSession.id);
+      return {
+        logicalDay,
+        session,
+        guided: session?.guided ?? guided,
+        created: true,
+      };
     },
 
     getSession(userId, sessionId) {
@@ -610,6 +941,8 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         const elapsedSeconds = sessionElapsedSeconds(session, deps.now());
         ongoing.push({
           id: session.id,
+          kind: session.kind,
+          logicalDay: session.logicalDay,
           status: session.status,
           totalQuestions: session.totalQuestions,
           answeredCount: sessionAttempts.length,
@@ -736,10 +1069,33 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       const attempt = await repository.getAttempt(sessionId, questionId);
       if (!attempt || attempt.userId !== userId) return null;
       if (!metacognitionMatchesResult(metacognition, attempt.correct)) return null;
+      const normalizedMetacognition = normalizeMetacognition(metacognition)!;
       const context = await subjectContext();
       const weight = context.weights.get(attempt.subjectId) ?? 3;
-      const nextReviewDay = nextReviewDayFor(attempt.logicalDay, metacognition, weight);
-      await repository.setAttemptMetacognition(attempt.id, metacognition, nextReviewDay);
+      const priorAttempts = (await repository.listAttempts(userId))
+        .filter(
+          (candidate) =>
+            candidate.questionId === questionId && candidate.id !== attempt.id,
+        )
+        .sort((left, right) => left.createdAt.getTime() - right.createdAt.getTime());
+      let consecutiveCorrectAnswers = normalizedMetacognition === 'correct' ? 1 : 0;
+      if (normalizedMetacognition === 'correct') {
+        for (const priorAttempt of [...priorAttempts].reverse()) {
+          if (normalizeMetacognition(priorAttempt.metacognition) !== 'correct') break;
+          consecutiveCorrectAnswers += 1;
+        }
+      }
+      const nextReviewDay = nextReviewDayFor(
+        attempt.logicalDay,
+        normalizedMetacognition,
+        weight,
+        consecutiveCorrectAnswers,
+      );
+      await repository.setAttemptMetacognition(
+        attempt.id,
+        normalizedMetacognition,
+        nextReviewDay,
+      );
       await subjectProgress.setNextReviewDay(userId, attempt.subjectId, nextReviewDay);
       const [questionIds, attempts] = await Promise.all([
         repository.getSessionQuestionIds(sessionId),
@@ -755,6 +1111,43 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         currentPosition: nextPosition === -1 ? session.totalQuestions : nextPosition,
         lastActivityAt: deps.now(),
       });
+      if (session.kind === 'guided_day' && session.logicalDay !== null) {
+        const questions = await repository.listQuestions();
+        const subjectByQuestionId = new Map(
+          questions.map((question) => [question.id, question.subjectId]),
+        );
+        const sessionAttempts = attempts.filter(
+          (candidate) => candidate.sessionId === sessionId,
+        );
+        const completedAttemptByQuestionId = new Map(
+          sessionAttempts
+            .filter((candidate) => candidate.metacognition !== null)
+            .map((candidate) => [candidate.questionId, candidate]),
+        );
+        const subjectQuestionIds = questionIds.filter(
+          (candidateId) => subjectByQuestionId.get(candidateId) === attempt.subjectId,
+        );
+        const subjectComplete =
+          subjectQuestionIds.length > 0 &&
+          subjectQuestionIds.every((candidateId) =>
+            completedAttemptByQuestionId.has(candidateId),
+          );
+        if (subjectComplete) {
+          const dayItems = await deps.dayPlan.getItemsForDay(userId, session.logicalDay);
+          const pendingItem = dayItems?.items.find(
+            (item) => item.subjectId === attempt.subjectId && item.status === 'pending',
+          );
+          if (pendingItem) {
+            await deps.dayPlan.setItemStatus(pendingItem.id, 'done');
+          }
+          const refreshed = await deps.dayPlan.getItemsForDay(userId, session.logicalDay);
+          const planComplete =
+            !!refreshed &&
+            refreshed.items.length > 0 &&
+            refreshed.items.every((item) => item.status !== 'pending');
+          await deps.streak.recordActivity(userId, session.logicalDay, planComplete);
+        }
+      }
       return { nextReviewDay };
     },
 
