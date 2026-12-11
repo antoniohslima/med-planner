@@ -1,0 +1,51 @@
+name: Migrate database
+
+# Applies pending Drizzle migrations (src/db/migrations) to the production
+# database. Drizzle tracks applied migrations in drizzle.__drizzle_migrations,
+# so re-running is a no-op when nothing is pending.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/db/migrations/**'
+  workflow_dispatch:
+
+# Never run two migrations against the same database at once; let a running
+# one finish instead of cancelling it mid-way.
+concurrency:
+  group: db-migrate-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    name: drizzle migrate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check DATABASE_URL secret
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::DATABASE_URL repo secret is not set (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply migrations
+        run: npm run db:migrate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
