@@ -15,7 +15,8 @@
     "validate:catalog": "tsx scripts/validate-catalog.ts",
     "publish:catalog": "tsx scripts/publish-catalog.ts",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "import:acervo": "tsx scripts/import-acervo.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.2",
