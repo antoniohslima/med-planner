@@ -7596,6 +7596,227 @@
       "name": "Indicações de Avaliação da Vitalidade Fetal",
       "weight": 2,
       "incidence": 1
+    },
+    {
+      "id": "ps",
+      "parent_id": null,
+      "name": "Preventiva & Social"
+    },
+    {
+      "id": "ps-atencao-primaria",
+      "parent_id": "ps",
+      "name": "Atenção Primária"
+    },
+    {
+      "id": "ps-atencao-primaria-atencao-primaria-a-saude-e-estrategia-saude-da-familia",
+      "parent_id": "ps-atencao-primaria",
+      "name": "Atenção Primária à Saúde e Estratégia Saúde da Família",
+      "weight": 5,
+      "incidence": 4
+    },
+    {
+      "id": "ps-atencao-primaria-clinica-na-atencao-primaria",
+      "parent_id": "ps-atencao-primaria",
+      "name": "Clínica na Atenção Primária",
+      "weight": 5,
+      "incidence": 4
+    },
+    {
+      "id": "ps-atencao-primaria-metodo-clinico-centrado-na-pessoa",
+      "parent_id": "ps-atencao-primaria",
+      "name": "Método Clínico Centrado na Pessoa",
+      "weight": 4,
+      "incidence": 3
+    },
+    {
+      "id": "ps-atencao-primaria-rastreamento-e-niveis-de-prevencao",
+      "parent_id": "ps-atencao-primaria",
+      "name": "Rastreamento e Níveis de Prevenção",
+      "weight": 5,
+      "incidence": 4
+    },
+    {
+      "id": "ps-atencao-primaria-promocao-da-saude",
+      "parent_id": "ps-atencao-primaria",
+      "name": "Promoção da Saúde",
+      "weight": 4,
+      "incidence": 3
+    },
+    {
+      "id": "ps-atencao-primaria-abordagem-familiar-e-comunitaria",
+      "parent_id": "ps-atencao-primaria",
+      "name": "Abordagem Familiar e Comunitária",
+      "weight": 4,
+      "incidence": 3
+    },
+    {
+      "id": "ps-atencao-primaria-saude-do-trabalhador",
+      "parent_id": "ps-atencao-primaria",
+      "name": "Saúde do Trabalhador",
+      "weight": 4,
+      "incidence": 3
+    },
+    {
+      "id": "ps-atencao-primaria-saude-mental-na-atencao-primaria",
+      "parent_id": "ps-atencao-primaria",
+      "name": "Saúde Mental na Atenção Primária",
+      "weight": 3,
+      "incidence": 2
+    },
+    {
+      "id": "ps-epidemiologia",
+      "parent_id": "ps",
+      "name": "Epidemiologia"
+    },
+    {
+      "id": "ps-epidemiologia-epidemiologia-clinica",
+      "parent_id": "ps-epidemiologia",
+      "name": "Epidemiologia Clínica",
+      "weight": 5,
+      "incidence": 4
+    },
+    {
+      "id": "ps-epidemiologia-desenhos-de-estudo",
+      "parent_id": "ps-epidemiologia",
+      "name": "Desenhos de Estudo",
+      "weight": 5,
+      "incidence": 4
+    },
+    {
+      "id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+      "parent_id": "ps-epidemiologia",
+      "name": "Medidas de Frequência e de Associação",
+      "weight": 5,
+      "incidence": 4
+    },
+    {
+      "id": "ps-epidemiologia-testes-diagnosticos",
+      "parent_id": "ps-epidemiologia",
+      "name": "Testes Diagnósticos",
+      "weight": 5,
+      "incidence": 4
+    },
+    {
+      "id": "ps-epidemiologia-vigilancia-em-saude",
+      "parent_id": "ps-epidemiologia",
+      "name": "Vigilância em Saúde",
+      "weight": 5,
+      "incidence": 4
+    },
+    {
+      "id": "ps-epidemiologia-doencas-de-notificacao-compulsoria",
+      "parent_id": "ps-epidemiologia",
+      "name": "Doenças de Notificação Compulsória",
+      "weight": 4,
+      "incidence": 3
+    },
+    {
+      "id": "ps-epidemiologia-indicadores-de-saude",
+      "parent_id": "ps-epidemiologia",
+      "name": "Indicadores de Saúde",
+      "weight": 4,
+      "incidence": 3
+    },
+    {
+      "id": "ps-epidemiologia-imunizacao-e-calendario-vacinal",
+      "parent_id": "ps-epidemiologia",
+      "name": "Imunização e Calendário Vacinal",
+      "weight": 4,
+      "incidence": 3
+    },
+    {
+      "id": "ps-epidemiologia-transicao-epidemiologica-e-demografica",
+      "parent_id": "ps-epidemiologia",
+      "name": "Transição Epidemiológica e Demográfica",
+      "weight": 3,
+      "incidence": 2
+    },
+    {
+      "id": "ps-medicina-legal",
+      "parent_id": "ps",
+      "name": "Medicina Legal"
+    },
+    {
+      "id": "ps-medicina-legal-etica-e-bioetica-medica",
+      "parent_id": "ps-medicina-legal",
+      "name": "Ética e Bioética Médica",
+      "weight": 5,
+      "incidence": 4
+    },
+    {
+      "id": "ps-medicina-legal-traumatologia-forense",
+      "parent_id": "ps-medicina-legal",
+      "name": "Traumatologia Forense",
+      "weight": 4,
+      "incidence": 3
+    },
+    {
+      "id": "ps-medicina-legal-tanatologia",
+      "parent_id": "ps-medicina-legal",
+      "name": "Tanatologia",
+      "weight": 3,
+      "incidence": 2
+    },
+    {
+      "id": "ps-medicina-legal-sexologia-forense",
+      "parent_id": "ps-medicina-legal",
+      "name": "Sexologia Forense",
+      "weight": 3,
+      "incidence": 2
+    },
+    {
+      "id": "ps-medicina-legal-documentos-medicos",
+      "parent_id": "ps-medicina-legal",
+      "name": "Documentos Médicos",
+      "weight": 3,
+      "incidence": 2
+    },
+    {
+      "id": "ps-medicina-legal-responsabilidade-civil-e-penal-do-medico",
+      "parent_id": "ps-medicina-legal",
+      "name": "Responsabilidade Civil e Penal do Médico",
+      "weight": 3,
+      "incidence": 2
+    },
+    {
+      "id": "ps-sus",
+      "parent_id": "ps",
+      "name": "SUS"
+    },
+    {
+      "id": "ps-sus-principios-e-diretrizes-do-sus",
+      "parent_id": "ps-sus",
+      "name": "Princípios e Diretrizes do SUS",
+      "weight": 5,
+      "incidence": 4
+    },
+    {
+      "id": "ps-sus-legislacao-do-sus",
+      "parent_id": "ps-sus",
+      "name": "Legislação do SUS",
+      "weight": 5,
+      "incidence": 4
+    },
+    {
+      "id": "ps-sus-redes-de-atencao-a-saude",
+      "parent_id": "ps-sus",
+      "name": "Redes de Atenção à Saúde",
+      "weight": 4,
+      "incidence": 3
+    },
+    {
+      "id": "ps-sus-financiamento-do-sus",
+      "parent_id": "ps-sus",
+      "name": "Financiamento do SUS",
+      "weight": 4,
+      "incidence": 3
+    },
+    {
+      "id": "ps-sus-politicas-e-programas-de-saude",
+      "parent_id": "ps-sus",
+      "name": "Políticas e Programas de Saúde",
+      "weight": 4,
+      "incidence": 3
     }
   ]
 }

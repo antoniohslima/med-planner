@@ -30,6 +30,12 @@ import {
   type SessionPreferences,
 } from '@/lib/session-preferences';
 import { useThemePreference } from '@/components/ui/ThemeToggle';
+import {
+  buildSubjectTree,
+  collectSubjectIds,
+  countForMode,
+  type SubjectTreeNode,
+} from '@/lib/subject-tree';
 
 import { PomodoroChip, SessionSettingsPanel } from './SessionSettings';
 
@@ -42,12 +48,6 @@ interface CatalogNode {
   name: string;
   isSubject: boolean;
   children: CatalogNode[];
-}
-
-interface SubjectOption {
-  id: string;
-  name: string;
-  path: string;
 }
 
 interface QuestionHighlight {
@@ -262,24 +262,16 @@ function selectionWithin(
   };
 }
 
-function flattenSubjects(nodes: CatalogNode[], trail: string[] = []): SubjectOption[] {  const options: SubjectOption[] = [];
-  for (const node of nodes) {
-    if (node.isSubject) {
-      options.push({ id: node.id, name: node.name, path: trail.join(' › ') });
-    } else {
-      options.push(...flattenSubjects(node.children, [...trail, node.name]));
-    }
-  }
-  return options;
-}
-
 export default function QuestionsPage() {
   const router = useRouter();
-  const [subjects, setSubjects] = useState<SubjectOption[]>([]);
+  const [catalogNodes, setCatalogNodes] = useState<CatalogNode[]>([]);
   const [filters, setFilters] = useState<Filters | null>(null);
   const [statistics, setStatistics] = useState<Statistics | null>(null);
   const [search, setSearch] = useState('');
   const [selectedSubjects, setSelectedSubjects] = useState<Set<string>>(new Set());
+  const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set());
+  const [showEmptySubjects, setShowEmptySubjects] = useState(false);
+  const [quantityTouched, setQuantityTouched] = useState(false);
   const [processFilter, setProcessFilter] = useState('');
   const [blockName, setBlockName] = useState('');
   const [orderMode, setOrderMode] = useState<QuestionOrderMode>('random');
@@ -377,7 +369,7 @@ export default function QuestionsPage() {
     async function load() {
       try {
         const catalog = await apiGet<{ nodes: CatalogNode[] }>('/api/v1/catalog');
-        setSubjects(flattenSubjects(catalog.nodes));
+        setCatalogNodes(catalog.nodes);
       } catch {
         setError('Não foi possível carregar o banco de questões.');
       }
@@ -419,18 +411,6 @@ export default function QuestionsPage() {
     return () => document.removeEventListener('mousedown', closeOnOutsidePress);
   }, [pendingHighlight]);
 
-  const visibleSubjects = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    const filtered = term
-      ? subjects.filter(
-          (subject) =>
-            subject.name.toLowerCase().includes(term) ||
-            subject.path.toLowerCase().includes(term),
-        )
-      : subjects;
-    return filtered.slice(0, 60);
-  }, [subjects, search]);
-
   const availabilityBySubject = useMemo(
     () =>
       new Map(
@@ -441,28 +421,46 @@ export default function QuestionsPage() {
       ),
     [filters],
   );
-  const selectedAvailability = useMemo(() => {
-    const subjectsToCount =
-      selectedSubjects.size > 0
-        ? [...selectedSubjects]
-            .map((subjectId) => availabilityBySubject.get(subjectId))
-            .filter((availability): availability is SubjectAvailability => !!availability)
-        : (filters?.subjectAvailability ?? []);
-    return subjectsToCount.reduce(
-      (sum, availability) => ({
-        totalQuestions: sum.totalQuestions + availability.totalQuestions,
-        newQuestions: sum.newQuestions + availability.newQuestions,
-        reviewQuestions: sum.reviewQuestions + availability.reviewQuestions,
-        dueReviewQuestions: sum.dueReviewQuestions + availability.dueReviewQuestions,
+  const subjectCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const availability of filters?.subjectAvailability ?? []) {
+      counts.set(
+        availability.subjectId,
+        countForMode(availability, selectionMode),
+      );
+    }
+    return counts;
+  }, [filters, selectionMode]);
+  const subjectTree = useMemo(
+    () =>
+      buildSubjectTree(catalogNodes, subjectCounts, selectedSubjects, {
+        search,
+        showEmptySubjects,
       }),
-      {
-        totalQuestions: 0,
-        newQuestions: 0,
-        reviewQuestions: 0,
-        dueReviewQuestions: 0,
-      },
-    );
-  }, [availabilityBySubject, filters, selectedSubjects]);
+    [catalogNodes, subjectCounts, selectedSubjects, search, showEmptySubjects],
+  );
+  const selectedAvailability = useMemo(
+    () =>
+      [...selectedSubjects]
+        .map((subjectId) => availabilityBySubject.get(subjectId))
+        .filter((availability): availability is SubjectAvailability => !!availability)
+        .reduce(
+          (sum, availability) => ({
+            totalQuestions: sum.totalQuestions + availability.totalQuestions,
+            newQuestions: sum.newQuestions + availability.newQuestions,
+            reviewQuestions: sum.reviewQuestions + availability.reviewQuestions,
+            dueReviewQuestions:
+              sum.dueReviewQuestions + availability.dueReviewQuestions,
+          }),
+          {
+            totalQuestions: 0,
+            newQuestions: 0,
+            reviewQuestions: 0,
+            dueReviewQuestions: 0,
+          },
+        ),
+    [availabilityBySubject, selectedSubjects],
+  );
   const availableForMode =
     selectionMode === 'new_only'
       ? selectedAvailability.newQuestions
@@ -472,7 +470,34 @@ export default function QuestionsPage() {
   const maximumQuantity = Math.min(100, availableForMode);
 
   const effectiveQuantity =
-    maximumQuantity > 0 ? Math.min(quantity, maximumQuantity) : quantity;
+    maximumQuantity > 0
+      ? quantityTouched
+        ? Math.min(quantity, maximumQuantity)
+        : maximumQuantity
+      : quantity;
+
+  function toggleExpanded(nodeId: string) {
+    setExpandedNodes((current) => {
+      const next = new Set(current);
+      if (next.has(nodeId)) next.delete(nodeId);
+      else next.add(nodeId);
+      return next;
+    });
+  }
+
+  function toggleBranch(node: SubjectTreeNode) {
+    const subjectIds = collectSubjectIds(node, true);
+    if (subjectIds.length === 0) return;
+    setSelectedSubjects((current) => {
+      const next = new Set(current);
+      const allSelected = subjectIds.every((subjectId) => next.has(subjectId));
+      for (const subjectId of subjectIds) {
+        if (allSelected) next.delete(subjectId);
+        else next.add(subjectId);
+      }
+      return next;
+    });
+  }
 
   function toggleSubject(subjectId: string) {
     setSelectedSubjects((current) => {
@@ -1551,60 +1576,74 @@ export default function QuestionsPage() {
       </Card>
 
       <Card className="flex flex-col gap-4 p-5">
-        <span className="text-sm font-semibold">Assuntos</span>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <span className="text-sm font-semibold">Assuntos</span>
+          {selectedSubjects.size > 0 && (
+            <button
+              type="button"
+              onClick={() => setSelectedSubjects(new Set())}
+              className="cursor-pointer text-xs font-semibold text-[var(--accent-text)] hover:underline"
+            >
+              Limpar seleção
+            </button>
+          )}
+        </div>
         <input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Busque um assunto… (vazio = todos)"
-          className="h-11 w-full rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm outline-none focus:border-[var(--accent)] focus:shadow-[var(--ring)]"
+          placeholder="Busque um assunto… (ex.: meningite)"
+          className="h-11 w-full rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)] focus:shadow-[var(--ring)]"
         />
-        <p className="tnum text-xs text-[var(--muted)]">
-          {selectedSubjects.size > 0
-            ? `${selectedSubjects.size} assunto(s) selecionado(s) · `
-            : 'Todos os assuntos · '}
-          {selectedAvailability.totalQuestions} no acervo ·{' '}
-          {selectedAvailability.newQuestions} novas ·{' '}
-          {selectedAvailability.reviewQuestions} revisões
-          {selectedAvailability.dueReviewQuestions > 0
-            ? ` (${selectedAvailability.dueReviewQuestions} vencidas)`
-            : ''}
+        <p className="tnum text-xs leading-relaxed text-[var(--muted)]">
+          Abra a grande área, depois a especialidade, e marque os assuntos — ou marque a área/especialidade inteira de uma vez. O
+          número ao lado de cada um é quantas questões ele tem para você neste
+          modo e com os filtros abaixo
+          {selectionMode === 'new_only'
+            ? ' (só novas)'
+            : selectionMode === 'review_only'
+              ? ' (só revisões)'
+              : ' (novas + revisões)'}
+          .
         </p>
-        <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto">
-          {visibleSubjects.map((subject) => {
-            const availability = availabilityBySubject.get(subject.id);
-            return (
-            <li key={subject.id}>
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-[8px] px-2 py-1.5 text-sm transition-colors hover:bg-[var(--surface-2)]">
-                <input
-                  type="checkbox"
-                  checked={selectedSubjects.has(subject.id)}
-                  onChange={() => toggleSubject(subject.id)}
-                  className="mt-0.5 h-4 w-4 flex-none cursor-pointer accent-[var(--accent)]"
+        <div className="max-h-[32rem] overflow-y-auto rounded-[var(--radius-md)] border border-[var(--border)] px-2 py-2">
+          {subjectTree.length > 0 ? (
+            <ul className="flex flex-col">
+              {subjectTree.map((node) => (
+                <SubjectTreeItem
+                  key={node.id}
+                  node={node}
+                  depth={0}
+                  expandedNodes={expandedNodes}
+                  forceExpanded={search.trim().length > 0}
+                  selectedSubjects={selectedSubjects}
+                  availabilityBySubject={availabilityBySubject}
+                  onToggleExpanded={toggleExpanded}
+                  onToggleSubject={toggleSubject}
+                  onToggleBranch={toggleBranch}
                 />
-                <span className="min-w-0">
-                  <span className="block truncate font-medium">{subject.name}</span>
-                  <span className="block truncate text-xs text-[var(--faint)]">{subject.path}</span>
-                  <span className="tnum block text-xs text-[var(--muted)]">
-                    {availability
-                      ? `${availability.totalQuestions} no acervo · ${availability.newQuestions} novas · ${availability.reviewQuestions} revisões${
-                          availability.dueReviewQuestions > 0
-                            ? ` (${availability.dueReviewQuestions} vencidas)`
-                            : ''
-                        }`
-                      : '0 no acervo · 0 novas · 0 revisões'}
-                  </span>
-                </span>
-              </label>
-            </li>
-            );
-          })}
-          {visibleSubjects.length === 0 && (
-            <li className="px-2 py-3 text-sm text-[var(--muted)]">
-              Nenhum assunto encontrado.
-            </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="px-2 py-3 text-sm text-[var(--muted)]">
+              {search.trim()
+                ? 'Nenhum assunto encontrado para essa busca.'
+                : 'Nenhum assunto com questões disponíveis nestes filtros. Mostre os assuntos sem questões ou ajuste os filtros abaixo.'}
+            </p>
           )}
-        </ul>
+        </div>
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--text)]">
+          <input
+            type="checkbox"
+            checked={showEmptySubjects}
+            onChange={(e) => setShowEmptySubjects(e.target.checked)}
+            className="h-4 w-4 cursor-pointer accent-[var(--accent)]"
+          />
+          Mostrar assuntos sem questões
+          <span className="text-xs text-[var(--muted)]">
+            (o acervo ainda está sendo coletado)
+          </span>
+        </label>
       </Card>
 
       <Card className="flex flex-col gap-4 p-5">
@@ -1652,9 +1691,13 @@ export default function QuestionsPage() {
             ))}
           </div>
           <p className="tnum text-xs text-[var(--muted)]">
-            Neste modo: {availableForMode} questões disponíveis (
-            {selectedAvailability.newQuestions} novas +{' '}
-            {selectedAvailability.reviewQuestions} revisões).
+            {selectedSubjects.size > 0
+              ? `Nos assuntos escolhidos: ${availableForMode} questões neste modo (${selectedAvailability.newQuestions} novas + ${selectedAvailability.reviewQuestions} revisões${
+                  selectedAvailability.dueReviewQuestions > 0
+                    ? `, ${selectedAvailability.dueReviewQuestions} vencidas`
+                    : ''
+                }).`
+              : 'Escolha ao menos um assunto acima para ver quantas questões entram no bloco.'}
           </p>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
@@ -1695,14 +1738,15 @@ export default function QuestionsPage() {
               min={1}
               max={Math.max(1, maximumQuantity)}
               value={effectiveQuantity}
-              onChange={(e) =>
+              onChange={(e) => {
+                setQuantityTouched(true);
                 setQuantity(
                   Math.min(
                     Math.max(1, maximumQuantity),
                     Math.max(1, Number(e.target.value) || 1),
                   ),
-                )
-              }
+                );
+              }}
               className="tnum h-11 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)] focus:shadow-[var(--ring)]"
             />
           </label>
@@ -1783,22 +1827,204 @@ export default function QuestionsPage() {
           </label>
         </div>
         <p className="text-xs text-[var(--muted)]">
-          Desatualizadas e problemáticas ficam fora por padrão. A quantidade
-          máxima respeita as {availableForMode} questões disponíveis neste modo
-          {availableForMode > 100 ? ' (sessões de até 100 questões)' : ''}.
+          Desatualizadas e problemáticas ficam fora por padrão. Sem mexer na
+          quantidade, a sessão usa todas as questões do bloco
+          {availableForMode > 100
+            ? ' (sessões de até 100 questões por vez)'
+            : ''}
+          .
         </p>
+      </Card>
+
+      <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--surface)] px-5 py-4 shadow-[var(--shadow-2)]">
+        <div className="flex flex-col">
+          <span className="tnum text-2xl font-extrabold leading-none text-[var(--accent-text)]">
+            {availableForMode}
+          </span>
+          <span className="tnum mt-1 text-xs font-semibold text-[var(--muted)]">
+            {selectedSubjects.size === 0
+              ? 'nenhum assunto escolhido'
+              : `${availableForMode === 1 ? 'questão' : 'questões'} no bloco · ${selectedSubjects.size} ${
+                  selectedSubjects.size === 1 ? 'assunto' : 'assuntos'
+                }`}
+          </span>
+        </div>
+        {availableForMode > 0 && effectiveQuantity < availableForMode && (
+          <span className="tnum text-xs text-[var(--muted)]">
+            sessão de {effectiveQuantity} questões
+          </span>
+        )}
+        <span className="flex-1" />
         <Button
           size="lg"
-          disabled={busy || availableForMode === 0}
+          disabled={busy || availableForMode === 0 || selectedSubjects.size === 0}
           onClick={() => void startSession()}
         >
-          {busy ? 'Criando sessão…' : 'Começar sessão de questões'}
+          {busy ? 'Criando sessão…' : 'Começar sessão'}
         </Button>
-        {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
-      </Card>
+        {error && <p className="w-full text-sm text-[var(--danger)]">{error}</p>}
+      </div>
 
       <StatisticsCard statistics={statistics} />
     </div>
+  );
+}
+
+function SubjectTreeItem({
+  node,
+  depth,
+  expandedNodes,
+  forceExpanded,
+  selectedSubjects,
+  availabilityBySubject,
+  onToggleExpanded,
+  onToggleSubject,
+  onToggleBranch,
+}: {
+  node: SubjectTreeNode;
+  depth: number;
+  expandedNodes: ReadonlySet<string>;
+  forceExpanded: boolean;
+  selectedSubjects: ReadonlySet<string>;
+  availabilityBySubject: ReadonlyMap<string, SubjectAvailability>;
+  onToggleExpanded: (nodeId: string) => void;
+  onToggleSubject: (subjectId: string) => void;
+  onToggleBranch: (node: SubjectTreeNode) => void;
+}) {
+  const indent = { paddingLeft: `${0.5 + depth * 1.25}rem` };
+  if (node.isSubject) {
+    const selected = selectedSubjects.has(node.id);
+    const availability = availabilityBySubject.get(node.id);
+    const disabled = node.questionCount === 0 && !selected;
+    return (
+      <li>
+        <label
+          style={indent}
+          className={
+            selected
+              ? 'flex items-center gap-2.5 rounded-[8px] bg-[var(--accent-soft)] py-2 pr-2 text-sm'
+              : disabled
+                ? 'flex items-center gap-2.5 rounded-[8px] py-2 pr-2 text-sm text-[var(--muted)]'
+                : 'flex cursor-pointer items-center gap-2.5 rounded-[8px] py-2 pr-2 text-sm transition-colors hover:bg-[var(--surface-2)]'
+          }
+        >
+          <input
+            type="checkbox"
+            checked={selected}
+            disabled={disabled}
+            onChange={() => onToggleSubject(node.id)}
+            className="h-4 w-4 flex-none cursor-pointer accent-[var(--accent)] disabled:cursor-not-allowed"
+          />
+          <span className="min-w-0 flex-1">
+            <span className="block font-medium text-[var(--text)]">{node.name}</span>
+            {availability && (
+              <span className="tnum block text-xs text-[var(--muted)]">
+                {availability.newQuestions} novas · {availability.reviewQuestions}{' '}
+                revisões
+                {availability.dueReviewQuestions > 0
+                  ? ` (${availability.dueReviewQuestions} vencidas)`
+                  : ''}
+              </span>
+            )}
+          </span>
+          <span
+            className={
+              selected
+                ? 'tnum flex-none rounded-full bg-[var(--accent-strong)] px-2.5 py-0.5 text-xs font-bold text-[var(--accent-contrast)]'
+                : 'tnum flex-none rounded-full border border-[var(--border-strong)] bg-[var(--surface-2)] px-2.5 py-0.5 text-xs font-bold text-[var(--text)]'
+            }
+          >
+            {node.questionCount}
+          </span>
+        </label>
+      </li>
+    );
+  }
+  const expanded = forceExpanded || expandedNodes.has(node.id);
+  const hasSelected = node.selectedSubjectCount > 0;
+  const selectableSubjectIds = collectSubjectIds(node, true);
+  const allSelected =
+    selectableSubjectIds.length > 0 &&
+    selectableSubjectIds.every((subjectId) => selectedSubjects.has(subjectId));
+  const partiallySelected = hasSelected && !allSelected;
+  return (
+    <li>
+      <div
+        style={indent}
+        className="flex items-center gap-2 rounded-[8px] py-2 pr-2 transition-colors hover:bg-[var(--surface-2)]"
+      >
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-label={`${expanded ? 'Fechar' : 'Abrir'} ${node.name}`}
+          onClick={() => onToggleExpanded(node.id)}
+          className="grid h-6 w-6 flex-none cursor-pointer place-items-center rounded-full text-[0.625rem] text-[var(--muted)]"
+        >
+          <span
+            aria-hidden="true"
+            className={
+              expanded
+                ? 'transition-transform duration-[var(--duration-base)] rotate-90'
+                : 'transition-transform duration-[var(--duration-base)]'
+            }
+          >
+            ▶
+          </span>
+        </button>
+        <input
+          type="checkbox"
+          checked={allSelected}
+          disabled={selectableSubjectIds.length === 0}
+          ref={(element) => {
+            if (element) element.indeterminate = partiallySelected;
+          }}
+          onChange={() => onToggleBranch(node)}
+          aria-label={`Selecionar todos os assuntos de ${node.name} com questões`}
+          className="h-4 w-4 flex-none cursor-pointer accent-[var(--accent)] disabled:cursor-not-allowed"
+        />
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => onToggleExpanded(node.id)}
+          className={
+            depth === 0
+              ? 'min-w-0 flex-1 cursor-pointer text-left text-[0.9375rem] font-bold text-[var(--text)]'
+              : 'min-w-0 flex-1 cursor-pointer text-left text-sm font-semibold text-[var(--text)]'
+          }
+        >
+          {node.name}
+        </button>
+        <span
+          className={
+            hasSelected
+              ? 'tnum flex-none rounded-full bg-[var(--accent-strong)] px-2.5 py-0.5 text-xs font-bold text-[var(--accent-contrast)]'
+              : 'tnum flex-none rounded-full border border-[var(--border-strong)] bg-[var(--surface-2)] px-2.5 py-0.5 text-xs font-bold text-[var(--text)]'
+          }
+        >
+          {hasSelected
+            ? `${node.selectedQuestionCount} de ${node.questionCount}`
+            : node.questionCount}
+        </span>
+      </div>
+      {expanded && (
+        <ul className="flex flex-col">
+          {node.children.map((child) => (
+            <SubjectTreeItem
+              key={child.id}
+              node={child}
+              depth={depth + 1}
+              expandedNodes={expandedNodes}
+              forceExpanded={forceExpanded}
+              selectedSubjects={selectedSubjects}
+              availabilityBySubject={availabilityBySubject}
+              onToggleExpanded={onToggleExpanded}
+              onToggleSubject={onToggleSubject}
+              onToggleBranch={onToggleBranch}
+            />
+          ))}
+        </ul>
+      )}
+    </li>
   );
 }
 
