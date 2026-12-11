@@ -223,6 +223,19 @@ body {
   animation: fade-in var(--duration-fast) var(--ease-out) both;
 }
 
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.drawer-in {
+  animation: slide-in-left var(--duration-slow) var(--ease-out) both;
+}
+
 .scale-in {
   animation: scale-in 220ms var(--ease-out) both;
 }
