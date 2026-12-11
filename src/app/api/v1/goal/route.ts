@@ -1,21 +1,22 @@
 import { z } from 'zod';
 
-import { createSuccessResponse, validateRequestBody } from '@/lib/api-helpers';
+import { createErrorResponse, createSuccessResponse, validateRequestBody } from '@/lib/api-helpers';
 import { withAuth } from '@/lib/auth';
 import { getServices } from '@/modules/container';
+import { GoalValidationError } from '@/modules/goal/goal.service';
 
 export const runtime = 'nodejs';
 
 const institutionSchema = z.object({
-  state: z.string().min(1),
-  name: z.string().min(1),
-  sigla: z.string().min(1),
+  state: z.string().trim().min(1),
+  name: z.string().trim().min(1),
+  sigla: z.string().trim().min(1),
   board: z.string().nullable(),
   process: z.string().nullable(),
 });
 
 const saveGoalSchema = z.object({
-  specialty: z.string().min(1),
+  specialty: z.string().trim().min(1),
   institutions: z.array(institutionSchema).min(1).max(5),
 });
 
@@ -34,10 +35,16 @@ export const POST = withAuth(async (request, user) => {
 
   const services = getServices();
   await services.account.ensureUser(user.userId, user.email);
-  const goal = await services.goal.saveGoal(user.userId, {
-    specialty: input.specialty,
-    institutions: input.institutions,
-  });
-
-  return createSuccessResponse({ goal });
+  try {
+    const goal = await services.goal.saveGoal(user.userId, {
+      specialty: input.specialty,
+      institutions: input.institutions,
+    });
+    return createSuccessResponse({ goal });
+  } catch (error) {
+    if (error instanceof GoalValidationError) {
+      return createErrorResponse(422, error.message);
+    }
+    throw error;
+  }
 });

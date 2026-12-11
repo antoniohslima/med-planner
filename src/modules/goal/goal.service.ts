@@ -14,6 +14,14 @@ export interface GoalService {
 
 const MAX_INSTITUTIONS = 5;
 
+/** Input the service rejects (blank specialty, no usable institution). Routes map it to 422. */
+export class GoalValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'GoalValidationError';
+  }
+}
+
 export function createGoalService(repository: GoalRepository): GoalService {
   return {
     getGoal(userId) {
@@ -23,7 +31,7 @@ export function createGoalService(repository: GoalRepository): GoalService {
     async saveGoal(userId, input) {
       const specialty = input.specialty.trim();
       if (specialty.length === 0) {
-        throw new Error('specialty_required');
+        throw new GoalValidationError('specialty_required');
       }
       const institutions = input.institutions
         .filter((entry) => entry.sigla.trim().length > 0 && entry.name.trim().length > 0)
@@ -36,7 +44,7 @@ export function createGoalService(repository: GoalRepository): GoalService {
           process: entry.process?.trim() ? entry.process.trim() : null,
         }));
       if (institutions.length === 0) {
-        throw new Error('institution_required');
+        throw new GoalValidationError('institution_required');
       }
       const boards = [...new Set(institutions.map((entry) => entry.board).filter((board): board is string => board !== null))];
       const row: Omit<StudyGoalRow, 'userId'> = {
