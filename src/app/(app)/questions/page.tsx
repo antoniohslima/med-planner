@@ -1,10 +1,17 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { CheckIcon, LibraryIcon, XIcon } from '@/components/ui/icons';
+import {
+  CheckIcon,
+  ClockIcon,
+  LibraryIcon,
+  PauseIcon,
+  PlayIcon,
+  XIcon,
+} from '@/components/ui/icons';
 import { apiGet, apiSend } from '@/lib/api-client';
 
 type Metacognition =
@@ -45,15 +52,33 @@ interface QuestionView {
   correctAlternative: number | null;
   comment: string | null;
   metacognition: Metacognition | null;
+  nextReviewDay: string | null;
 }
 
 interface SessionView {
   id: string;
-  status: 'in_progress' | 'finished';
+  status: 'in_progress' | 'paused' | 'finished';
   totalQuestions: number;
   answeredCount: number;
   correctCount: number;
+  currentPosition: number;
+  elapsedSeconds: number;
+  averageSecondsPerQuestion: number;
+  lastActivityAt: string;
   questions: QuestionView[];
+}
+
+interface OngoingSession {
+  id: string;
+  status: 'in_progress' | 'paused' | 'finished';
+  totalQuestions: number;
+  answeredCount: number;
+  correctCount: number;
+  currentPosition: number;
+  elapsedSeconds: number;
+  averageSecondsPerQuestion: number;
+  lastActivityAt: string;
+  createdAt: string;
 }
 
 interface Filters {
@@ -85,8 +110,34 @@ const STATUS_LABEL: Record<QuestionView['status'], string> = {
   problematic: 'Problemática',
 };
 
-function flattenSubjects(nodes: CatalogNode[], trail: string[] = []): SubjectOption[] {
-  const options: SubjectOption[] = [];
+function formatDuration(totalSeconds: number): string {
+  const seconds = Math.max(0, Math.round(totalSeconds));
+  if (seconds < 60) return `${seconds}s`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) {
+    return `${minutes}min ${String(seconds % 60).padStart(2, '0')}s`;
+  }
+  const hours = Math.floor(minutes / 60);
+  return `${hours}h ${String(minutes % 60).padStart(2, '0')}min`;
+}
+
+function formatLastActivity(isoDate: string): string {
+  const then = new Date(isoDate);
+  const diffMinutes = Math.floor((Date.now() - then.getTime()) / 60_000);
+  if (diffMinutes < 1) return 'agora há pouco';
+  if (diffMinutes < 60) return `há ${diffMinutes} min`;
+  const diffHours = Math.floor(diffMinutes / 60);
+  if (diffHours < 24) return `há ${diffHours} h`;
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const startOfThen = new Date(then);
+  startOfThen.setHours(0, 0, 0, 0);
+  const diffDays = Math.round((startOfToday.getTime() - startOfThen.getTime()) / 86_400_000);
+  if (diffDays === 1) return 'ontem';
+  return then.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+}
+
+function flattenSubjects(nodes: CatalogNode[], trail: string[] = []): SubjectOption[] {  const options: SubjectOption[] = [];
   for (const node of nodes) {
     if (node.isSubject) {
       options.push({ id: node.id, name: node.name, path: trail.join(' › ') });
@@ -110,13 +161,23 @@ export default function QuestionsPage() {
   const [includeProblematic, setIncludeProblematic] = useState(false);
   const [quantity, setQuantity] = useState(10);
   const [session, setSession] = useState<SessionView | null>(null);
+  const [ongoingSessions, setOngoingSessions] = useState<OngoingSession[]>([]);
+  const [paused, setPaused] = useState(false);
+  const [nowTick, setNowTick] = useState(() => Date.now());
+  const [sessionTiming, setSessionTiming] = useState<{
+    baseSeconds: number;
+    runningSince: number | null;
+  }>({ baseSeconds: 0, runningSince: null });
+  const questionAccumulatedRef = useRef(0);
+  const questionSegmentStartRef = useRef<number | null>(null);
+  const pausedRef = useRef(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [chosen, setChosen] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<{
     correct: boolean;
     correctAlternative: number;
     comment: string | null;
-    nextReviewDay: string;
+    nextReviewDay: string | null;
   } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -127,6 +188,23 @@ export default function QuestionsPage() {
     } catch {
       setStatistics(null);
     }
+  }, []);
+
+  const loadOngoingSessions = useCallback(async () => {
+    try {
+      const data = await apiGet<{ sessions: OngoingSession[] }>('/api/v1/questions/sessions');
+      setOngoingSessions(data.sessions);
+    } catch {
+      setOngoingSessions([]);
+    }
+  }, []);
+
+  const syncSessionTiming = useCallback((view: SessionView) => {
+    setSessionTiming({
+      baseSeconds: view.elapsedSeconds,
+      runningSince: view.status === 'in_progress' ? Date.now() : null,
+    });
+    setNowTick(Date.now());
   }, []);
 
   useEffect(() => {
@@ -142,9 +220,25 @@ export default function QuestionsPage() {
         setError('Não foi possível carregar o banco de questões.');
       }
       await loadStatistics();
+      await loadOngoingSessions();
     }
     void load();
-  }, [loadStatistics]);
+  }, [loadStatistics, loadOngoingSessions]);
+
+  useEffect(() => {
+    if (!session || paused) return;
+    const interval = setInterval(() => setNowTick(Date.now()), 1000);
+    return () => clearInterval(interval);
+  }, [session, paused]);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
+
+  useEffect(() => {
+    questionAccumulatedRef.current = 0;
+    questionSegmentStartRef.current = pausedRef.current ? null : Date.now();
+  }, [session?.id, currentIndex]);
 
   const visibleSubjects = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -185,6 +279,8 @@ export default function QuestionsPage() {
         return;
       }
       setSession(data.session);
+      syncSessionTiming(data.session);
+      setPaused(false);
       setCurrentIndex(0);
       setChosen(null);
       setFeedback(null);
@@ -195,12 +291,111 @@ export default function QuestionsPage() {
     }
   }
 
+  async function continueSession(sessionId: string) {
+    setBusy(true);
+    setError(null);
+    try {
+      const data = await apiSend<{ session: SessionView }>(
+        `/api/v1/questions/sessions/${sessionId}/resume`,
+        'POST',
+      );
+      const view = data.session;
+      let index = Math.min(view.currentPosition, view.questions.length);
+      const atPosition = view.questions[index];
+      if (atPosition && atPosition.answered && atPosition.metacognition !== null) {
+        const nextIndex = view.questions.findIndex((question) => !question.answered);
+        index = nextIndex === -1 ? view.questions.length : nextIndex;
+      }
+      const current = view.questions[index];
+      setSession(view);
+      syncSessionTiming(view);
+      setPaused(false);
+      setCurrentIndex(index);
+      if (current && current.answered && current.metacognition === null) {
+        setChosen(current.chosenAlternative);
+        setFeedback({
+          correct: current.correct === true,
+          correctAlternative: current.correctAlternative ?? 0,
+          comment: current.comment,
+          nextReviewDay: current.nextReviewDay,
+        });
+      } else {
+        setChosen(null);
+        setFeedback(null);
+      }
+    } catch {
+      setError('Não foi possível retomar a sessão.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function pauseSession() {
+    if (!session) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const data = await apiSend<{ session: SessionView }>(
+        `/api/v1/questions/sessions/${session.id}/pause`,
+        'POST',
+        { current_position: currentIndex },
+      );
+      if (questionSegmentStartRef.current !== null) {
+        questionAccumulatedRef.current +=
+          (Date.now() - questionSegmentStartRef.current) / 1000;
+        questionSegmentStartRef.current = null;
+      }
+      setSession(data.session);
+      syncSessionTiming(data.session);
+      setPaused(true);
+    } catch {
+      setError('Não foi possível pausar a sessão.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resumeFromPause() {
+    if (!session) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const data = await apiSend<{ session: SessionView }>(
+        `/api/v1/questions/sessions/${session.id}/resume`,
+        'POST',
+      );
+      setSession(data.session);
+      syncSessionTiming(data.session);
+      questionSegmentStartRef.current = Date.now();
+      setPaused(false);
+    } catch {
+      setError('Não foi possível retomar a sessão.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function leaveToBuilder() {
+    setSession(null);
+    setPaused(false);
+    setCurrentIndex(0);
+    setChosen(null);
+    setFeedback(null);
+    setSessionTiming({ baseSeconds: 0, runningSince: null });
+    void loadOngoingSessions();
+  }
+
   const currentQuestion = session?.questions[currentIndex] ?? null;
 
   async function answer() {
     if (!session || !currentQuestion || chosen === null) return;
     setBusy(true);
     try {
+      const segmentSeconds =
+        questionSegmentStartRef.current !== null
+          ? (Date.now() - questionSegmentStartRef.current) / 1000
+          : 0;
+      const durationSeconds = Math.round(questionAccumulatedRef.current + segmentSeconds);
       const result = await apiSend<{
         correct: boolean;
         correctAlternative: number;
@@ -209,6 +404,7 @@ export default function QuestionsPage() {
       }>(`/api/v1/questions/sessions/${session.id}/answer`, 'POST', {
         question_id: currentQuestion.id,
         chosen_alternative: chosen,
+        duration_seconds: durationSeconds,
       });
       setFeedback(result);
     } catch {
@@ -230,11 +426,13 @@ export default function QuestionsPage() {
         `/api/v1/questions/sessions/${session.id}`,
       );
       setSession(refreshed.session);
+      syncSessionTiming(refreshed.session);
       setFeedback(null);
       setChosen(null);
       const nextIndex = refreshed.session.questions.findIndex((question) => !question.answered);
       setCurrentIndex(nextIndex === -1 ? refreshed.session.questions.length : nextIndex);
       await loadStatistics();
+      if (nextIndex === -1) await loadOngoingSessions();
     } catch {
       setError('Não foi possível registrar a metacognição.');
     } finally {
@@ -261,14 +459,12 @@ export default function QuestionsPage() {
             {session.correctCount} de {session.totalQuestions} acertos ({accuracy}%). As
             questões que não foram acerto com segurança voltam em 7 dias no seu plano.
           </p>
-          <Button
-            onClick={() => {
-              setSession(null);
-              setCurrentIndex(0);
-            }}
-          >
-            Criar outra sessão
-          </Button>
+          <p className="tnum flex items-center gap-1.5 text-sm text-[var(--muted)]">
+            <ClockIcon size={16} />
+            Tempo total {formatDuration(session.elapsedSeconds)} · média de{' '}
+            {formatDuration(session.averageSecondsPerQuestion)} por questão
+          </p>
+          <Button onClick={leaveToBuilder}>Criar outra sessão</Button>
         </Card>
         <StatisticsCard statistics={statistics} />
       </div>
@@ -277,15 +473,37 @@ export default function QuestionsPage() {
 
   if (session && currentQuestion) {
     const letters = ['A', 'B', 'C', 'D', 'E'];
+    const displayElapsedSeconds =
+      sessionTiming.baseSeconds +
+      (sessionTiming.runningSince !== null
+        ? Math.max(0, (nowTick - sessionTiming.runningSince) / 1000)
+        : 0);
     return (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="flex items-center gap-2 text-2xl font-bold tracking-[-0.02em]">
             <LibraryIcon size={26} className="text-[var(--accent)]" /> Questões
           </h1>
-          <span className="tnum text-sm text-[var(--muted)]">
-            {session.answeredCount} de {session.totalQuestions} respondidas
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="tnum flex items-center gap-1.5 text-sm text-[var(--muted)]">
+              <ClockIcon size={16} />
+              {formatDuration(displayElapsedSeconds)}
+            </span>
+            <span className="tnum text-sm text-[var(--muted)]">
+              {session.answeredCount} de {session.totalQuestions} respondidas
+            </span>
+            {!paused && (
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={busy}
+                onClick={() => void pauseSession()}
+              >
+                <PauseIcon size={15} />
+                Pausar
+              </Button>
+            )}
+          </div>
         </div>
         <div className="h-[7px] overflow-hidden rounded-full bg-[var(--canvas)]">
           <div
@@ -296,6 +514,52 @@ export default function QuestionsPage() {
           />
         </div>
 
+        {paused ? (
+          <Card className="flex flex-col items-center gap-5 p-8 text-center">
+            <span className="grid h-14 w-14 place-items-center rounded-full bg-[var(--accent-soft)]">
+              <PauseIcon size={28} className="text-[var(--accent)]" />
+            </span>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xl font-bold">Sessão pausada</span>
+              <p className="text-sm text-[var(--muted)]">
+                O cronômetro está parado. Você pode continuar agora ou sair e retomar depois
+                em Questões em andamento, exatamente de onde parou.
+              </p>
+            </div>
+            <div className="grid w-full max-w-md grid-cols-3 gap-3">
+              <div className="flex flex-col gap-1 rounded-[var(--radius-md)] bg-[var(--surface-2)] px-3 py-4">
+                <span className="tnum text-lg font-bold">
+                  {session.answeredCount} de {session.totalQuestions}
+                </span>
+                <span className="text-xs text-[var(--muted)]">questões feitas</span>
+              </div>
+              <div className="flex flex-col gap-1 rounded-[var(--radius-md)] bg-[var(--surface-2)] px-3 py-4">
+                <span className="tnum text-lg font-bold">
+                  {formatDuration(session.elapsedSeconds)}
+                </span>
+                <span className="text-xs text-[var(--muted)]">tempo total</span>
+              </div>
+              <div className="flex flex-col gap-1 rounded-[var(--radius-md)] bg-[var(--surface-2)] px-3 py-4">
+                <span className="tnum text-lg font-bold">
+                  {session.answeredCount > 0
+                    ? formatDuration(session.averageSecondsPerQuestion)
+                    : '—'}
+                </span>
+                <span className="text-xs text-[var(--muted)]">média por questão</span>
+              </div>
+            </div>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button size="lg" disabled={busy} onClick={() => void resumeFromPause()}>
+                <PlayIcon size={17} />
+                Continuar de onde parei
+              </Button>
+              <Button variant="secondary" size="lg" disabled={busy} onClick={leaveToBuilder}>
+                Voltar para Questões
+              </Button>
+            </div>
+            {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
+          </Card>
+        ) : (
         <Card className="flex flex-col gap-4 p-5">
           <div className="flex flex-col gap-1">
             <span className="text-xs font-medium text-[var(--muted)]">
@@ -411,6 +675,7 @@ export default function QuestionsPage() {
           )}
           {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
         </Card>
+        )}
       </div>
     );
   }
@@ -429,6 +694,55 @@ export default function QuestionsPage() {
             : ''}
         </p>
       </header>
+
+      {ongoingSessions.length > 0 && (
+        <Card className="flex flex-col gap-3 p-5">
+          <span className="flex items-center gap-2 text-sm font-semibold">
+            <PlayIcon size={17} className="text-[var(--accent)]" />
+            Questões em andamento
+          </span>
+          <ul className="flex flex-col gap-2">
+            {ongoingSessions.map((ongoing) => (
+              <li
+                key={ongoing.id}
+                className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[var(--radius-md)] border border-[var(--border)] px-4 py-3"
+              >
+                <span
+                  className={
+                    ongoing.status === 'paused'
+                      ? 'rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-semibold text-[var(--muted)]'
+                      : 'rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-text)]'
+                  }
+                >
+                  {ongoing.status === 'paused' ? 'Pausada' : 'Em andamento'}
+                </span>
+                <span className="tnum text-sm font-medium">
+                  {ongoing.answeredCount} de {ongoing.totalQuestions} questões
+                </span>
+                <span className="tnum flex items-center gap-1.5 text-sm text-[var(--muted)]">
+                  <ClockIcon size={15} />
+                  {formatDuration(ongoing.elapsedSeconds)}
+                  {ongoing.answeredCount > 0
+                    ? ` · média ${formatDuration(ongoing.averageSecondsPerQuestion)}`
+                    : ''}
+                </span>
+                <span className="text-xs text-[var(--faint)]">
+                  última atividade {formatLastActivity(ongoing.lastActivityAt)}
+                </span>
+                <span className="flex-1" />
+                <Button
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => void continueSession(ongoing.id)}
+                >
+                  <PlayIcon size={14} />
+                  Continuar
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       <Card className="flex flex-col gap-4 p-5">
         <span className="text-sm font-semibold">Assuntos</span>

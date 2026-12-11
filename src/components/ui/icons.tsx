@@ -242,6 +242,12 @@ export const PlayIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const PauseIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M8.5 5.5v13M15.5 5.5v13" />
+  </Icon>
+);
+
 export const StarIcon = ({ filled, ...p }: IconProps & { filled?: boolean }) => (
   <Icon {...p} fill={filled ? 'currentColor' : 'none'}>
     <path d="M12 3.5 14.6 9l6 .9-4.4 4.3 1 6-5.3-2.8L6.6 20.3l1-6L3.3 9.9l6-.9Z" />
