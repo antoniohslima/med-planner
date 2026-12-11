@@ -168,6 +168,12 @@ export const XIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const MenuIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </Icon>
+);
+
 export const AlertIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M12 4.5 21 19.5H3L12 4.5Z" />
@@ -272,5 +278,50 @@ export const AlertCircleIcon = (p: IconProps) => (
   <Icon {...p}>
     <circle cx="12" cy="12" r="9" />
     <path d="M12 8v5M12 16v.01" />
+  </Icon>
+);
+
+export const NoteIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M6 3.5h9L19.5 8v12.5h-13.5v-17Z" />
+    <path d="M14.5 3.5v5h5" />
+    <path d="M9 12h6M9 15.5h4" />
+  </Icon>
+);
+
+export const PencilIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1 1-4L16.5 4.5Z" />
+  </Icon>
+);
+
+export const HighlighterIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m13 5 6 6-7.5 7.5H5.5L13 5Z" />
+    <path d="m10.5 7.5 6 6" />
+    <path d="M4 21h16" />
+  </Icon>
+);
+
+export const HelpCircleIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.6V14" />
+    <path d="M12 17.2v.01" />
+  </Icon>
+);
+
+export const MailIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+    <path d="m4 7.5 8 6 8-6" />
+  </Icon>
+);
+
+export const InstagramIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" />
+    <circle cx="12" cy="12" r="3.8" />
+    <path d="M17.2 6.8v.01" />
   </Icon>
 );

@@ -5,6 +5,7 @@ import {
   allowedStatuses,
   metacognitionMatchesResult,
   nextReviewDayFor,
+  normalizeMetacognition,
   selectQuestions,
 } from '../question-bank.service';
 import { EXAMPLE_QUESTIONS } from '../example-questions';
@@ -81,25 +82,43 @@ describe('selectQuestions', () => {
 });
 
 describe('nextReviewDayFor', () => {
-  it('returns in 7 days when the answer was not confident', () => {
-    expect(nextReviewDayFor('2026-12-11', 'lucky_correct', 3)).toBe('2026-12-18');
-    expect(nextReviewDayFor('2026-12-11', 'concept_error', 3)).toBe('2026-12-18');
-    expect(nextReviewDayFor('2026-12-11', 'distraction_error', 3)).toBe('2026-12-18');
+  it('returns in 7 days for guessed and wrong answers', () => {
+    expect(nextReviewDayFor('2026-12-11', 'guessed', 3)).toBe('2026-12-18');
+    expect(nextReviewDayFor('2026-12-11', 'wrong', 3)).toBe('2026-12-18');
     expect(nextReviewDayFor('2026-12-11', null, 3)).toBe('2026-12-18');
   });
 
-  it('uses the subject cadence after a confident correct answer', () => {
+  it('uses the subject cadence after a correct answer', () => {
+    expect(nextReviewDayFor('2026-12-11', 'correct', 5)).toBe('2026-12-21');
+    expect(nextReviewDayFor('2026-12-11', 'correct', 1)).toBe('2027-01-25');
+  });
+
+  it('keeps legacy metacognition values readable for scheduling', () => {
+    expect(nextReviewDayFor('2026-12-11', 'lucky_correct', 3)).toBe('2026-12-18');
+    expect(nextReviewDayFor('2026-12-11', 'concept_error', 3)).toBe('2026-12-18');
+    expect(nextReviewDayFor('2026-12-11', 'distraction_error', 3)).toBe('2026-12-18');
     expect(nextReviewDayFor('2026-12-11', 'confident_correct', 5)).toBe('2026-12-21');
-    expect(nextReviewDayFor('2026-12-11', 'confident_correct', 1)).toBe('2027-01-25');
   });
 });
 
-describe('metacognitionMatchesResult', () => {
-  it('matches confident and lucky only to correct answers', () => {
-    expect(metacognitionMatchesResult('confident_correct', true)).toBe(true);
-    expect(metacognitionMatchesResult('lucky_correct', false)).toBe(false);
-    expect(metacognitionMatchesResult('concept_error', false)).toBe(true);
-    expect(metacognitionMatchesResult('distraction_error', true)).toBe(false);
+describe('three-button metacognition', () => {
+  it('accepts only coherent choices for the result', () => {
+    expect(metacognitionMatchesResult('correct', true)).toBe(true);
+    expect(metacognitionMatchesResult('guessed', true)).toBe(true);
+    expect(metacognitionMatchesResult('wrong', true)).toBe(false);
+    expect(metacognitionMatchesResult('wrong', false)).toBe(true);
+    expect(metacognitionMatchesResult('guessed', false)).toBe(true);
+    expect(metacognitionMatchesResult('correct', false)).toBe(false);
+  });
+
+  it('maps the four legacy values to wrong, correct and guessed', () => {
+    expect(normalizeMetacognition('confident_correct')).toBe('correct');
+    expect(normalizeMetacognition('lucky_correct')).toBe('guessed');
+    expect(normalizeMetacognition('concept_error')).toBe('wrong');
+    expect(normalizeMetacognition('distraction_error')).toBe('wrong');
+    expect(normalizeMetacognition(null)).toBeNull();
+    expect(metacognitionMatchesResult('lucky_correct', false)).toBe(true);
+    expect(metacognitionMatchesResult('concept_error', true)).toBe(false);
   });
 });
 

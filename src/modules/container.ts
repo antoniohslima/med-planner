@@ -118,6 +118,8 @@ export function buildServices(exec: Executor): Services {
     catalog,
     subjectProgress,
     account,
+    dayPlan,
+    streak,
     now,
     logicalDayFor: async (userId) => {
       const preferences = await account.getEffectivePreferences(userId);

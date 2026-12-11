@@ -1,26 +1,17 @@
 import type { SubjectSnapshot, PriorityFactors } from "./types";
 import { calculateEffectiveAccuracy } from "./effective-accuracy";
+import { PROVISIONAL_REVIEW_INTERVAL_CONFIG } from "./review-intervals";
 
 export const NEUTRAL_INCIDENCE = 2.5;
 export const PERFECT_ACCURACY = 1;
 export const FOCUS_BOOST_MULTIPLIER = 1.5;
 export const NO_FOCUS_MULTIPLIER = 1.0;
 
-export const TARGET_INTERVALS: Record<SubjectSnapshot["weight"], number> = {
-  1: 45,
-  2: 35,
-  3: 25,
-  4: 15,
-  5: 10,
-};
+export const TARGET_INTERVALS =
+  PROVISIONAL_REVIEW_INTERVAL_CONFIG.correctDaysBySubjectWeight;
 
-export const MAX_INTERVALS: Record<SubjectSnapshot["weight"], number> = {
-  1: 90,
-  2: 70,
-  3: 50,
-  4: 30,
-  5: 20,
-};
+export const MAX_INTERVALS =
+  PROVISIONAL_REVIEW_INTERVAL_CONFIG.maximumDaysBySubjectWeight;
 
 export function calculatePriority(
   subject: SubjectSnapshot,

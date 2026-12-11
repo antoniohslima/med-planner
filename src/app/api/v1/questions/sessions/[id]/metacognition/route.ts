@@ -13,6 +13,9 @@ export const runtime = 'nodejs';
 const metacognitionSchema = z.object({
   question_id: z.string().min(1),
   metacognition: z.enum([
+    'wrong',
+    'correct',
+    'guessed',
     'confident_correct',
     'lucky_correct',
     'concept_error',

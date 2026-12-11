@@ -4,12 +4,13 @@ import type { AccountService } from '@/modules/account/account.service';
 import type { CatalogService } from '@/modules/catalog/catalog.service';
 import type { SubjectProgressService } from '@/modules/subject-progress/subject-progress.service';
 
-import type {
-  QuestionAttemptRow,
-  QuestionBankRepository,
-  QuestionRow,
-  QuestionSessionRow,
-} from '../question-bank.repository';
+import type { QuestionRow } from '../question-bank.repository';
+import {
+  makeFakeDayPlanService,
+  makeFakeQuestionBankRepository,
+  makeFakeStreakRepository,
+} from '@/modules/testing/fakes';
+import { createStreakService } from '@/modules/streak/streak.service';
 import {
   averageSecondsPerQuestion,
   clampDurationSeconds,
@@ -36,95 +37,8 @@ function makeQuestion(id: string, overrides: Partial<QuestionRow> = {}): Questio
   };
 }
 
-function makeFakeRepository(): QuestionBankRepository & {
-  questions: QuestionRow[];
-  sessions: Map<string, QuestionSessionRow>;
-  items: Map<string, string[]>;
-  attempts: QuestionAttemptRow[];
-} {
-  const questions: QuestionRow[] = [];
-  const sessions = new Map<string, QuestionSessionRow>();
-  const items = new Map<string, string[]>();
-  const attempts: QuestionAttemptRow[] = [];
-  let sequence = 0;
-  return {
-    questions,
-    sessions,
-    items,
-    attempts,
-    async listQuestions() {
-      return questions.map((question) => ({ ...question }));
-    },
-    async insertQuestions(rows) {
-      for (const row of rows) {
-        if (!questions.some((question) => question.id === row.id)) questions.push({ ...row });
-      }
-    },
-    async createSession(userId, filters, questionIds, startedAt) {
-      sequence += 1;
-      const session: QuestionSessionRow = {
-        id: `session-${sequence}`,
-        userId,
-        filters,
-        totalQuestions: questionIds.length,
-        status: 'in_progress',
-        currentPosition: 0,
-        elapsedSeconds: 0,
-        lastResumedAt: startedAt,
-        lastActivityAt: startedAt,
-        createdAt: startedAt,
-        finishedAt: null,
-      };
-      sessions.set(session.id, session);
-      items.set(session.id, [...questionIds]);
-      return { ...session };
-    },
-    async getSession(sessionId) {
-      const session = sessions.get(sessionId);
-      return session ? { ...session } : null;
-    },
-    async listSessionsByUser(userId) {
-      return [...sessions.values()]
-        .filter((session) => session.userId === userId)
-        .sort((a, b) => b.lastActivityAt.getTime() - a.lastActivityAt.getTime())
-        .map((session) => ({ ...session }));
-    },
-    async getSessionQuestionIds(sessionId) {
-      return [...(items.get(sessionId) ?? [])];
-    },
-    async updateSession(sessionId, patch) {
-      const session = sessions.get(sessionId);
-      if (session) Object.assign(session, patch);
-    },
-    async getAttempt(sessionId, questionId) {
-      const attempt = attempts.find(
-        (candidate) => candidate.sessionId === sessionId && candidate.questionId === questionId,
-      );
-      return attempt ? { ...attempt } : null;
-    },
-    async insertAttempt(row) {
-      sequence += 1;
-      const attempt: QuestionAttemptRow = { id: `attempt-${sequence}`, ...row };
-      attempts.push(attempt);
-      return { ...attempt };
-    },
-    async setAttemptMetacognition(attemptId, metacognition, nextReviewDay) {
-      const attempt = attempts.find((candidate) => candidate.id === attemptId);
-      if (attempt) {
-        attempt.metacognition = metacognition;
-        attempt.nextReviewDay = nextReviewDay;
-      }
-    },
-    async listAttempts(userId) {
-      return attempts
-        .filter((attempt) => attempt.userId === userId)
-        .map((attempt) => ({ ...attempt }));
-    },
-  };
-}
-
 function makeService() {
-  const repository = makeFakeRepository();
+  const repository = makeFakeQuestionBankRepository();
   repository.questions.push(
     makeQuestion('example-1', { institution: 'Exemplo Pulso', source: 'example' }),
     makeQuestion('q1'),
@@ -153,6 +67,12 @@ function makeService() {
       async setNextReviewDay() {},
     } as unknown as SubjectProgressService,
     account: {} as unknown as AccountService,
+    dayPlan: makeFakeDayPlanService({
+      planId: 'plan-1',
+      logicalDay: '2026-12-11',
+      items: [],
+    }),
+    streak: createStreakService(makeFakeStreakRepository()),
     now: () => new Date(nowMs),
     logicalDayFor: async () => '2026-12-11',
   });
@@ -336,7 +256,7 @@ describe('resume position', () => {
       'user-1',
       session.id,
       session.questions[0].id,
-      'confident_correct',
+      'correct',
     );
     await service.pauseSession('user-1', session.id, 1);
     const resumedAgain = await service.resumeSession('user-1', session.id);

@@ -14,6 +14,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -272,6 +273,11 @@ export const questionSession = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     filters: jsonb('filters').notNull().default({}),
+    kind: text('kind').$type<'manual' | 'guided_day'>().notNull().default('manual'),
+    logicalDay: date('logical_day'),
+    dayPlanId: uuid('day_plan_id').references(() => dayPlan.id, {
+      onDelete: 'set null',
+    }),
     totalQuestions: integer('total_questions').notNull(),
     status: text('status')
       .$type<'in_progress' | 'paused' | 'finished'>()
@@ -284,7 +290,16 @@ export const questionSession = pgTable(
     createdAt: timestamp('created_at').defaultNow().notNull(),
     finishedAt: timestamp('finished_at'),
   },
-  (table) => [index('question_session_user_id_idx').on(table.userId)],
+  (table) => [
+    index('question_session_user_id_idx').on(table.userId),
+    uniqueIndex('question_session_guided_day_unique')
+      .on(table.userId, table.logicalDay)
+      .where(sql`${table.kind} = 'guided_day'`),
+    check(
+      'question_session_guided_day_fields',
+      sql`(${table.kind} = 'manual') or (${table.kind} = 'guided_day' and ${table.logicalDay} is not null)`,
+    ),
+  ],
 );
 
 export const questionSessionItem = pgTable(
@@ -322,7 +337,13 @@ export const questionAttempt = pgTable(
     chosenAlternative: integer('chosen_alternative').notNull(),
     correct: boolean('correct').notNull(),
     metacognition: text('metacognition').$type<
-      'confident_correct' | 'lucky_correct' | 'concept_error' | 'distraction_error'
+      | 'wrong'
+      | 'correct'
+      | 'guessed'
+      | 'confident_correct'
+      | 'lucky_correct'
+      | 'concept_error'
+      | 'distraction_error'
     >(),
     logicalDay: date('logical_day').notNull(),
     nextReviewDay: date('next_review_day'),
@@ -336,6 +357,60 @@ export const questionAttempt = pgTable(
     check(
       'question_attempt_chosen_alternative_range',
       sql`${table.chosenAlternative} between 0 and 4`,
+    ),
+  ],
+);
+
+export const questionNote = pgTable(
+  'question_note',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    questionId: text('question_id')
+      .notNull()
+      .references(() => question.id, { onDelete: 'cascade' }),
+    body: text('body').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => [
+    index('question_note_user_question_idx').on(table.userId, table.questionId),
+    index('question_note_user_updated_idx').on(table.userId, table.updatedAt),
+  ],
+);
+
+export const questionHighlight = pgTable(
+  'question_highlight',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    questionId: text('question_id')
+      .notNull()
+      .references(() => question.id, { onDelete: 'cascade' }),
+    field: text('field').$type<'statement' | 'alternative'>().notNull(),
+    alternativeIndex: integer('alternative_index'),
+    startOffset: integer('start_offset').notNull(),
+    endOffset: integer('end_offset').notNull(),
+    color: text('color').$type<'yellow' | 'green' | 'pink' | 'blue'>().notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [
+    index('question_highlight_user_question_idx').on(table.userId, table.questionId),
+    check(
+      'question_highlight_offset_range',
+      sql`${table.startOffset} >= 0 and ${table.endOffset} > ${table.startOffset}`,
+    ),
+    check(
+      'question_highlight_alternative_index_range',
+      sql`${table.alternativeIndex} is null or ${table.alternativeIndex} between 0 and 4`,
+    ),
+    check(
+      'question_highlight_field_alternative',
+      sql`(${table.field} = 'statement' and ${table.alternativeIndex} is null) or (${table.field} = 'alternative' and ${table.alternativeIndex} is not null)`,
     ),
   ],
 );

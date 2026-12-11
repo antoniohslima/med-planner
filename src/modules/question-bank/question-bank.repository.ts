@@ -1,14 +1,18 @@
 import { and, asc, desc, eq } from 'drizzle-orm';
 
 import type { Executor } from '@/db/client';
-import { question, questionAttempt, questionSession, questionSessionItem } from '@/db/schema';
+import type { Metacognition, StoredMetacognition } from '@/engine/question-selection';
+import {
+  question,
+  questionAttempt,
+  questionHighlight,
+  questionNote,
+  questionSession,
+  questionSessionItem,
+} from '@/db/schema';
 
 export type QuestionStatus = 'valid' | 'annulled' | 'outdated' | 'problematic';
-export type Metacognition =
-  | 'confident_correct'
-  | 'lucky_correct'
-  | 'concept_error'
-  | 'distraction_error';
+export type { Metacognition, StoredMetacognition };
 
 export interface QuestionRow {
   id: string;
@@ -26,11 +30,15 @@ export interface QuestionRow {
 }
 
 export type QuestionSessionStatus = 'in_progress' | 'paused' | 'finished';
+export type QuestionSessionKind = 'manual' | 'guided_day';
 
 export interface QuestionSessionRow {
   id: string;
   userId: string;
   filters: Record<string, unknown>;
+  kind: QuestionSessionKind;
+  logicalDay: string | null;
+  dayPlanId: string | null;
   totalQuestions: number;
   status: QuestionSessionStatus;
   currentPosition: number;
@@ -58,10 +66,35 @@ export interface QuestionAttemptRow {
   subjectId: string;
   chosenAlternative: number;
   correct: boolean;
-  metacognition: Metacognition | null;
+  metacognition: StoredMetacognition | null;
   logicalDay: string;
   nextReviewDay: string | null;
   durationSeconds: number | null;
+  createdAt: Date;
+}
+
+export interface QuestionNoteRow {
+  id: string;
+  userId: string;
+  questionId: string;
+  body: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export type QuestionHighlightField = 'statement' | 'alternative';
+export type QuestionHighlightColor = 'yellow' | 'green' | 'pink' | 'blue';
+
+export interface QuestionHighlightRow {
+  id: string;
+  userId: string;
+  questionId: string;
+  field: QuestionHighlightField;
+  alternativeIndex: number | null;
+  startOffset: number;
+  endOffset: number;
+  color: QuestionHighlightColor;
+  createdAt: Date;
 }
 
 export interface QuestionBankRepository {
@@ -72,6 +105,11 @@ export interface QuestionBankRepository {
     filters: Record<string, unknown>,
     questionIds: string[],
     startedAt: Date,
+    options?: {
+      kind?: QuestionSessionKind;
+      logicalDay?: string | null;
+      dayPlanId?: string | null;
+    },
   ): Promise<QuestionSessionRow>;
   getSession(sessionId: string): Promise<QuestionSessionRow | null>;
   listSessionsByUser(userId: string): Promise<QuestionSessionRow[]>;
@@ -79,13 +117,27 @@ export interface QuestionBankRepository {
   updateSession(sessionId: string, patch: QuestionSessionPatch): Promise<void>;
   getAttempt(sessionId: string, questionId: string): Promise<QuestionAttemptRow | null>;
   /** Returns null when an attempt for (sessionId, questionId) already exists. */
-  insertAttempt(row: Omit<QuestionAttemptRow, 'id'>): Promise<QuestionAttemptRow | null>;
+  insertAttempt(
+    row: Omit<QuestionAttemptRow, 'id' | 'createdAt'> & { createdAt?: Date },
+  ): Promise<QuestionAttemptRow | null>;
   setAttemptMetacognition(
     attemptId: string,
     metacognition: Metacognition,
     nextReviewDay: string,
   ): Promise<void>;
   listAttempts(userId: string): Promise<QuestionAttemptRow[]>;
+  listNotes(userId: string): Promise<QuestionNoteRow[]>;
+  insertNote(row: Omit<QuestionNoteRow, 'id'>): Promise<QuestionNoteRow>;
+  updateNote(
+    userId: string,
+    noteId: string,
+    body: string,
+    updatedAt: Date,
+  ): Promise<QuestionNoteRow | null>;
+  deleteNote(userId: string, noteId: string): Promise<boolean>;
+  listHighlights(userId: string): Promise<QuestionHighlightRow[]>;
+  insertHighlight(row: Omit<QuestionHighlightRow, 'id'>): Promise<QuestionHighlightRow>;
+  deleteHighlight(userId: string, highlightId: string): Promise<boolean>;
 }
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -112,6 +164,9 @@ function toSessionRow(row: typeof questionSession.$inferSelect): QuestionSession
     id: row.id,
     userId: row.userId,
     filters: (row.filters ?? {}) as Record<string, unknown>,
+    kind: row.kind,
+    logicalDay: row.logicalDay,
+    dayPlanId: row.dayPlanId,
     totalQuestions: row.totalQuestions,
     status: row.status,
     currentPosition: row.currentPosition,
@@ -136,6 +191,32 @@ function toAttemptRow(row: typeof questionAttempt.$inferSelect): QuestionAttempt
     logicalDay: row.logicalDay,
     nextReviewDay: row.nextReviewDay,
     durationSeconds: row.durationSeconds,
+    createdAt: row.createdAt,
+  };
+}
+
+function toNoteRow(row: typeof questionNote.$inferSelect): QuestionNoteRow {
+  return {
+    id: row.id,
+    userId: row.userId,
+    questionId: row.questionId,
+    body: row.body,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
+function toHighlightRow(row: typeof questionHighlight.$inferSelect): QuestionHighlightRow {
+  return {
+    id: row.id,
+    userId: row.userId,
+    questionId: row.questionId,
+    field: row.field,
+    alternativeIndex: row.alternativeIndex,
+    startOffset: row.startOffset,
+    endOffset: row.endOffset,
+    color: row.color,
+    createdAt: row.createdAt,
   };
 }
 
@@ -151,12 +232,15 @@ export function createQuestionBankRepository(exec: Executor): QuestionBankReposi
       await exec.insert(question).values(rows).onConflictDoNothing();
     },
 
-    async createSession(userId, filters, questionIds, startedAt) {
+    async createSession(userId, filters, questionIds, startedAt, options) {
       const inserted = await exec
         .insert(questionSession)
         .values({
           userId,
           filters,
+          kind: options?.kind ?? 'manual',
+          logicalDay: options?.logicalDay ?? null,
+          dayPlanId: options?.dayPlanId ?? null,
           totalQuestions: questionIds.length,
           lastResumedAt: startedAt,
           lastActivityAt: startedAt,
@@ -203,6 +287,7 @@ export function createQuestionBankRepository(exec: Executor): QuestionBankReposi
       return rows.map((row) => row.questionId);
     },
 
+
     async updateSession(sessionId, patch) {
       await exec
         .update(questionSession)
@@ -246,6 +331,61 @@ export function createQuestionBankRepository(exec: Executor): QuestionBankReposi
         .from(questionAttempt)
         .where(eq(questionAttempt.userId, userId));
       return rows.map(toAttemptRow);
+    },
+
+    async listNotes(userId) {
+      const rows = await exec
+        .select()
+        .from(questionNote)
+        .where(eq(questionNote.userId, userId))
+        .orderBy(desc(questionNote.updatedAt));
+      return rows.map(toNoteRow);
+    },
+
+    async insertNote(row) {
+      const inserted = await exec.insert(questionNote).values(row).returning();
+      return toNoteRow(inserted[0]);
+    },
+
+    async updateNote(userId, noteId, body, updatedAt) {
+      const updated = await exec
+        .update(questionNote)
+        .set({ body, updatedAt })
+        .where(and(eq(questionNote.id, noteId), eq(questionNote.userId, userId)))
+        .returning();
+      return updated[0] ? toNoteRow(updated[0]) : null;
+    },
+
+    async deleteNote(userId, noteId) {
+      const deleted = await exec
+        .delete(questionNote)
+        .where(and(eq(questionNote.id, noteId), eq(questionNote.userId, userId)))
+        .returning({ id: questionNote.id });
+      return deleted.length > 0;
+    },
+
+    async listHighlights(userId) {
+      const rows = await exec
+        .select()
+        .from(questionHighlight)
+        .where(eq(questionHighlight.userId, userId))
+        .orderBy(asc(questionHighlight.createdAt));
+      return rows.map(toHighlightRow);
+    },
+
+    async insertHighlight(row) {
+      const inserted = await exec.insert(questionHighlight).values(row).returning();
+      return toHighlightRow(inserted[0]);
+    },
+
+    async deleteHighlight(userId, highlightId) {
+      const deleted = await exec
+        .delete(questionHighlight)
+        .where(
+          and(eq(questionHighlight.id, highlightId), eq(questionHighlight.userId, userId)),
+        )
+        .returning({ id: questionHighlight.id });
+      return deleted.length > 0;
     },
   };
 }
