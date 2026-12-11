@@ -12,7 +12,7 @@ import {
   PlayIcon,
   XIcon,
 } from '@/components/ui/icons';
-import { apiGet, apiSend } from '@/lib/api-client';
+import { ApiClientError, apiGet, apiSend } from '@/lib/api-client';
 
 type Metacognition =
   | 'confident_correct'
@@ -274,18 +274,18 @@ export default function QuestionsPage() {
         include_problematic: includeProblematic,
         quantity,
       });
-      if (data.session.totalQuestions === 0) {
-        setError('Nenhuma questão encontrada com esses filtros. Tente ampliar a seleção.');
-        return;
-      }
       setSession(data.session);
       syncSessionTiming(data.session);
       setPaused(false);
       setCurrentIndex(0);
       setChosen(null);
       setFeedback(null);
-    } catch {
-      setError('Não foi possível criar a sessão de questões.');
+    } catch (e) {
+      setError(
+        e instanceof ApiClientError && e.status === 422
+          ? 'Nenhuma questão encontrada com esses filtros. Tente ampliar a seleção.'
+          : 'Não foi possível criar a sessão de questões.',
+      );
     } finally {
       setBusy(false);
     }
@@ -390,6 +390,7 @@ export default function QuestionsPage() {
   async function answer() {
     if (!session || !currentQuestion || chosen === null) return;
     setBusy(true);
+    setError(null);
     try {
       const segmentSeconds =
         questionSegmentStartRef.current !== null
@@ -407,6 +408,35 @@ export default function QuestionsPage() {
         duration_seconds: durationSeconds,
       });
       setFeedback(result);
+      // Reflect the answer right away (counter and progress bar), without waiting for
+      // the metacognition step to refetch the session.
+      setSession((current) =>
+        current === null
+          ? current
+          : {
+              ...current,
+              answeredCount: current.questions[currentIndex]?.answered
+                ? current.answeredCount
+                : current.answeredCount + 1,
+              correctCount:
+                !current.questions[currentIndex]?.answered && result.correct
+                  ? current.correctCount + 1
+                  : current.correctCount,
+              questions: current.questions.map((question, index) =>
+                index === currentIndex
+                  ? {
+                      ...question,
+                      answered: true,
+                      chosenAlternative: chosen,
+                      correct: result.correct,
+                      correctAlternative: result.correctAlternative,
+                      comment: result.comment,
+                      nextReviewDay: result.nextReviewDay,
+                    }
+                  : question,
+              ),
+            },
+      );
     } catch {
       setError('Não foi possível registrar a resposta.');
     } finally {
@@ -417,6 +447,7 @@ export default function QuestionsPage() {
   async function registerMetacognition(metacognition: Metacognition) {
     if (!session || !currentQuestion) return;
     setBusy(true);
+    setError(null);
     try {
       await apiSend(`/api/v1/questions/sessions/${session.id}/metacognition`, 'POST', {
         question_id: currentQuestion.id,
