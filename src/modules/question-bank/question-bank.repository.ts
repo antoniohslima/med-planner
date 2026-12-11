@@ -1,4 +1,4 @@
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq } from 'drizzle-orm';
 
 import type { Executor } from '@/db/client';
 import { question, questionAttempt, questionSession, questionSessionItem } from '@/db/schema';
@@ -25,12 +25,29 @@ export interface QuestionRow {
   source: 'example' | 'imported';
 }
 
+export type QuestionSessionStatus = 'in_progress' | 'paused' | 'finished';
+
 export interface QuestionSessionRow {
   id: string;
   userId: string;
   filters: Record<string, unknown>;
   totalQuestions: number;
-  status: 'in_progress' | 'finished';
+  status: QuestionSessionStatus;
+  currentPosition: number;
+  elapsedSeconds: number;
+  lastResumedAt: Date | null;
+  lastActivityAt: Date;
+  createdAt: Date;
+  finishedAt: Date | null;
+}
+
+export interface QuestionSessionPatch {
+  status?: QuestionSessionStatus;
+  currentPosition?: number;
+  elapsedSeconds?: number;
+  lastResumedAt?: Date | null;
+  lastActivityAt?: Date;
+  finishedAt?: Date | null;
 }
 
 export interface QuestionAttemptRow {
@@ -44,6 +61,7 @@ export interface QuestionAttemptRow {
   metacognition: Metacognition | null;
   logicalDay: string;
   nextReviewDay: string | null;
+  durationSeconds: number | null;
 }
 
 export interface QuestionBankRepository {
@@ -53,10 +71,12 @@ export interface QuestionBankRepository {
     userId: string,
     filters: Record<string, unknown>,
     questionIds: string[],
+    startedAt: Date,
   ): Promise<QuestionSessionRow>;
   getSession(sessionId: string): Promise<QuestionSessionRow | null>;
+  listSessionsByUser(userId: string): Promise<QuestionSessionRow[]>;
   getSessionQuestionIds(sessionId: string): Promise<string[]>;
-  finishSession(sessionId: string): Promise<void>;
+  updateSession(sessionId: string, patch: QuestionSessionPatch): Promise<void>;
   getAttempt(sessionId: string, questionId: string): Promise<QuestionAttemptRow | null>;
   insertAttempt(row: Omit<QuestionAttemptRow, 'id'>): Promise<QuestionAttemptRow>;
   setAttemptMetacognition(
@@ -84,6 +104,22 @@ function toQuestionRow(row: typeof question.$inferSelect): QuestionRow {
   };
 }
 
+function toSessionRow(row: typeof questionSession.$inferSelect): QuestionSessionRow {
+  return {
+    id: row.id,
+    userId: row.userId,
+    filters: (row.filters ?? {}) as Record<string, unknown>,
+    totalQuestions: row.totalQuestions,
+    status: row.status,
+    currentPosition: row.currentPosition,
+    elapsedSeconds: row.elapsedSeconds,
+    lastResumedAt: row.lastResumedAt,
+    lastActivityAt: row.lastActivityAt,
+    createdAt: row.createdAt,
+    finishedAt: row.finishedAt,
+  };
+}
+
 function toAttemptRow(row: typeof questionAttempt.$inferSelect): QuestionAttemptRow {
   return {
     id: row.id,
@@ -96,6 +132,7 @@ function toAttemptRow(row: typeof questionAttempt.$inferSelect): QuestionAttempt
     metacognition: row.metacognition,
     logicalDay: row.logicalDay,
     nextReviewDay: row.nextReviewDay,
+    durationSeconds: row.durationSeconds,
   };
 }
 
@@ -111,10 +148,16 @@ export function createQuestionBankRepository(exec: Executor): QuestionBankReposi
       await exec.insert(question).values(rows).onConflictDoNothing();
     },
 
-    async createSession(userId, filters, questionIds) {
+    async createSession(userId, filters, questionIds, startedAt) {
       const inserted = await exec
         .insert(questionSession)
-        .values({ userId, filters, totalQuestions: questionIds.length })
+        .values({
+          userId,
+          filters,
+          totalQuestions: questionIds.length,
+          lastResumedAt: startedAt,
+          lastActivityAt: startedAt,
+        })
         .returning();
       const session = inserted[0];
       await exec.insert(questionSessionItem).values(
@@ -124,13 +167,7 @@ export function createQuestionBankRepository(exec: Executor): QuestionBankReposi
           position,
         })),
       );
-      return {
-        id: session.id,
-        userId: session.userId,
-        filters,
-        totalQuestions: session.totalQuestions,
-        status: session.status,
-      };
+      return toSessionRow(session);
     },
 
     async getSession(sessionId) {
@@ -139,15 +176,16 @@ export function createQuestionBankRepository(exec: Executor): QuestionBankReposi
         .from(questionSession)
         .where(eq(questionSession.id, sessionId))
         .limit(1);
-      const row = rows[0];
-      if (!row) return null;
-      return {
-        id: row.id,
-        userId: row.userId,
-        filters: (row.filters ?? {}) as Record<string, unknown>,
-        totalQuestions: row.totalQuestions,
-        status: row.status,
-      };
+      return rows[0] ? toSessionRow(rows[0]) : null;
+    },
+
+    async listSessionsByUser(userId) {
+      const rows = await exec
+        .select()
+        .from(questionSession)
+        .where(eq(questionSession.userId, userId))
+        .orderBy(desc(questionSession.lastActivityAt));
+      return rows.map(toSessionRow);
     },
 
     async getSessionQuestionIds(sessionId) {
@@ -159,10 +197,10 @@ export function createQuestionBankRepository(exec: Executor): QuestionBankReposi
       return rows.map((row) => row.questionId);
     },
 
-    async finishSession(sessionId) {
+    async updateSession(sessionId, patch) {
       await exec
         .update(questionSession)
-        .set({ status: 'finished', finishedAt: new Date() })
+        .set(patch)
         .where(eq(questionSession.id, sessionId));
     },
 

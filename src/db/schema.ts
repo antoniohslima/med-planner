@@ -273,7 +273,14 @@ export const questionSession = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     filters: jsonb('filters').notNull().default({}),
     totalQuestions: integer('total_questions').notNull(),
-    status: text('status').$type<'in_progress' | 'finished'>().notNull().default('in_progress'),
+    status: text('status')
+      .$type<'in_progress' | 'paused' | 'finished'>()
+      .notNull()
+      .default('in_progress'),
+    currentPosition: integer('current_position').notNull().default(0),
+    elapsedSeconds: integer('elapsed_seconds').notNull().default(0),
+    lastResumedAt: timestamp('last_resumed_at'),
+    lastActivityAt: timestamp('last_activity_at').defaultNow().notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     finishedAt: timestamp('finished_at'),
   },
@@ -319,6 +326,7 @@ export const questionAttempt = pgTable(
     >(),
     logicalDay: date('logical_day').notNull(),
     nextReviewDay: date('next_review_day'),
+    durationSeconds: integer('duration_seconds'),
     createdAt: timestamp('created_at').defaultNow().notNull(),
   },
   (table) => [

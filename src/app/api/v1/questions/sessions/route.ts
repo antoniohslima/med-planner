@@ -6,6 +6,11 @@ import { getServices } from '@/modules/container';
 
 export const runtime = 'nodejs';
 
+export const GET = withAuth(async (_request, user) => {
+  const sessions = await getServices().questionBank.listOngoingSessions(user.userId);
+  return createSuccessResponse({ sessions });
+});
+
 const createSessionSchema = z.object({
   subject_ids: z.array(z.string().min(1)).max(200).default([]),
   institution: z.string().min(1).nullable().optional(),
