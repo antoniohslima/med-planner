@@ -5,6 +5,7 @@ export type StudyGoal = StudyGoalRow;
 export interface GoalInput {
   specialty: string;
   institutions: GoalInstitution[];
+  examDate?: string | null;
 }
 
 export interface GoalService {
@@ -47,10 +48,12 @@ export function createGoalService(repository: GoalRepository): GoalService {
         throw new GoalValidationError('institution_required');
       }
       const boards = [...new Set(institutions.map((entry) => entry.board).filter((board): board is string => board !== null))];
+      const existing = input.examDate === undefined ? await repository.getGoal(userId) : null;
       const row: Omit<StudyGoalRow, 'userId'> = {
         specialty,
         institutions,
         boards,
+        examDate: input.examDate !== undefined ? input.examDate : (existing?.examDate ?? null),
         configured: true,
       };
       await repository.upsertGoal(userId, row);

@@ -10,16 +10,19 @@ import {
   ChartIcon,
   HomeIcon,
   LayersIcon,
+  LibraryIcon,
   LogOutIcon,
   SlidersIcon,
   TargetIcon,
 } from '@/components/ui/icons';
+import { ReminderScheduler } from '@/components/ui/ReminderScheduler';
 import { RouteHeartbeat } from '@/components/ui/RouteHeartbeat';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 const TABS = [
   { href: '/', label: 'Hoje', Icon: HomeIcon },
   { href: '/meta', label: 'Minha meta', Icon: TargetIcon },
+  { href: '/questions', label: 'Questões', Icon: LibraryIcon },
   { href: '/progress', label: 'Progresso', Icon: ChartIcon },
   { href: '/catalog', label: 'Catálogo', Icon: LayersIcon },
   { href: '/preferences', label: 'Ajustes', Icon: SlidersIcon },
@@ -104,6 +107,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-dvh bg-[var(--canvas)] md:overflow-hidden">
       <RouteHeartbeat />
+      <ReminderScheduler />
       {/* ===== Desktop / tablet sidebar ===== */}
       <aside className="sticky top-0 hidden h-dvh w-[236px] flex-none flex-col border-r border-[var(--border)] bg-[var(--surface)] px-4 py-5 md:flex">
         <div className="px-2 pb-5">

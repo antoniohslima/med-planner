@@ -21,6 +21,7 @@ interface SavedGoal {
   specialty: string | null;
   institutions: { state: string; name: string; sigla: string; board: string | null; process: string | null }[];
   boards: string[];
+  examDate: string | null;
   configured: boolean;
 }
 
@@ -30,6 +31,7 @@ const STATES = [...new Set(INSTITUTIONS.map((entry) => entry.state))].sort((a, b
 
 export default function MetaPage() {
   const [specialty, setSpecialty] = useState('');
+  const [examDate, setExamDate] = useState('');
   const [selected, setSelected] = useState<Institution[]>([]);
   const [query, setQuery] = useState('');
   const [stateFilter, setStateFilter] = useState('');
@@ -46,6 +48,7 @@ export default function MetaPage() {
         if (data.goal?.configured) {
           setSaved(data.goal);
           setSpecialty(data.goal.specialty ?? '');
+          setExamDate(data.goal.examDate ?? '');
           const restored = data.goal.institutions
             .map((entry) => INSTITUTIONS.find((item) => item.sigla === entry.sigla))
             .filter((entry): entry is Institution => entry !== undefined);
@@ -100,6 +103,7 @@ export default function MetaPage() {
           board: entry.board,
           process: entry.process,
         })),
+        exam_date: examDate ? examDate : null,
       });
       setSaved(data.goal);
       setEditing(false);
@@ -175,6 +179,21 @@ export default function MetaPage() {
                 </li>
               ))}
             </ol>
+          </div>
+
+          <div className="flex flex-col gap-2 border-t border-[var(--border)] pt-4">
+            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--faint)]">
+              Data da prova
+            </span>
+            <span className="text-[0.9375rem] font-semibold">
+              {saved.examDate
+                ? new Date(`${saved.examDate}T12:00:00`).toLocaleDateString('pt-BR', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  })
+                : 'Ainda não definida — toque em Alterar minha meta para informar'}
+            </span>
           </div>
 
           <div className="flex items-center gap-3 border-t border-[var(--border)] pt-4">
@@ -352,7 +371,27 @@ export default function MetaPage() {
 
       <Card className="flex flex-col gap-3 p-5">
         <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--faint)]">
-          Passo 3 · Individualizar o Pulso
+          Passo 3 · Data da prova
+        </span>
+        <label htmlFor="exam-date" className="text-sm font-medium">
+          Quando é a sua prova?
+        </label>
+        <input
+          id="exam-date"
+          type="date"
+          value={examDate}
+          onChange={(e) => setExamDate(e.target.value)}
+          className="h-11 w-full max-w-[240px] rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm outline-none focus:border-[var(--accent)] focus:shadow-[var(--ring)]"
+        />
+        <p className="text-xs leading-relaxed text-[var(--muted)]">
+          Com a data, o Pulso mostra quantos dias faltam e a sua cobertura dos assuntos de
+          alta incidência das suas bancas. Pode deixar em branco por enquanto.
+        </p>
+      </Card>
+
+      <Card className="flex flex-col gap-3 p-5">
+        <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--faint)]">
+          Passo 4 · Individualizar o Pulso
         </span>
         <p className="text-sm leading-relaxed text-[var(--muted)]">
           Ao configurar, os níveis de incidência passam a refletir as provas das bancas que

@@ -175,4 +175,8 @@ export const emptyDayPlanView = (planId: string, logicalDay: string): DayPlanVie
   doneBlocks: 0,
   pendingBlocks: 0,
   complete: false,
+  newQuestions: 0,
+  reviewQuestions: 0,
+  newDoneQuestions: 0,
+  reviewDoneQuestions: 0,
 });

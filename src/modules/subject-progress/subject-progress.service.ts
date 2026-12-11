@@ -23,6 +23,18 @@ export interface SubjectProgressService {
     orderedReviews: ReviewEntry[],
   ): Promise<SubjectProgressRow>;
   getForSubjects(userId: string, subjectIds: string[]): Promise<SubjectProgressRow[]>;
+  applyQuestionAttempt(
+    userId: string,
+    subjectId: string,
+    correct: boolean,
+    logicalDay: string,
+    nextReviewDay: string,
+  ): Promise<SubjectProgressRow>;
+  setNextReviewDay(
+    userId: string,
+    subjectId: string,
+    nextReviewDay: string,
+  ): Promise<void>;
 }
 
 /** Keep only the most recent window of block scores. */
@@ -43,20 +55,27 @@ export function createSubjectProgressService(
         recentScores,
         lastReviewDay: logicalDay,
         reviewCount: (existing?.reviewCount ?? 0) + 1,
+        questionsAttempted: existing?.questionsAttempted ?? 0,
+        questionsCorrect: existing?.questionsCorrect ?? 0,
+        nextReviewDay: existing?.nextReviewDay ?? null,
       };
       await repository.upsert(row);
       return row;
     },
 
     async recomputeFromLog(userId, subjectId, orderedReviews) {
+      const existing = await repository.get(userId, subjectId);
       const recentScores = lastWindow(orderedReviews.map((review) => review.correctCount));
-      const lastReviewDay = orderedReviews.at(-1)?.logicalDay ?? null;
+      const lastReviewDay = orderedReviews.at(-1)?.logicalDay ?? existing?.lastReviewDay ?? null;
       const row: SubjectProgressRow = {
         userId,
         subjectId,
         recentScores,
         lastReviewDay,
         reviewCount: orderedReviews.length,
+        questionsAttempted: existing?.questionsAttempted ?? 0,
+        questionsCorrect: existing?.questionsCorrect ?? 0,
+        nextReviewDay: existing?.nextReviewDay ?? null,
       };
       await repository.upsert(row);
       return row;
@@ -64,6 +83,28 @@ export function createSubjectProgressService(
 
     getForSubjects(userId, subjectIds) {
       return repository.getForSubjects(userId, subjectIds);
+    },
+
+    async applyQuestionAttempt(userId, subjectId, correct, logicalDay, nextReviewDay) {
+      const existing = await repository.get(userId, subjectId);
+      const row: SubjectProgressRow = {
+        userId,
+        subjectId,
+        recentScores: existing?.recentScores ?? [],
+        lastReviewDay: logicalDay,
+        reviewCount: existing?.reviewCount ?? 0,
+        questionsAttempted: (existing?.questionsAttempted ?? 0) + 1,
+        questionsCorrect: (existing?.questionsCorrect ?? 0) + (correct ? 1 : 0),
+        nextReviewDay,
+      };
+      await repository.upsert(row);
+      return row;
+    },
+
+    async setNextReviewDay(userId, subjectId, nextReviewDay) {
+      const existing = await repository.get(userId, subjectId);
+      if (!existing) return;
+      await repository.upsert({ ...existing, nextReviewDay });
     },
   };
 }

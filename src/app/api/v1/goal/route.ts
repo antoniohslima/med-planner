@@ -18,6 +18,11 @@ const institutionSchema = z.object({
 const saveGoalSchema = z.object({
   specialty: z.string().trim().min(1),
   institutions: z.array(institutionSchema).min(1).max(5),
+  exam_date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable()
+    .optional(),
 });
 
 // GET /api/v1/goal — current study goal (specialty + top 5 institutions).
@@ -39,6 +44,7 @@ export const POST = withAuth(async (request, user) => {
     const goal = await services.goal.saveGoal(user.userId, {
       specialty: input.specialty,
       institutions: input.institutions,
+      examDate: input.exam_date,
     });
     return createSuccessResponse({ goal });
   } catch (error) {

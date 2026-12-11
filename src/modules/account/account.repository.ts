@@ -14,6 +14,8 @@ export interface PreferencesRow {
   dailyGoal: number;
   focusAreas: string[];
   journeyStage: string | null;
+  reminderEnabled: boolean;
+  reminderTime: string | null;
 }
 
 export interface PreferencesInput {
@@ -21,6 +23,8 @@ export interface PreferencesInput {
   focusAreas?: string[];
   journeyStage?: string;
   timezone?: string;
+  reminderEnabled?: boolean;
+  reminderTime?: string | null;
 }
 
 export interface AccountRepository {
@@ -42,6 +46,8 @@ export interface ResolvedPreferences {
   dailyGoal: number;
   focusAreas: string[];
   journeyStage: string | null;
+  reminderEnabled: boolean;
+  reminderTime: string | null;
 }
 
 export function createAccountRepository(exec: Executor): AccountRepository {
@@ -75,6 +81,8 @@ export function createAccountRepository(exec: Executor): AccountRepository {
         dailyGoal: row.dailyGoal,
         focusAreas: row.focusAreas ?? [],
         journeyStage: row.journeyStage,
+        reminderEnabled: row.reminderEnabled,
+        reminderTime: row.reminderTime,
       };
     },
 
@@ -86,6 +94,8 @@ export function createAccountRepository(exec: Executor): AccountRepository {
           dailyGoal: input.dailyGoal,
           focusAreas: input.focusAreas,
           journeyStage: input.journeyStage,
+          reminderEnabled: input.reminderEnabled,
+          reminderTime: input.reminderTime,
         })
         .onConflictDoUpdate({
           target: preferences.userId,
@@ -93,6 +103,8 @@ export function createAccountRepository(exec: Executor): AccountRepository {
             dailyGoal: input.dailyGoal,
             focusAreas: input.focusAreas,
             journeyStage: input.journeyStage,
+            reminderEnabled: input.reminderEnabled,
+            reminderTime: input.reminderTime,
           },
         });
     },
