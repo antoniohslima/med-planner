@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
@@ -18,12 +19,10 @@ import {
 import { QuestionNotes, type PersonalNote } from '@/components/ui/QuestionNotes';
 import { apiGet, apiSend } from '@/lib/api-client';
 import { HIGHLIGHT_COLORS, type HighlightColor } from '@/lib/highlight-segments';
+import { PROVISIONAL_REVIEW_INTERVAL_CONFIG } from '@/engine/review-intervals';
 
-type Metacognition =
-  | 'confident_correct'
-  | 'lucky_correct'
-  | 'concept_error'
-  | 'distraction_error';
+type Metacognition = 'wrong' | 'correct' | 'guessed';
+type QuestionSelectionMode = 'new_only' | 'new_and_review' | 'review_only';
 
 interface CatalogNode {
   id: string;
@@ -83,8 +82,34 @@ interface QuestionView {
   highlights: QuestionHighlight[];
 }
 
+interface GuidedDaySubject {
+  subjectId: string;
+  subjectName: string;
+  kind: 'new' | 'review';
+  requestedQuestions: number;
+  targetQuestions: number;
+  selectedQuestions: number;
+  missing: boolean;
+  shortageQuestions: number;
+}
+
+interface GuidedDay {
+  logicalDay: string;
+  planId: string;
+  allocations: GuidedDaySubject[];
+  missingSubjects: GuidedDaySubject[];
+  shortageSubjects: GuidedDaySubject[];
+  newQuestions: number;
+  reviewQuestions: number;
+  targetQuestions: number;
+  tomorrowSubjects: { subjectId: string; subjectName: string; questions: number }[];
+}
+
 interface SessionView {
   id: string;
+  kind: 'manual' | 'guided_day';
+  logicalDay: string | null;
+  guided: GuidedDay | null;
   status: 'in_progress' | 'paused' | 'finished';
   totalQuestions: number;
   answeredCount: number;
@@ -98,6 +123,8 @@ interface SessionView {
 
 interface OngoingSession {
   id: string;
+  kind: 'manual' | 'guided_day';
+  logicalDay: string | null;
   status: 'in_progress' | 'paused' | 'finished';
   totalQuestions: number;
   answeredCount: number;
@@ -109,11 +136,24 @@ interface OngoingSession {
   createdAt: string;
 }
 
+interface SubjectAvailability {
+  subjectId: string;
+  totalQuestions: number;
+  newQuestions: number;
+  reviewQuestions: number;
+  dueReviewQuestions: number;
+}
+
 interface Filters {
   institutions: string[];
   years: number[];
   totalQuestions: number;
   exampleQuestions: number;
+  availableQuestions: number;
+  newQuestions: number;
+  reviewQuestions: number;
+  dueReviewQuestions: number;
+  subjectAvailability: SubjectAvailability[];
 }
 
 interface StatisticsBucket {
@@ -218,6 +258,7 @@ function flattenSubjects(nodes: CatalogNode[], trail: string[] = []): SubjectOpt
 }
 
 export default function QuestionsPage() {
+  const router = useRouter();
   const [subjects, setSubjects] = useState<SubjectOption[]>([]);
   const [filters, setFilters] = useState<Filters | null>(null);
   const [statistics, setStatistics] = useState<Statistics | null>(null);
@@ -229,6 +270,8 @@ export default function QuestionsPage() {
   const [includeOutdated, setIncludeOutdated] = useState(false);
   const [includeProblematic, setIncludeProblematic] = useState(false);
   const [quantity, setQuantity] = useState(10);
+  const [selectionMode, setSelectionMode] =
+    useState<QuestionSelectionMode>('new_and_review');
   const [session, setSession] = useState<SessionView | null>(null);
   const [ongoingSessions, setOngoingSessions] = useState<OngoingSession[]>([]);
   const [paused, setPaused] = useState(false);
@@ -253,6 +296,24 @@ export default function QuestionsPage() {
   const [notesOpenQuestionId, setNotesOpenQuestionId] = useState<string | null>(null);
   const [pendingHighlight, setPendingHighlight] = useState<PendingHighlight | null>(null);
   const suppressAlternativeClickUntilRef = useRef(0);
+  const deepLinkHandledRef = useRef(false);
+
+  const loadFilters = useCallback(async () => {
+    const params = new URLSearchParams();
+    if (institution) params.set('institution', institution);
+    if (year) params.set('year', year);
+    if (includeAnnulled) params.set('include_annulled', 'true');
+    if (includeOutdated) params.set('include_outdated', 'true');
+    if (includeProblematic) params.set('include_problematic', 'true');
+    const query = params.toString();
+    try {
+      setFilters(
+        await apiGet<Filters>(`/api/v1/questions/filters${query ? `?${query}` : ''}`),
+      );
+    } catch {
+      setFilters(null);
+    }
+  }, [institution, year, includeAnnulled, includeOutdated, includeProblematic]);
 
   const loadStatistics = useCallback(async () => {
     try {
@@ -282,12 +343,8 @@ export default function QuestionsPage() {
   useEffect(() => {
     async function load() {
       try {
-        const [catalog, questionFilters] = await Promise.all([
-          apiGet<{ nodes: CatalogNode[] }>('/api/v1/catalog'),
-          apiGet<Filters>('/api/v1/questions/filters'),
-        ]);
+        const catalog = await apiGet<{ nodes: CatalogNode[] }>('/api/v1/catalog');
         setSubjects(flattenSubjects(catalog.nodes));
-        setFilters(questionFilters);
       } catch {
         setError('Não foi possível carregar o banco de questões.');
       }
@@ -296,6 +353,13 @@ export default function QuestionsPage() {
     }
     void load();
   }, [loadStatistics, loadOngoingSessions]);
+
+  useEffect(() => {
+    async function run() {
+      await loadFilters();
+    }
+    void run();
+  }, [loadFilters]);
 
   useEffect(() => {
     if (!session || paused) return;
@@ -334,6 +398,49 @@ export default function QuestionsPage() {
     return filtered.slice(0, 60);
   }, [subjects, search]);
 
+  const availabilityBySubject = useMemo(
+    () =>
+      new Map(
+        (filters?.subjectAvailability ?? []).map((availability) => [
+          availability.subjectId,
+          availability,
+        ]),
+      ),
+    [filters],
+  );
+  const selectedAvailability = useMemo(() => {
+    const subjectsToCount =
+      selectedSubjects.size > 0
+        ? [...selectedSubjects]
+            .map((subjectId) => availabilityBySubject.get(subjectId))
+            .filter((availability): availability is SubjectAvailability => !!availability)
+        : (filters?.subjectAvailability ?? []);
+    return subjectsToCount.reduce(
+      (sum, availability) => ({
+        totalQuestions: sum.totalQuestions + availability.totalQuestions,
+        newQuestions: sum.newQuestions + availability.newQuestions,
+        reviewQuestions: sum.reviewQuestions + availability.reviewQuestions,
+        dueReviewQuestions: sum.dueReviewQuestions + availability.dueReviewQuestions,
+      }),
+      {
+        totalQuestions: 0,
+        newQuestions: 0,
+        reviewQuestions: 0,
+        dueReviewQuestions: 0,
+      },
+    );
+  }, [availabilityBySubject, filters, selectedSubjects]);
+  const availableForMode =
+    selectionMode === 'new_only'
+      ? selectedAvailability.newQuestions
+      : selectionMode === 'review_only'
+        ? selectedAvailability.reviewQuestions
+        : selectedAvailability.totalQuestions;
+  const maximumQuantity = Math.min(100, availableForMode);
+
+  const effectiveQuantity =
+    maximumQuantity > 0 ? Math.min(quantity, maximumQuantity) : quantity;
+
   function toggleSubject(subjectId: string) {
     setSelectedSubjects((current) => {
       const next = new Set(current);
@@ -354,10 +461,17 @@ export default function QuestionsPage() {
         include_annulled: includeAnnulled,
         include_outdated: includeOutdated,
         include_problematic: includeProblematic,
-        quantity,
+        quantity: Math.max(1, effectiveQuantity),
+        mode: selectionMode,
       });
       if (data.session.totalQuestions === 0) {
-        setError('Nenhuma questão encontrada com esses filtros. Tente ampliar a seleção.');
+        setError(
+          selectionMode === 'new_only'
+            ? 'Não há questões novas disponíveis com esses filtros. Tente Novas + revisões ou amplie a seleção.'
+            : selectionMode === 'review_only'
+              ? 'Não há questões de revisão disponíveis com esses filtros. Tente outro modo ou amplie a seleção.'
+              : 'Nenhuma questão encontrada com esses filtros. Tente ampliar a seleção.',
+        );
         return;
       }
       setSession(data.session);
@@ -373,7 +487,7 @@ export default function QuestionsPage() {
     }
   }
 
-  async function continueSession(sessionId: string) {
+  const continueSession = useCallback(async (sessionId: string) => {
     setBusy(true);
     setError(null);
     try {
@@ -410,7 +524,19 @@ export default function QuestionsPage() {
     } finally {
       setBusy(false);
     }
-  }
+  }, [syncSessionTiming]);
+
+  useEffect(() => {
+    if (deepLinkHandledRef.current) return;
+    const sessionId = new URLSearchParams(window.location.search).get('session_id');
+    if (!sessionId) return;
+    deepLinkHandledRef.current = true;
+    const guidedSessionId = sessionId;
+    async function run() {
+      await continueSession(guidedSessionId);
+    }
+    void run();
+  }, [continueSession]);
 
   async function pauseSession() {
     if (!session) return;
@@ -458,6 +584,7 @@ export default function QuestionsPage() {
   }
 
   function leaveToBuilder() {
+    window.history.replaceState(null, '', '/questions');
     setSession(null);
     setPaused(false);
     setCurrentIndex(0);
@@ -639,17 +766,67 @@ export default function QuestionsPage() {
           <span className="grid h-14 w-14 place-items-center rounded-full bg-[var(--accent-soft)]">
             <CheckIcon size={30} strokeWidth={2.6} className="text-[var(--accent)]" />
           </span>
-          <span className="text-xl font-bold">Sessão concluída</span>
+          <span className="text-xl font-bold">
+            {session.kind === 'guided_day' ? 'Resumo do dia' : 'Sessão concluída'}
+          </span>
           <p className="tnum text-sm text-[var(--muted)]">
-            {session.correctCount} de {session.totalQuestions} acertos ({accuracy}%). As
-            questões que não foram acerto com segurança voltam em 7 dias no seu plano.
+            {session.answeredCount} questões feitas · {session.correctCount} acertos (
+            {accuracy}%). Errei volta em {PROVISIONAL_REVIEW_INTERVAL_CONFIG.wrongDays}{' '}
+            dias e Chutei em {PROVISIONAL_REVIEW_INTERVAL_CONFIG.guessedDays} dias;
+            Acertei segue a cadência do assunto.
           </p>
+          {session.guided && (
+            <p className="tnum text-sm text-[var(--muted)]">
+              {session.guided.newQuestions} questões novas e{' '}
+              {session.guided.reviewQuestions} revisões do plano de hoje.
+            </p>
+          )}
+          {session.guided && session.guided.missingSubjects.length > 0 && (
+            <p className="max-w-xl rounded-[8px] bg-[var(--surface-2)] px-3 py-2 text-xs leading-relaxed text-[var(--muted)]">
+              Sem questões no acervo para:{' '}
+              {session.guided.missingSubjects
+                .map((subject) => subject.subjectName)
+                .join(', ')}
+              . Esses assuntos continuam pendentes no plano.
+            </p>
+          )}
+          {session.guided && (
+            <div className="flex max-w-xl flex-col gap-1 text-sm text-[var(--muted)]">
+              <span className="font-semibold text-[var(--text)]">O que volta amanhã</span>
+              {session.guided.tomorrowSubjects.length > 0 ? (
+                <span>
+                  {session.guided.tomorrowSubjects
+                    .map(
+                      (subject) =>
+                        `${subject.subjectName} (${subject.questions} ${
+                          subject.questions === 1 ? 'questão' : 'questões'
+                        })`,
+                    )
+                    .join(' · ')}
+                </span>
+              ) : (
+                <span>Nenhum assunto com revisão vencendo amanhã.</span>
+              )}
+            </div>
+          )}
           <p className="tnum flex items-center gap-1.5 text-sm text-[var(--muted)]">
             <ClockIcon size={16} />
             Tempo total {formatDuration(session.elapsedSeconds)} · média de{' '}
             {formatDuration(session.averageSecondsPerQuestion)} por questão
           </p>
-          <Button onClick={leaveToBuilder}>Criar outra sessão</Button>
+          <div className="flex flex-wrap justify-center gap-2">
+            {session.kind === 'guided_day' && (
+              <Button onClick={() => router.push('/')}>Voltar ao plano</Button>
+            )}
+            <Button
+              variant={session.kind === 'guided_day' ? 'secondary' : 'primary'}
+              onClick={leaveToBuilder}
+            >
+              {session.kind === 'guided_day'
+                ? 'Montar sessão manual'
+                : 'Criar outra sessão'}
+            </Button>
+          </div>
         </Card>
         <StatisticsCard statistics={statistics} />
       </div>
@@ -668,7 +845,8 @@ export default function QuestionsPage() {
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="flex items-center gap-2 text-2xl font-bold tracking-[-0.02em]">
-            <LibraryIcon size={26} className="text-[var(--accent)]" /> Questões
+            <LibraryIcon size={26} className="text-[var(--accent)]" />
+            {session.kind === 'guided_day' ? 'Sessão do dia' : 'Questões'}
           </h1>
           <div className="flex items-center gap-3">
             <span className="tnum flex items-center gap-1.5 text-sm text-[var(--muted)]">
@@ -715,6 +893,16 @@ export default function QuestionsPage() {
             }}
           />
         </div>
+
+        {session.guided && session.guided.missingSubjects.length > 0 && (
+          <p className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 text-xs leading-relaxed text-[var(--muted)]">
+            Sem questões no acervo para:{' '}
+            {session.guided.missingSubjects
+              .map((subject) => subject.subjectName)
+              .join(', ')}
+            . A sessão ficou menor e esses assuntos continuam pendentes no plano.
+          </p>
+        )}
 
         {paused ? (
           <Card className="flex flex-col items-center gap-5 p-8 text-center">
@@ -880,16 +1068,16 @@ export default function QuestionsPage() {
                     <Button
                       variant="secondary"
                       disabled={busy}
-                      onClick={() => void registerMetacognition('confident_correct')}
+                      onClick={() => void registerMetacognition('correct')}
                     >
-                      Acertei com segurança
+                      Acertei
                     </Button>
                     <Button
                       variant="secondary"
                       disabled={busy}
-                      onClick={() => void registerMetacognition('lucky_correct')}
+                      onClick={() => void registerMetacognition('guessed')}
                     >
-                      Acertei por acaso
+                      Chutei
                     </Button>
                   </>
                 ) : (
@@ -897,22 +1085,24 @@ export default function QuestionsPage() {
                     <Button
                       variant="secondary"
                       disabled={busy}
-                      onClick={() => void registerMetacognition('concept_error')}
+                      onClick={() => void registerMetacognition('wrong')}
                     >
-                      Errei por conceito
+                      Errei
                     </Button>
                     <Button
                       variant="secondary"
                       disabled={busy}
-                      onClick={() => void registerMetacognition('distraction_error')}
+                      onClick={() => void registerMetacognition('guessed')}
                     >
-                      Errei por distração
+                      Chutei
                     </Button>
                   </>
                 )}
               </div>
               <p className="text-xs text-[var(--muted)]">
-                Tudo que não for acerto com segurança volta em 7 dias no seu plano de revisões.
+                Errei volta em {PROVISIONAL_REVIEW_INTERVAL_CONFIG.wrongDays} dias e Chutei em{' '}
+                {PROVISIONAL_REVIEW_INTERVAL_CONFIG.guessedDays} dias. Acertei segue a
+                cadência do assunto.
               </p>
             </div>
           )}
@@ -1000,6 +1190,11 @@ export default function QuestionsPage() {
                 key={ongoing.id}
                 className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[var(--radius-md)] border border-[var(--border)] px-4 py-3"
               >
+                {ongoing.kind === 'guided_day' && (
+                  <span className="rounded-full bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-white">
+                    Sessão do dia
+                  </span>
+                )}
                 <span
                   className={
                     ongoing.status === 'paused'
@@ -1046,13 +1241,21 @@ export default function QuestionsPage() {
           placeholder="Busque um assunto… (vazio = todos)"
           className="h-11 w-full rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm outline-none focus:border-[var(--accent)] focus:shadow-[var(--ring)]"
         />
-        {selectedSubjects.size > 0 && (
-          <p className="tnum text-xs text-[var(--muted)]">
-            {selectedSubjects.size} assunto(s) selecionado(s)
-          </p>
-        )}
+        <p className="tnum text-xs text-[var(--muted)]">
+          {selectedSubjects.size > 0
+            ? `${selectedSubjects.size} assunto(s) selecionado(s) · `
+            : 'Todos os assuntos · '}
+          {selectedAvailability.totalQuestions} no acervo ·{' '}
+          {selectedAvailability.newQuestions} novas ·{' '}
+          {selectedAvailability.reviewQuestions} revisões
+          {selectedAvailability.dueReviewQuestions > 0
+            ? ` (${selectedAvailability.dueReviewQuestions} vencidas)`
+            : ''}
+        </p>
         <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto">
-          {visibleSubjects.map((subject) => (
+          {visibleSubjects.map((subject) => {
+            const availability = availabilityBySubject.get(subject.id);
+            return (
             <li key={subject.id}>
               <label className="flex cursor-pointer items-start gap-2.5 rounded-[8px] px-2 py-1.5 text-sm transition-colors hover:bg-[var(--surface-2)]">
                 <input
@@ -1064,10 +1267,20 @@ export default function QuestionsPage() {
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{subject.name}</span>
                   <span className="block truncate text-xs text-[var(--faint)]">{subject.path}</span>
+                  <span className="tnum block text-xs text-[var(--muted)]">
+                    {availability
+                      ? `${availability.totalQuestions} no acervo · ${availability.newQuestions} novas · ${availability.reviewQuestions} revisões${
+                          availability.dueReviewQuestions > 0
+                            ? ` (${availability.dueReviewQuestions} vencidas)`
+                            : ''
+                        }`
+                      : '0 no acervo · 0 novas · 0 revisões'}
+                  </span>
                 </span>
               </label>
             </li>
-          ))}
+            );
+          })}
           {visibleSubjects.length === 0 && (
             <li className="px-2 py-3 text-sm text-[var(--muted)]">
               Nenhum assunto encontrado.
@@ -1078,6 +1291,54 @@ export default function QuestionsPage() {
 
       <Card className="flex flex-col gap-4 p-5">
         <span className="text-sm font-semibold">Filtros</span>
+        <div className="flex flex-col gap-2">
+          <span className="text-xs font-medium text-[var(--muted)]">
+            Quais questões entram na sessão?
+          </span>
+          <div
+            className="grid grid-cols-3 gap-1 rounded-[var(--radius-md)] bg-[var(--surface-2)] p-1"
+            role="group"
+            aria-label="Modo de questões"
+          >
+            {(
+              [
+                { value: 'new_only', label: 'Só novas', available: selectedAvailability.newQuestions },
+                {
+                  value: 'new_and_review',
+                  label: 'Novas + revisões',
+                  available: selectedAvailability.totalQuestions,
+                },
+                {
+                  value: 'review_only',
+                  label: 'Só revisões',
+                  available: selectedAvailability.reviewQuestions,
+                },
+              ] as const
+            ).map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={selectionMode === option.value}
+                onClick={() => setSelectionMode(option.value)}
+                className={
+                  selectionMode === option.value
+                    ? 'tnum cursor-pointer rounded-[8px] bg-[var(--surface)] px-2 py-2 text-xs font-bold text-[var(--accent-text)] shadow-[var(--shadow-1)]'
+                    : 'tnum cursor-pointer rounded-[8px] px-2 py-2 text-xs font-semibold text-[var(--muted)] transition-colors hover:text-[var(--text)]'
+                }
+              >
+                {option.label}
+                <span className="block text-[0.6875rem] font-medium opacity-80">
+                  {option.available} disponíveis
+                </span>
+              </button>
+            ))}
+          </div>
+          <p className="tnum text-xs text-[var(--muted)]">
+            Neste modo: {availableForMode} questões disponíveis (
+            {selectedAvailability.newQuestions} novas +{' '}
+            {selectedAvailability.reviewQuestions} revisões).
+          </p>
+        </div>
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--muted)]">
             Instituição
@@ -1114,10 +1375,15 @@ export default function QuestionsPage() {
             <input
               type="number"
               min={1}
-              max={100}
-              value={quantity}
+              max={Math.max(1, maximumQuantity)}
+              value={effectiveQuantity}
               onChange={(e) =>
-                setQuantity(Math.min(100, Math.max(1, Number(e.target.value) || 1)))
+                setQuantity(
+                  Math.min(
+                    Math.max(1, maximumQuantity),
+                    Math.max(1, Number(e.target.value) || 1),
+                  ),
+                )
               }
               className="tnum h-11 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)] focus:shadow-[var(--ring)]"
             />
@@ -1153,9 +1419,15 @@ export default function QuestionsPage() {
           </label>
         </div>
         <p className="text-xs text-[var(--muted)]">
-          Anuladas, desatualizadas e problemáticas ficam fora por padrão.
+          Anuladas, desatualizadas e problemáticas ficam fora por padrão. A quantidade
+          máxima respeita as {availableForMode} questões disponíveis neste modo
+          {availableForMode > 100 ? ' (sessões de até 100 questões)' : ''}.
         </p>
-        <Button size="lg" disabled={busy} onClick={() => void startSession()}>
+        <Button
+          size="lg"
+          disabled={busy || availableForMode === 0}
+          onClick={() => void startSession()}
+        >
           {busy ? 'Criando sessão…' : 'Começar sessão de questões'}
         </Button>
         {error && <p className="text-sm text-[var(--danger)]">{error}</p>}

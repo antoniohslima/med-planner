@@ -56,6 +56,25 @@ interface ProfileSummary {
   onboarded: boolean;
 }
 
+interface GuidedDaySessionSummary {
+  id: string;
+  status: 'in_progress' | 'paused' | 'finished';
+  totalQuestions: number;
+  answeredCount: number;
+  guided: {
+    missingSubjects: { subjectId: string; subjectName: string }[];
+    newQuestions: number;
+    reviewQuestions: number;
+  } | null;
+}
+
+interface GuidedDayResult {
+  session: GuidedDaySessionSummary | null;
+  guided: {
+    missingSubjects: { subjectId: string; subjectName: string }[];
+  } | null;
+}
+
 export default function DayPlanPage() {
   const router = useRouter();
   const [data, setData] = useState<DayOpen | null>(null);
@@ -65,13 +84,20 @@ export default function DayPlanPage() {
   const [didReview, setDidReview] = useState(false);
   const [onboarded, setOnboarded] = useState(true);
   const [addOpen, setAddOpen] = useState(false);
+  const [guidedSession, setGuidedSession] = useState<GuidedDaySessionSummary | null>(null);
+  const [guidedBusy, setGuidedBusy] = useState(false);
+  const [guidedWarning, setGuidedWarning] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
       const day = await apiSend<DayOpen>('/api/v1/day/open', 'POST');
       const me = await apiGet<ProfileSummary>('/api/v1/me');
+      const guided = await apiGet<GuidedDayResult>('/api/v1/questions/guided-day').catch(
+        () => null,
+      );
       setData(day);
       setOnboarded(me.onboarded);
+      setGuidedSession(guided?.session ?? null);
       setError(null);
     } catch (e) {
       if (e instanceof ApiClientError && e.status === 401) {
@@ -88,6 +114,30 @@ export default function DayPlanPage() {
     }
     void run();
   }, [load]);
+
+  async function startGuidedDay() {
+    setGuidedBusy(true);
+    setGuidedWarning(null);
+    try {
+      const result = await apiSend<GuidedDayResult>('/api/v1/questions/guided-day', 'POST');
+      if (result.session) {
+        router.push(`/questions?session_id=${result.session.id}`);
+        return;
+      }
+      const missingNames = result.guided?.missingSubjects.map(
+        (subject) => subject.subjectName,
+      );
+      setGuidedWarning(
+        missingNames && missingNames.length > 0
+          ? `Ainda não há questões no acervo para: ${missingNames.join(', ')}. Você pode montar uma sessão manual de outro assunto em Questões.`
+          : 'Não foi possível montar a sessão do dia com o acervo atual. Você pode montar uma sessão manual em Questões.',
+      );
+    } catch {
+      setGuidedWarning('Não foi possível começar a sessão do dia agora.');
+    } finally {
+      setGuidedBusy(false);
+    }
+  }
 
   async function register(item: PlanItem, correctCount: number) {
     setBusy(true);
@@ -235,6 +285,13 @@ export default function DayPlanPage() {
 
           {/* Summary rail */}
           <div className="order-first flex flex-col gap-4 lg:order-none">
+            <GuidedDayCard
+              plan={plan}
+              session={guidedSession}
+              busy={guidedBusy}
+              warning={guidedWarning}
+              onStart={() => void startGuidedDay()}
+            />
             <StreakCard streak={streak} plan={plan} />
             <CompletionCard done={allDone} remaining={remaining} started={plan.doneBlocks > 0} />
           </div>
@@ -248,6 +305,70 @@ export default function DayPlanPage() {
         onAdded={load}
       />
     </div>
+  );
+}
+
+function GuidedDayCard({
+  plan,
+  session,
+  busy,
+  warning,
+  onStart,
+}: {
+  plan: DayOpen['plan'];
+  session: GuidedDaySessionSummary | null;
+  busy: boolean;
+  warning: string | null;
+  onStart: () => void;
+}) {
+  const pendingQuestions = Math.max(
+    0,
+    plan.newQuestions - plan.newDoneQuestions + plan.reviewQuestions - plan.reviewDoneQuestions,
+  );
+  const finished = session?.status === 'finished';
+  const buttonLabel = finished
+    ? 'Ver resumo do dia'
+    : session
+      ? 'Continuar o dia'
+      : 'Começar o dia';
+  const missingNames = session?.guided?.missingSubjects.map((subject) => subject.subjectName);
+  return (
+    <Card className="flex flex-col gap-3 border-[var(--accent-border)] bg-[var(--accent-soft)] p-5">
+      <div className="flex flex-col gap-1">
+        <span className="text-base font-bold tracking-[-0.01em]">Sessão do dia guiada</span>
+        <span className="text-[0.8125rem] leading-relaxed text-[var(--muted)]">
+          {session
+            ? `${session.answeredCount} de ${session.totalQuestions} questões respondidas${
+                session.guided
+                  ? ` · ${session.guided.newQuestions} novas e ${session.guided.reviewQuestions} revisões`
+                  : ''
+              }.`
+            : `O Pulso monta a sessão pelo plano: ${plan.newQuestions - plan.newDoneQuestions} questões novas e ${plan.reviewQuestions - plan.reviewDoneQuestions} revisões.`}
+        </span>
+      </div>
+      {missingNames && missingNames.length > 0 && (
+        <p className="rounded-[8px] bg-[var(--surface)] px-3 py-2 text-xs leading-relaxed text-[var(--muted)]">
+          Sem questões no acervo para: {missingNames.join(', ')}. A sessão ficou menor, sem
+          inventar questões.
+        </p>
+      )}
+      {warning && <p className="text-xs leading-relaxed text-[var(--danger)]">{warning}</p>}
+      <Button
+        size="lg"
+        disabled={busy || (!session && pendingQuestions === 0)}
+        onClick={onStart}
+        className="w-full"
+      >
+        {busy ? 'Montando sua sessão…' : buttonLabel}
+      </Button>
+      <p className="text-center text-xs leading-relaxed text-[var(--muted)]">
+        Quer estudar um assunto específico fora do plano?{' '}
+        <Link href="/questions" className="font-semibold text-[var(--accent-text)] underline">
+          Monte uma sessão manual
+        </Link>
+        .
+      </p>
+    </Card>
   );
 }
 

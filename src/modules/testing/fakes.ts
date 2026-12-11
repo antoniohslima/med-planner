@@ -5,6 +5,8 @@
  */
 import { randomUUID } from 'node:crypto';
 
+import { PROVISIONAL_REVIEW_INTERVAL_CONFIG } from '@/engine/review-intervals';
+
 import type {
   DayPlanService,
   DayPlanView,
@@ -152,10 +154,62 @@ export function makeFakeDayPlanService(seed: {
   const notImplemented = (name: string) => () => {
     throw new Error(`FakeDayPlanService.${name} not implemented`);
   };
+  const toView = (): DayPlanView => {
+    const itemViews = items.map((item) => {
+      const factors = (item.factors ?? {}) as {
+        kind?: 'new' | 'review';
+        subjectName?: string;
+      };
+      return {
+        id: item.id,
+        subjectId: item.subjectId,
+        subjectName: factors.subjectName ?? item.subjectId,
+        blocks: item.blocks,
+        origin: item.origin,
+        status: item.status,
+        priority: 0,
+        effectiveAccuracy: 0,
+        daysSinceReview: 0,
+        kind: factors.kind ?? 'new',
+        whyToday: '',
+        nextReviewInDays: PROVISIONAL_REVIEW_INTERVAL_CONFIG.unratedDays,
+      };
+    });
+    const totalBlocks = itemViews.reduce((sum, item) => sum + item.blocks, 0);
+    const doneBlocks = itemViews
+      .filter((item) => item.status === 'done')
+      .reduce((sum, item) => sum + item.blocks, 0);
+    const pendingBlocks = itemViews
+      .filter((item) => item.status === 'pending')
+      .reduce((sum, item) => sum + item.blocks, 0);
+    const questionsOf = (kind: 'new' | 'review', status?: PlanItemStatus) =>
+      itemViews
+        .filter((item) => item.kind === kind && (!status || item.status === status))
+        .reduce((sum, item) => sum + item.blocks * 5, 0);
+    return {
+      planId: seed.planId,
+      logicalDay: seed.logicalDay,
+      items: itemViews,
+      totalBlocks,
+      doneBlocks,
+      pendingBlocks,
+      complete: itemViews.every((item) => item.status !== 'pending'),
+      newQuestions: questionsOf('new'),
+      reviewQuestions: questionsOf('review'),
+      newDoneQuestions: questionsOf('new', 'done'),
+      reviewDoneQuestions: questionsOf('review', 'done'),
+    };
+  };
   return {
     buildSnapshot: notImplemented('buildSnapshot') as DayPlanService['buildSnapshot'],
-    openDay: notImplemented('openDay') as DayPlanService['openDay'],
-    getPlanView: notImplemented('getPlanView') as DayPlanService['getPlanView'],
+    async openDay(_userId, logicalDay) {
+      if (logicalDay !== seed.logicalDay) return { ...emptyDayPlanView(seed.planId, logicalDay) };
+      return toView();
+    },
+    async getPlanView(_userId, logicalDay) {
+      if (logicalDay !== seed.logicalDay) return null;
+      return toView();
+    },
     async getItemsForDay(_userId, logicalDay) {
       if (logicalDay !== seed.logicalDay) return null;
       return { planId: seed.planId, items: items.map((item) => ({ ...item })) };
@@ -225,11 +279,14 @@ export function makeFakeQuestionBankRepository(): FakeQuestionBankRepository {
         if (!questions.some((question) => question.id === row.id)) questions.push({ ...row });
       }
     },
-    async createSession(userId, filters, questionIds, startedAt) {
+    async createSession(userId, filters, questionIds, startedAt, options) {
       const session: QuestionSessionRow = {
         id: nextId('session'),
         userId,
         filters,
+        kind: options?.kind ?? 'manual',
+        logicalDay: options?.logicalDay ?? null,
+        dayPlanId: options?.dayPlanId ?? null,
         totalQuestions: questionIds.length,
         status: 'in_progress',
         currentPosition: 0,
@@ -267,7 +324,11 @@ export function makeFakeQuestionBankRepository(): FakeQuestionBankRepository {
       return attempt ? { ...attempt } : null;
     },
     async insertAttempt(row) {
-      const attempt: QuestionAttemptRow = { id: nextId('attempt'), ...row };
+      const attempt: QuestionAttemptRow = {
+        id: nextId('attempt'),
+        ...row,
+        createdAt: row.createdAt ?? new Date(Date.now() + sequence),
+      };
       attempts.push(attempt);
       return { ...attempt };
     },

@@ -19,6 +19,7 @@ const createSessionSchema = z.object({
   include_outdated: z.boolean().default(false),
   include_problematic: z.boolean().default(false),
   quantity: z.number().int().min(1).max(100).default(10),
+  mode: z.enum(['new_only', 'new_and_review', 'review_only']).default('new_and_review'),
 });
 
 export const POST = withAuth(async (request, user) => {
@@ -32,6 +33,7 @@ export const POST = withAuth(async (request, user) => {
     includeOutdated: input.include_outdated,
     includeProblematic: input.include_problematic,
     quantity: input.quantity,
+    mode: input.mode,
   });
   return createSuccessResponse({ session });
 });

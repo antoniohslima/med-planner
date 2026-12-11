@@ -1,4 +1,5 @@
 import { BLOCK_SIZE, composePlan } from '@/engine/compose-plan';
+import { PROVISIONAL_REVIEW_INTERVAL_CONFIG } from '@/engine/review-intervals';
 import type { Snapshot, SubjectId, SubjectSnapshot } from '@/engine/types';
 import { resolveEffectiveIncidence } from '@/lib/board-incidence';
 import { differenceInDays } from '@/shared/logical-clock';
@@ -258,7 +259,8 @@ export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
         daysSinceReview: factors.daysSinceReview ?? 0,
         kind,
         whyToday: whyTodayText(factors, kind),
-        nextReviewInDays: factors.nextReviewInDays ?? 7,
+        nextReviewInDays:
+          factors.nextReviewInDays ?? PROVISIONAL_REVIEW_INTERVAL_CONFIG.unratedDays,
       };
     });
 
@@ -479,7 +481,7 @@ export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
         kind: studied ? 'review' : 'new',
         reason: studied ? 'scheduled_review' : 'new_subject',
         overdueDays: 0,
-        nextReviewInDays: 7,
+        nextReviewInDays: PROVISIONAL_REVIEW_INTERVAL_CONFIG.unratedDays,
       };
 
       await repository.insertItems([
