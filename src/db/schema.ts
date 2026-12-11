@@ -41,6 +41,21 @@ export const session = pgTable(
   (table) => [index('session_user_id_idx').on(table.userId)],
 );
 
+export const passwordResetToken = pgTable(
+  'password_reset_token',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tokenHash: text('token_hash').notNull().unique(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    expiresAt: timestamp('expires_at').notNull(),
+    usedAt: timestamp('used_at'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [index('password_reset_token_user_id_idx').on(table.userId)],
+);
+
 export const preferences = pgTable('preferences', {
   userId: uuid('user_id')
     .notNull()

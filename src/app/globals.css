@@ -104,6 +104,7 @@
   --radius-xl: var(--radius-xl);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 * {
@@ -460,4 +461,46 @@ body {
   background: color-mix(in srgb, var(--canvas) 82%, transparent);
   backdrop-filter: blur(2px);
   animation: fade-in var(--duration-fast) var(--ease-out) both;
+}
+
+@keyframes heart-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.13);
+  }
+  28% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.08);
+  }
+  56% {
+    transform: scale(1);
+  }
+}
+
+.heart-pulse {
+  animation: heart-pulse 1s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes ecg-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.ecg-scroll {
+  animation: ecg-scroll 4s linear infinite;
+  will-change: transform;
+}
+
+html {
+  scroll-behavior: smooth;
 }
