@@ -4,15 +4,20 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { HighlightedText } from '@/components/ui/HighlightedText';
 import {
   CheckIcon,
   ClockIcon,
+  HighlighterIcon,
   LibraryIcon,
+  NoteIcon,
   PauseIcon,
   PlayIcon,
   XIcon,
 } from '@/components/ui/icons';
+import { QuestionNotes, type PersonalNote } from '@/components/ui/QuestionNotes';
 import { apiGet, apiSend } from '@/lib/api-client';
+import { HIGHLIGHT_COLORS, type HighlightColor } from '@/lib/highlight-segments';
 
 type Metacognition =
   | 'confident_correct'
@@ -31,6 +36,27 @@ interface SubjectOption {
   id: string;
   name: string;
   path: string;
+}
+
+interface QuestionHighlight {
+  id: string;
+  questionId: string;
+  field: 'statement' | 'alternative';
+  alternativeIndex: number | null;
+  startOffset: number;
+  endOffset: number;
+  color: HighlightColor;
+  createdAt: string;
+}
+
+interface PendingHighlight {
+  questionId: string;
+  field: 'statement' | 'alternative';
+  alternativeIndex: number | null;
+  startOffset: number;
+  endOffset: number;
+  top: number;
+  left: number;
 }
 
 interface QuestionView {
@@ -53,6 +79,8 @@ interface QuestionView {
   comment: string | null;
   metacognition: Metacognition | null;
   nextReviewDay: string | null;
+  notes: PersonalNote[];
+  highlights: QuestionHighlight[];
 }
 
 interface SessionView {
@@ -137,6 +165,47 @@ function formatLastActivity(isoDate: string): string {
   return then.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 }
 
+const HIGHLIGHT_DOT: Record<HighlightColor, string> = {
+  yellow: 'var(--highlight-yellow)',
+  green: 'var(--highlight-green)',
+  pink: 'var(--highlight-pink)',
+  blue: 'var(--highlight-blue)',
+};
+
+function textOffsetWithin(container: HTMLElement, node: Node, offset: number): number | null {
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  let total = 0;
+  let current = walker.nextNode();
+  while (current) {
+    if (current === node) return total + offset;
+    total += current.textContent?.length ?? 0;
+    current = walker.nextNode();
+  }
+  return null;
+}
+
+function selectionWithin(
+  container: HTMLElement,
+): { startOffset: number; endOffset: number; top: number; left: number } | null {
+  const selection = window.getSelection();
+  if (!selection || selection.isCollapsed || selection.rangeCount === 0) return null;
+  const range = selection.getRangeAt(0);
+  if (!container.contains(range.startContainer) || !container.contains(range.endContainer)) {
+    return null;
+  }
+  const startOffset = textOffsetWithin(container, range.startContainer, range.startOffset);
+  const endOffset = textOffsetWithin(container, range.endContainer, range.endOffset);
+  if (startOffset === null || endOffset === null || endOffset <= startOffset) return null;
+  if (container.textContent?.slice(startOffset, endOffset).trim().length === 0) return null;
+  const rect = range.getBoundingClientRect();
+  return {
+    startOffset,
+    endOffset,
+    top: Math.max(8, rect.top - 52),
+    left: Math.min(Math.max(8, rect.left), window.innerWidth - 248),
+  };
+}
+
 function flattenSubjects(nodes: CatalogNode[], trail: string[] = []): SubjectOption[] {  const options: SubjectOption[] = [];
   for (const node of nodes) {
     if (node.isSubject) {
@@ -181,6 +250,9 @@ export default function QuestionsPage() {
   } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notesOpenQuestionId, setNotesOpenQuestionId] = useState<string | null>(null);
+  const [pendingHighlight, setPendingHighlight] = useState<PendingHighlight | null>(null);
+  const suppressAlternativeClickUntilRef = useRef(0);
 
   const loadStatistics = useCallback(async () => {
     try {
@@ -239,6 +311,16 @@ export default function QuestionsPage() {
     questionAccumulatedRef.current = 0;
     questionSegmentStartRef.current = pausedRef.current ? null : Date.now();
   }, [session?.id, currentIndex]);
+
+  useEffect(() => {
+    if (!pendingHighlight) return;
+    function closeOnOutsidePress(event: MouseEvent) {
+      const target = event.target as HTMLElement | null;
+      if (!target?.closest('[data-highlight-picker]')) setPendingHighlight(null);
+    }
+    document.addEventListener('mousedown', closeOnOutsidePress);
+    return () => document.removeEventListener('mousedown', closeOnOutsidePress);
+  }, [pendingHighlight]);
 
   const visibleSubjects = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -387,6 +469,109 @@ export default function QuestionsPage() {
 
   const currentQuestion = session?.questions[currentIndex] ?? null;
 
+  function updateQuestionInSession(
+    questionId: string,
+    change: (question: QuestionView) => QuestionView,
+  ) {
+    setSession((current) =>
+      current
+        ? {
+            ...current,
+            questions: current.questions.map((question) =>
+              question.id === questionId ? change(question) : question,
+            ),
+          }
+        : current,
+    );
+  }
+
+  async function createNote(body: string) {
+    if (!currentQuestion) return;
+    const data = await apiSend<{ note: PersonalNote }>('/api/v1/questions/notes', 'POST', {
+      question_id: currentQuestion.id,
+      body,
+    });
+    updateQuestionInSession(currentQuestion.id, (question) => ({
+      ...question,
+      notes: [data.note, ...question.notes],
+    }));
+  }
+
+  async function updateNote(noteId: string, body: string) {
+    if (!currentQuestion) return;
+    const data = await apiSend<{ note: PersonalNote }>(
+      `/api/v1/questions/notes/${noteId}`,
+      'PATCH',
+      { body },
+    );
+    updateQuestionInSession(currentQuestion.id, (question) => ({
+      ...question,
+      notes: question.notes.map((note) => (note.id === noteId ? data.note : note)),
+    }));
+  }
+
+  async function deleteNote(noteId: string) {
+    if (!currentQuestion) return;
+    await apiSend(`/api/v1/questions/notes/${noteId}`, 'DELETE');
+    updateQuestionInSession(currentQuestion.id, (question) => ({
+      ...question,
+      notes: question.notes.filter((note) => note.id !== noteId),
+    }));
+  }
+
+  function captureSelection(
+    container: HTMLElement,
+    field: PendingHighlight['field'],
+    alternativeIndex: number | null,
+  ) {
+    const selected = selectionWithin(container);
+    if (!selected) return;
+    suppressAlternativeClickUntilRef.current = Date.now() + 400;
+    if (!currentQuestion) return;
+    setPendingHighlight({ questionId: currentQuestion.id, field, alternativeIndex, ...selected });
+  }
+
+  async function createHighlight(color: HighlightColor) {
+    if (!currentQuestion || !pendingHighlight) return;
+    try {
+      const data = await apiSend<{ highlight: QuestionHighlight }>(
+        '/api/v1/questions/highlights',
+        'POST',
+        {
+          question_id: currentQuestion.id,
+          field: pendingHighlight.field,
+          alternative_index: pendingHighlight.alternativeIndex,
+          start_offset: pendingHighlight.startOffset,
+          end_offset: pendingHighlight.endOffset,
+          color,
+        },
+      );
+      updateQuestionInSession(currentQuestion.id, (question) => ({
+        ...question,
+        highlights: [...question.highlights, data.highlight],
+      }));
+      setPendingHighlight(null);
+      window.getSelection()?.removeAllRanges();
+    } catch {
+      setError('Não foi possível salvar a marcação.');
+    }
+  }
+
+  async function deleteHighlight(highlightId: string) {
+    if (!currentQuestion) return;
+    try {
+      await apiSend(`/api/v1/questions/highlights/${highlightId}`, 'DELETE');
+      updateQuestionInSession(currentQuestion.id, (question) => ({
+        ...question,
+        highlights: question.highlights.filter(
+          (highlight) => highlight.id !== highlightId,
+        ),
+      }));
+    } catch {
+      setError('Não foi possível remover a marcação.');
+    }
+  }
+
   async function answer() {
     if (!session || !currentQuestion || chosen === null) return;
     setBusy(true);
@@ -473,6 +658,7 @@ export default function QuestionsPage() {
 
   if (session && currentQuestion) {
     const letters = ['A', 'B', 'C', 'D', 'E'];
+    const notesOpen = notesOpenQuestionId === currentQuestion.id;
     const displayElapsedSeconds =
       sessionTiming.baseSeconds +
       (sessionTiming.runningSince !== null
@@ -493,15 +679,31 @@ export default function QuestionsPage() {
               {session.answeredCount} de {session.totalQuestions} respondidas
             </span>
             {!paused && (
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={busy}
-                onClick={() => void pauseSession()}
-              >
-                <PauseIcon size={15} />
-                Pausar
-              </Button>
+              <>
+                <Button
+                  variant={notesOpen ? 'primary' : 'secondary'}
+                  size="sm"
+                  onClick={() =>
+                    setNotesOpenQuestionId(notesOpen ? null : currentQuestion.id)
+                  }
+                  aria-expanded={notesOpen}
+                >
+                  <NoteIcon size={15} />
+                  Anotar
+                  {currentQuestion.notes.length > 0
+                    ? ` (${currentQuestion.notes.length})`
+                    : ''}
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => void pauseSession()}
+                >
+                  <PauseIcon size={15} />
+                  Pausar
+                </Button>
+              </>
             )}
           </div>
         </div>
@@ -578,7 +780,24 @@ export default function QuestionsPage() {
               {currentQuestion.source === 'example' ? ' · questão de exemplo' : ''}
             </span>
           </div>
-          <p className="text-[0.9375rem] leading-relaxed">{currentQuestion.statement}</p>
+          <p
+            className="text-[0.9375rem] leading-relaxed"
+            onMouseUp={(event) => captureSelection(event.currentTarget, 'statement', null)}
+            onTouchEnd={(event) => captureSelection(event.currentTarget, 'statement', null)}
+          >
+            <HighlightedText
+              text={currentQuestion.statement}
+              highlights={currentQuestion.highlights.filter(
+                (highlight) => highlight.field === 'statement',
+              )}
+              onHighlightClick={(highlightId) => void deleteHighlight(highlightId)}
+            />
+          </p>
+          <p className="flex items-center gap-1.5 text-xs text-[var(--faint)]">
+            <HighlighterIcon size={14} />
+            Selecione um trecho do enunciado ou de uma alternativa para marcar com cor.
+            Clique numa marcação para removê-la.
+          </p>
           <div className="flex flex-col gap-2">
             {currentQuestion.alternatives.map((alternative, index) => {
               const isChosen = chosen === index;
@@ -588,8 +807,12 @@ export default function QuestionsPage() {
                 <button
                   key={index}
                   type="button"
-                  disabled={busy || feedback !== null}
-                  onClick={() => setChosen(index)}
+                  aria-disabled={busy || feedback !== null}
+                  onClick={() => {
+                    if (busy || feedback !== null) return;
+                    if (Date.now() < suppressAlternativeClickUntilRef.current) return;
+                    setChosen(index);
+                  }}
                   aria-pressed={isChosen}
                   className={
                     isCorrect
@@ -604,7 +827,27 @@ export default function QuestionsPage() {
                   <span className="grid h-6 w-6 flex-none place-items-center rounded-full border border-current text-xs font-bold">
                     {letters[index]}
                   </span>
-                  <span className="flex-1 leading-relaxed">{alternative}</span>
+                  <span
+                    className="flex-1 leading-relaxed"
+                    onMouseUp={(event) =>
+                      captureSelection(event.currentTarget, 'alternative', index)
+                    }
+                    onTouchEnd={(event) =>
+                      captureSelection(event.currentTarget, 'alternative', index)
+                    }
+                  >
+                    <HighlightedText
+                      text={alternative}
+                      highlights={currentQuestion.highlights.filter(
+                        (highlight) =>
+                          highlight.field === 'alternative' &&
+                          highlight.alternativeIndex === index,
+                      )}
+                      onHighlightClick={(highlightId) =>
+                        void deleteHighlight(highlightId)
+                      }
+                    />
+                  </span>
                   {isCorrect && <CheckIcon size={18} strokeWidth={3} className="text-[var(--accent)]" />}
                   {isWrongChoice && <XIcon size={18} strokeWidth={3} className="text-[var(--danger)]" />}
                 </button>
@@ -673,8 +916,58 @@ export default function QuestionsPage() {
               </p>
             </div>
           )}
+          {notesOpen && (
+            <div className="border-t border-[var(--border)] pt-4">
+              <QuestionNotes
+                notes={currentQuestion.notes}
+                onCreate={createNote}
+                onUpdate={updateNote}
+                onDelete={deleteNote}
+              />
+              <p className="mt-3 text-xs text-[var(--muted)]">
+                Suas anotações ficam salvas em Minhas anotações pessoais, junto com esta
+                questão.
+              </p>
+            </div>
+          )}
           {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
         </Card>
+        )}
+        {pendingHighlight && pendingHighlight.questionId === currentQuestion.id && !paused && (
+          <div
+            data-highlight-picker
+            className="fixed z-40 flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-2 shadow-[var(--shadow-3)]"
+            style={{ top: pendingHighlight.top, left: pendingHighlight.left }}
+            role="toolbar"
+            aria-label="Marcar trecho selecionado"
+          >
+            <HighlighterIcon size={16} className="text-[var(--muted)]" />
+            {HIGHLIGHT_COLORS.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                aria-label={`Marcar de ${label.toLowerCase()}`}
+                title={label}
+                className="h-6 w-6 cursor-pointer rounded-full border border-[var(--border-strong)] transition-transform hover:scale-110"
+                style={{ backgroundColor: HIGHLIGHT_DOT[value] }}
+                onMouseDown={(event) => {
+                  event.preventDefault();
+                  void createHighlight(value);
+                }}
+              />
+            ))}
+            <button
+              type="button"
+              aria-label="Cancelar marcação"
+              className="grid h-6 w-6 cursor-pointer place-items-center rounded-full text-[var(--muted)] hover:bg-[var(--surface-2)]"
+              onMouseDown={(event) => {
+                event.preventDefault();
+                setPendingHighlight(null);
+              }}
+            >
+              <XIcon size={14} />
+            </button>
+          </div>
         )}
       </div>
     );

@@ -274,3 +274,25 @@ export const AlertCircleIcon = (p: IconProps) => (
     <path d="M12 8v5M12 16v.01" />
   </Icon>
 );
+
+export const NoteIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M6 3.5h9L19.5 8v12.5h-13.5v-17Z" />
+    <path d="M14.5 3.5v5h5" />
+    <path d="M9 12h6M9 15.5h4" />
+  </Icon>
+);
+
+export const PencilIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1 1-4L16.5 4.5Z" />
+  </Icon>
+);
+
+export const HighlighterIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m13 5 6 6-7.5 7.5H5.5L13 5Z" />
+    <path d="m10.5 7.5 6 6" />
+    <path d="M4 21h16" />
+  </Icon>
+);

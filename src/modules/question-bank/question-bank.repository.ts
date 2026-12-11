@@ -1,7 +1,14 @@
 import { and, asc, desc, eq } from 'drizzle-orm';
 
 import type { Executor } from '@/db/client';
-import { question, questionAttempt, questionSession, questionSessionItem } from '@/db/schema';
+import {
+  question,
+  questionAttempt,
+  questionHighlight,
+  questionNote,
+  questionSession,
+  questionSessionItem,
+} from '@/db/schema';
 
 export type QuestionStatus = 'valid' | 'annulled' | 'outdated' | 'problematic';
 export type Metacognition =
@@ -64,6 +71,30 @@ export interface QuestionAttemptRow {
   durationSeconds: number | null;
 }
 
+export interface QuestionNoteRow {
+  id: string;
+  userId: string;
+  questionId: string;
+  body: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export type QuestionHighlightField = 'statement' | 'alternative';
+export type QuestionHighlightColor = 'yellow' | 'green' | 'pink' | 'blue';
+
+export interface QuestionHighlightRow {
+  id: string;
+  userId: string;
+  questionId: string;
+  field: QuestionHighlightField;
+  alternativeIndex: number | null;
+  startOffset: number;
+  endOffset: number;
+  color: QuestionHighlightColor;
+  createdAt: Date;
+}
+
 export interface QuestionBankRepository {
   listQuestions(): Promise<QuestionRow[]>;
   insertQuestions(rows: QuestionRow[]): Promise<void>;
@@ -85,6 +116,18 @@ export interface QuestionBankRepository {
     nextReviewDay: string,
   ): Promise<void>;
   listAttempts(userId: string): Promise<QuestionAttemptRow[]>;
+  listNotes(userId: string): Promise<QuestionNoteRow[]>;
+  insertNote(row: Omit<QuestionNoteRow, 'id'>): Promise<QuestionNoteRow>;
+  updateNote(
+    userId: string,
+    noteId: string,
+    body: string,
+    updatedAt: Date,
+  ): Promise<QuestionNoteRow | null>;
+  deleteNote(userId: string, noteId: string): Promise<boolean>;
+  listHighlights(userId: string): Promise<QuestionHighlightRow[]>;
+  insertHighlight(row: Omit<QuestionHighlightRow, 'id'>): Promise<QuestionHighlightRow>;
+  deleteHighlight(userId: string, highlightId: string): Promise<boolean>;
 }
 
 function toQuestionRow(row: typeof question.$inferSelect): QuestionRow {
@@ -133,6 +176,31 @@ function toAttemptRow(row: typeof questionAttempt.$inferSelect): QuestionAttempt
     logicalDay: row.logicalDay,
     nextReviewDay: row.nextReviewDay,
     durationSeconds: row.durationSeconds,
+  };
+}
+
+function toNoteRow(row: typeof questionNote.$inferSelect): QuestionNoteRow {
+  return {
+    id: row.id,
+    userId: row.userId,
+    questionId: row.questionId,
+    body: row.body,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
+function toHighlightRow(row: typeof questionHighlight.$inferSelect): QuestionHighlightRow {
+  return {
+    id: row.id,
+    userId: row.userId,
+    questionId: row.questionId,
+    field: row.field,
+    alternativeIndex: row.alternativeIndex,
+    startOffset: row.startOffset,
+    endOffset: row.endOffset,
+    color: row.color,
+    createdAt: row.createdAt,
   };
 }
 
@@ -197,6 +265,7 @@ export function createQuestionBankRepository(exec: Executor): QuestionBankReposi
       return rows.map((row) => row.questionId);
     },
 
+
     async updateSession(sessionId, patch) {
       await exec
         .update(questionSession)
@@ -236,6 +305,61 @@ export function createQuestionBankRepository(exec: Executor): QuestionBankReposi
         .from(questionAttempt)
         .where(eq(questionAttempt.userId, userId));
       return rows.map(toAttemptRow);
+    },
+
+    async listNotes(userId) {
+      const rows = await exec
+        .select()
+        .from(questionNote)
+        .where(eq(questionNote.userId, userId))
+        .orderBy(desc(questionNote.updatedAt));
+      return rows.map(toNoteRow);
+    },
+
+    async insertNote(row) {
+      const inserted = await exec.insert(questionNote).values(row).returning();
+      return toNoteRow(inserted[0]);
+    },
+
+    async updateNote(userId, noteId, body, updatedAt) {
+      const updated = await exec
+        .update(questionNote)
+        .set({ body, updatedAt })
+        .where(and(eq(questionNote.id, noteId), eq(questionNote.userId, userId)))
+        .returning();
+      return updated[0] ? toNoteRow(updated[0]) : null;
+    },
+
+    async deleteNote(userId, noteId) {
+      const deleted = await exec
+        .delete(questionNote)
+        .where(and(eq(questionNote.id, noteId), eq(questionNote.userId, userId)))
+        .returning({ id: questionNote.id });
+      return deleted.length > 0;
+    },
+
+    async listHighlights(userId) {
+      const rows = await exec
+        .select()
+        .from(questionHighlight)
+        .where(eq(questionHighlight.userId, userId))
+        .orderBy(asc(questionHighlight.createdAt));
+      return rows.map(toHighlightRow);
+    },
+
+    async insertHighlight(row) {
+      const inserted = await exec.insert(questionHighlight).values(row).returning();
+      return toHighlightRow(inserted[0]);
+    },
+
+    async deleteHighlight(userId, highlightId) {
+      const deleted = await exec
+        .delete(questionHighlight)
+        .where(
+          and(eq(questionHighlight.id, highlightId), eq(questionHighlight.userId, userId)),
+        )
+        .returning({ id: questionHighlight.id });
+      return deleted.length > 0;
     },
   };
 }

@@ -11,6 +11,10 @@ import type {
   Metacognition,
   QuestionAttemptRow,
   QuestionBankRepository,
+  QuestionHighlightColor,
+  QuestionHighlightField,
+  QuestionHighlightRow,
+  QuestionNoteRow,
   QuestionRow,
   QuestionSessionRow,
   QuestionSessionStatus,
@@ -20,6 +24,7 @@ import type {
 export const NOT_CONFIDENT_REVIEW_DAYS = 7;
 export const SESSION_INACTIVITY_PAUSE_MINUTES = 60;
 export const MAX_QUESTION_DURATION_SECONDS = 7200;
+export const MAX_NOTE_BODY_LENGTH = 5000;
 
 export interface SessionFiltersInput {
   subjectIds: string[];
@@ -51,6 +56,56 @@ export interface QuestionView {
   comment: string | null;
   metacognition: Metacognition | null;
   nextReviewDay: string | null;
+  notes: QuestionNoteView[];
+  highlights: QuestionHighlightView[];
+}
+
+export interface QuestionNoteView {
+  id: string;
+  questionId: string;
+  body: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface QuestionHighlightView {
+  id: string;
+  questionId: string;
+  field: QuestionHighlightField;
+  alternativeIndex: number | null;
+  startOffset: number;
+  endOffset: number;
+  color: QuestionHighlightColor;
+  createdAt: string;
+}
+
+export interface AnnotatedQuestionView {
+  id: string;
+  subjectId: string;
+  subjectName: string;
+  subjectPath: string;
+  statement: string;
+  alternatives: string[];
+  correctAlternative: number;
+  institution: string;
+  board: string | null;
+  year: number | null;
+  examType: 'R1' | 'R+';
+  status: QuestionStatus;
+  source: 'example' | 'imported';
+  comment: string | null;
+  notes: QuestionNoteView[];
+  highlights: QuestionHighlightView[];
+  lastNoteUpdatedAt: string;
+}
+
+export interface CreateHighlightInput {
+  questionId: string;
+  field: QuestionHighlightField;
+  alternativeIndex: number | null;
+  startOffset: number;
+  endOffset: number;
+  color: QuestionHighlightColor;
 }
 
 export interface SessionView {
@@ -145,6 +200,23 @@ export interface QuestionBankService {
     metacognition: Metacognition,
   ): Promise<{ nextReviewDay: string } | null>;
   getStatistics(userId: string): Promise<QuestionBankStatistics>;
+  createNote(userId: string, questionId: string, body: string): Promise<QuestionNoteView | null>;
+  listNotesForQuestion(userId: string, questionId: string): Promise<QuestionNoteView[]>;
+  updateNote(userId: string, noteId: string, body: string): Promise<QuestionNoteView | null>;
+  deleteNote(userId: string, noteId: string): Promise<boolean>;
+  listAnnotatedQuestions(
+    userId: string,
+    search?: string | null,
+  ): Promise<AnnotatedQuestionView[]>;
+  createHighlight(
+    userId: string,
+    input: CreateHighlightInput,
+  ): Promise<QuestionHighlightView | null>;
+  listHighlights(
+    userId: string,
+    questionId?: string | null,
+  ): Promise<QuestionHighlightView[]>;
+  deleteHighlight(userId: string, highlightId: string): Promise<boolean>;
 }
 
 export function allowedStatuses(input: {
@@ -243,6 +315,43 @@ function shuffled<T>(items: T[]): T[] {
 const clampWeight = (weight: number): SubjectSnapshot['weight'] =>
   Math.min(5, Math.max(1, Math.round(weight))) as SubjectSnapshot['weight'];
 
+export function normalizeNoteBody(body: string): string | null {
+  const trimmed = body.trim();
+  if (trimmed.length === 0 || trimmed.length > MAX_NOTE_BODY_LENGTH) return null;
+  return trimmed;
+}
+
+export function highlightRangeIsValid(
+  question: Pick<QuestionRow, 'statement' | 'alternatives'>,
+  input: CreateHighlightInput,
+): boolean {
+  if (!Number.isInteger(input.startOffset) || !Number.isInteger(input.endOffset)) return false;
+  let text: string;
+  if (input.field === 'statement') {
+    if (input.alternativeIndex !== null) return false;
+    text = question.statement;
+  } else {
+    if (
+      input.alternativeIndex === null ||
+      !Number.isInteger(input.alternativeIndex) ||
+      input.alternativeIndex < 0 ||
+      input.alternativeIndex >= question.alternatives.length
+    ) {
+      return false;
+    }
+    text = question.alternatives[input.alternativeIndex];
+  }
+  return input.startOffset >= 0 && input.endOffset > input.startOffset && input.endOffset <= text.length;
+}
+
+function normalizeSearchTerm(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
 export function createQuestionBankService(deps: QuestionBankServiceDeps): QuestionBankService {
   const { repository, catalog, subjectProgress } = deps;
 
@@ -290,6 +399,29 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     };
   }
 
+  function toNoteView(note: QuestionNoteRow): QuestionNoteView {
+    return {
+      id: note.id,
+      questionId: note.questionId,
+      body: note.body,
+      createdAt: note.createdAt.toISOString(),
+      updatedAt: note.updatedAt.toISOString(),
+    };
+  }
+
+  function toHighlightView(highlight: QuestionHighlightRow): QuestionHighlightView {
+    return {
+      id: highlight.id,
+      questionId: highlight.questionId,
+      field: highlight.field,
+      alternativeIndex: highlight.alternativeIndex,
+      startOffset: highlight.startOffset,
+      endOffset: highlight.endOffset,
+      color: highlight.color,
+      createdAt: highlight.createdAt.toISOString(),
+    };
+  }
+
   function toQuestionView(
     question: QuestionRow,
     context: Awaited<ReturnType<typeof subjectContext>>,
@@ -299,6 +431,8 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       metacognition: Metacognition | null;
       nextReviewDay: string | null;
     } | null,
+    notes: QuestionNoteRow[] = [],
+    highlights: QuestionHighlightRow[] = [],
   ): QuestionView {
     const ancestorIds = context.ancestors.get(question.subjectId) ?? [];
     const path = [...ancestorIds]
@@ -325,6 +459,8 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       comment: attempt === null ? null : question.comment,
       metacognition: attempt?.metacognition ?? null,
       nextReviewDay: attempt?.nextReviewDay ?? null,
+      notes: notes.map(toNoteView),
+      highlights: highlights.map(toHighlightView),
     };
   }
 
@@ -360,12 +496,15 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     const stored = await repository.getSession(sessionId);
     if (!stored || stored.userId !== userId) return null;
     const session = await settleSession(stored);
-    const [questionIds, allQuestions, attempts, context] = await Promise.all([
-      repository.getSessionQuestionIds(sessionId),
-      repository.listQuestions(),
-      repository.listAttempts(userId),
-      subjectContext(),
-    ]);
+    const [questionIds, allQuestions, attempts, context, notes, highlights] =
+      await Promise.all([
+        repository.getSessionQuestionIds(sessionId),
+        repository.listQuestions(),
+        repository.listAttempts(userId),
+        subjectContext(),
+        repository.listNotes(userId),
+        repository.listHighlights(userId),
+      ]);
     const questionById = new Map(allQuestions.map((question) => [question.id, question]));
     const sessionAttempts = attempts.filter((attempt) => attempt.sessionId === sessionId);
     const attemptByQuestion = new Map(
@@ -374,7 +513,15 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     const questions = questionIds
       .map((questionId) => questionById.get(questionId))
       .filter((question): question is QuestionRow => question !== undefined)
-      .map((question) => toQuestionView(question, context, attemptByQuestion.get(question.id) ?? null));
+      .map((question) =>
+        toQuestionView(
+          question,
+          context,
+          attemptByQuestion.get(question.id) ?? null,
+          notes.filter((note) => note.questionId === question.id),
+          highlights.filter((highlight) => highlight.questionId === question.id),
+        ),
+      );
     const elapsedSeconds = sessionElapsedSeconds(session, deps.now());
     return {
       id: session.id,
@@ -652,5 +799,132 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         byInstitution: sortBuckets(byInstitution),
       };
     },
+
+    async createNote(userId, questionId, body) {
+      const normalized = normalizeNoteBody(body);
+      if (normalized === null) return null;
+      const questions = await repository.listQuestions();
+      if (!questions.some((question) => question.id === questionId)) return null;
+      const now = deps.now();
+      const note = await repository.insertNote({
+        userId,
+        questionId,
+        body: normalized,
+        createdAt: now,
+        updatedAt: now,
+      });
+      return toNoteView(note);
+    },
+
+    async listNotesForQuestion(userId, questionId) {
+      const notes = await repository.listNotes(userId);
+      return notes.filter((note) => note.questionId === questionId).map(toNoteView);
+    },
+
+    async updateNote(userId, noteId, body) {
+      const normalized = normalizeNoteBody(body);
+      if (normalized === null) return null;
+      const note = await repository.updateNote(userId, noteId, normalized, deps.now());
+      return note ? toNoteView(note) : null;
+    },
+
+    deleteNote(userId, noteId) {
+      return repository.deleteNote(userId, noteId);
+    },
+
+    async listAnnotatedQuestions(userId, search) {
+      const [notes, highlights, questions, context] = await Promise.all([
+        repository.listNotes(userId),
+        repository.listHighlights(userId),
+        repository.listQuestions(),
+        subjectContext(),
+      ]);
+      const questionById = new Map(questions.map((question) => [question.id, question]));
+      const notesByQuestion = new Map<string, QuestionNoteRow[]>();
+      for (const note of notes) {
+        const group = notesByQuestion.get(note.questionId) ?? [];
+        group.push(note);
+        notesByQuestion.set(note.questionId, group);
+      }
+      const term = search ? normalizeSearchTerm(search) : '';
+      const annotated: AnnotatedQuestionView[] = [];
+      for (const [questionId, questionNotes] of notesByQuestion) {
+        const question = questionById.get(questionId);
+        if (!question) continue;
+        const ancestorIds = context.ancestors.get(question.subjectId) ?? [];
+        const subjectPath = [...ancestorIds]
+          .reverse()
+          .map((id) => context.labels.get(id) ?? id)
+          .join(' › ');
+        const subjectName = context.labels.get(question.subjectId) ?? question.subjectId;
+        if (term) {
+          const haystack = normalizeSearchTerm(
+            [
+              ...questionNotes.map((note) => note.body),
+              subjectName,
+              subjectPath,
+              question.institution,
+              question.board ?? '',
+              question.statement,
+            ].join(' '),
+          );
+          if (!haystack.includes(term)) continue;
+        }
+        const sortedNotes = [...questionNotes].sort(
+          (a, b) => b.updatedAt.getTime() - a.updatedAt.getTime(),
+        );
+        annotated.push({
+          id: question.id,
+          subjectId: question.subjectId,
+          subjectName,
+          subjectPath,
+          statement: question.statement,
+          alternatives: question.alternatives,
+          correctAlternative: question.correctAlternative,
+          institution: question.institution,
+          board: question.board,
+          year: question.year,
+          examType: question.examType,
+          status: question.status,
+          source: question.source,
+          comment: question.comment,
+          notes: sortedNotes.map(toNoteView),
+          highlights: highlights
+            .filter((highlight) => highlight.questionId === question.id)
+            .map(toHighlightView),
+          lastNoteUpdatedAt: sortedNotes[0].updatedAt.toISOString(),
+        });
+      }
+      return annotated.sort((a, b) => b.lastNoteUpdatedAt.localeCompare(a.lastNoteUpdatedAt));
+    },
+
+    async createHighlight(userId, input) {
+      const questions = await repository.listQuestions();
+      const question = questions.find((candidate) => candidate.id === input.questionId);
+      if (!question || !highlightRangeIsValid(question, input)) return null;
+      const highlight = await repository.insertHighlight({
+        userId,
+        questionId: input.questionId,
+        field: input.field,
+        alternativeIndex: input.alternativeIndex,
+        startOffset: input.startOffset,
+        endOffset: input.endOffset,
+        color: input.color,
+        createdAt: deps.now(),
+      });
+      return toHighlightView(highlight);
+    },
+
+    async listHighlights(userId, questionId) {
+      const highlights = await repository.listHighlights(userId);
+      return highlights
+        .filter((highlight) => !questionId || highlight.questionId === questionId)
+        .map(toHighlightView);
+    },
+
+    deleteHighlight(userId, highlightId) {
+      return repository.deleteHighlight(userId, highlightId);
+    },
+
   };
 }

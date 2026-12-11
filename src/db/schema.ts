@@ -339,3 +339,57 @@ export const questionAttempt = pgTable(
     ),
   ],
 );
+
+export const questionNote = pgTable(
+  'question_note',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    questionId: text('question_id')
+      .notNull()
+      .references(() => question.id, { onDelete: 'cascade' }),
+    body: text('body').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => [
+    index('question_note_user_question_idx').on(table.userId, table.questionId),
+    index('question_note_user_updated_idx').on(table.userId, table.updatedAt),
+  ],
+);
+
+export const questionHighlight = pgTable(
+  'question_highlight',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    questionId: text('question_id')
+      .notNull()
+      .references(() => question.id, { onDelete: 'cascade' }),
+    field: text('field').$type<'statement' | 'alternative'>().notNull(),
+    alternativeIndex: integer('alternative_index'),
+    startOffset: integer('start_offset').notNull(),
+    endOffset: integer('end_offset').notNull(),
+    color: text('color').$type<'yellow' | 'green' | 'pink' | 'blue'>().notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [
+    index('question_highlight_user_question_idx').on(table.userId, table.questionId),
+    check(
+      'question_highlight_offset_range',
+      sql`${table.startOffset} >= 0 and ${table.endOffset} > ${table.startOffset}`,
+    ),
+    check(
+      'question_highlight_alternative_index_range',
+      sql`${table.alternativeIndex} is null or ${table.alternativeIndex} between 0 and 4`,
+    ),
+    check(
+      'question_highlight_field_alternative',
+      sql`(${table.field} = 'statement' and ${table.alternativeIndex} is null) or (${table.field} = 'alternative' and ${table.alternativeIndex} is not null)`,
+    ),
+  ],
+);

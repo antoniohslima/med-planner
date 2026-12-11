@@ -24,6 +24,14 @@ import type {
   SubjectProgressRepository,
   SubjectProgressRow,
 } from '@/modules/subject-progress/subject-progress.repository';
+import type {
+  QuestionAttemptRow,
+  QuestionBankRepository,
+  QuestionHighlightRow,
+  QuestionNoteRow,
+  QuestionRow,
+  QuestionSessionRow,
+} from '@/modules/question-bank/question-bank.repository';
 
 export interface FakeStreakRepository extends StreakRepository {
   states: Map<string, StreakStateRow>;
@@ -180,3 +188,147 @@ export const emptyDayPlanView = (planId: string, logicalDay: string): DayPlanVie
   newDoneQuestions: 0,
   reviewDoneQuestions: 0,
 });
+
+export interface FakeQuestionBankRepository extends QuestionBankRepository {
+  questions: QuestionRow[];
+  sessions: Map<string, QuestionSessionRow>;
+  items: Map<string, string[]>;
+  attempts: QuestionAttemptRow[];
+  notes: QuestionNoteRow[];
+  highlights: QuestionHighlightRow[];
+}
+
+export function makeFakeQuestionBankRepository(): FakeQuestionBankRepository {
+  const questions: QuestionRow[] = [];
+  const sessions = new Map<string, QuestionSessionRow>();
+  const items = new Map<string, string[]>();
+  const attempts: QuestionAttemptRow[] = [];
+  const notes: QuestionNoteRow[] = [];
+  const highlights: QuestionHighlightRow[] = [];
+  let sequence = 0;
+  const nextId = (prefix: string) => {
+    sequence += 1;
+    return `${prefix}-${sequence}`;
+  };
+  return {
+    questions,
+    sessions,
+    items,
+    attempts,
+    notes,
+    highlights,
+    async listQuestions() {
+      return questions.map((question) => ({ ...question }));
+    },
+    async insertQuestions(rows) {
+      for (const row of rows) {
+        if (!questions.some((question) => question.id === row.id)) questions.push({ ...row });
+      }
+    },
+    async createSession(userId, filters, questionIds, startedAt) {
+      const session: QuestionSessionRow = {
+        id: nextId('session'),
+        userId,
+        filters,
+        totalQuestions: questionIds.length,
+        status: 'in_progress',
+        currentPosition: 0,
+        elapsedSeconds: 0,
+        lastResumedAt: startedAt,
+        lastActivityAt: startedAt,
+        createdAt: startedAt,
+        finishedAt: null,
+      };
+      sessions.set(session.id, session);
+      items.set(session.id, [...questionIds]);
+      return { ...session };
+    },
+    async getSession(sessionId) {
+      const session = sessions.get(sessionId);
+      return session ? { ...session } : null;
+    },
+    async listSessionsByUser(userId) {
+      return [...sessions.values()]
+        .filter((session) => session.userId === userId)
+        .sort((a, b) => b.lastActivityAt.getTime() - a.lastActivityAt.getTime())
+        .map((session) => ({ ...session }));
+    },
+    async getSessionQuestionIds(sessionId) {
+      return [...(items.get(sessionId) ?? [])];
+    },
+    async updateSession(sessionId, patch) {
+      const session = sessions.get(sessionId);
+      if (session) Object.assign(session, patch);
+    },
+    async getAttempt(sessionId, questionId) {
+      const attempt = attempts.find(
+        (candidate) => candidate.sessionId === sessionId && candidate.questionId === questionId,
+      );
+      return attempt ? { ...attempt } : null;
+    },
+    async insertAttempt(row) {
+      const attempt: QuestionAttemptRow = { id: nextId('attempt'), ...row };
+      attempts.push(attempt);
+      return { ...attempt };
+    },
+    async setAttemptMetacognition(attemptId, metacognition, nextReviewDay) {
+      const attempt = attempts.find((candidate) => candidate.id === attemptId);
+      if (attempt) {
+        attempt.metacognition = metacognition;
+        attempt.nextReviewDay = nextReviewDay;
+      }
+    },
+    async listAttempts(userId) {
+      return attempts
+        .filter((attempt) => attempt.userId === userId)
+        .map((attempt) => ({ ...attempt }));
+    },
+    async listNotes(userId) {
+      return notes
+        .filter((note) => note.userId === userId)
+        .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
+        .map((note) => ({ ...note }));
+    },
+    async insertNote(row) {
+      const note: QuestionNoteRow = { id: nextId('note'), ...row };
+      notes.push(note);
+      return { ...note };
+    },
+    async updateNote(userId, noteId, body, updatedAt) {
+      const note = notes.find(
+        (candidate) => candidate.id === noteId && candidate.userId === userId,
+      );
+      if (!note) return null;
+      note.body = body;
+      note.updatedAt = updatedAt;
+      return { ...note };
+    },
+    async deleteNote(userId, noteId) {
+      const index = notes.findIndex(
+        (candidate) => candidate.id === noteId && candidate.userId === userId,
+      );
+      if (index < 0) return false;
+      notes.splice(index, 1);
+      return true;
+    },
+    async listHighlights(userId) {
+      return highlights
+        .filter((highlight) => highlight.userId === userId)
+        .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+        .map((highlight) => ({ ...highlight }));
+    },
+    async insertHighlight(row) {
+      const highlight: QuestionHighlightRow = { id: nextId('highlight'), ...row };
+      highlights.push(highlight);
+      return { ...highlight };
+    },
+    async deleteHighlight(userId, highlightId) {
+      const index = highlights.findIndex(
+        (candidate) => candidate.id === highlightId && candidate.userId === userId,
+      );
+      if (index < 0) return false;
+      highlights.splice(index, 1);
+      return true;
+    },
+  };
+}

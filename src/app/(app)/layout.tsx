@@ -12,6 +12,7 @@ import {
   LayersIcon,
   LibraryIcon,
   LogOutIcon,
+  NoteIcon,
   SlidersIcon,
   TargetIcon,
 } from '@/components/ui/icons';
@@ -20,12 +21,18 @@ import { RouteHeartbeat } from '@/components/ui/RouteHeartbeat';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 const TABS = [
-  { href: '/', label: 'Hoje', Icon: HomeIcon },
-  { href: '/meta', label: 'Minha meta', Icon: TargetIcon },
-  { href: '/questions', label: 'Questões', Icon: LibraryIcon },
-  { href: '/progress', label: 'Progresso', Icon: ChartIcon },
-  { href: '/catalog', label: 'Catálogo', Icon: LayersIcon },
-  { href: '/preferences', label: 'Ajustes', Icon: SlidersIcon },
+  { href: '/', label: 'Hoje', mobileLabel: 'Hoje', Icon: HomeIcon },
+  { href: '/meta', label: 'Minha meta', mobileLabel: 'Meta', Icon: TargetIcon },
+  { href: '/questions', label: 'Questões', mobileLabel: 'Questões', Icon: LibraryIcon },
+  {
+    href: '/notes',
+    label: 'Minhas anotações pessoais',
+    mobileLabel: 'Anotações',
+    Icon: NoteIcon,
+  },
+  { href: '/progress', label: 'Progresso', mobileLabel: 'Progresso', Icon: ChartIcon },
+  { href: '/catalog', label: 'Catálogo', mobileLabel: 'Catálogo', Icon: LayersIcon },
+  { href: '/preferences', label: 'Ajustes', mobileLabel: 'Ajustes', Icon: SlidersIcon },
 ] as const;
 
 function initials(email: string): string {
@@ -206,12 +213,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       {/* ===== Mobile bottom nav ===== */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_95%,transparent)] backdrop-blur-sm md:hidden">
         <div className="flex items-stretch justify-around px-1 pb-[env(safe-area-inset-bottom)]">
-          {TABS.map(({ href, label, Icon }) => {
+          {TABS.map(({ href, label, mobileLabel, Icon }) => {
             const active = pathname === href;
             return (
               <Link
                 key={href}
                 href={href}
+                aria-label={label}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'group relative flex flex-1 flex-col items-center gap-1 py-3 text-[0.6875rem] font-medium',
@@ -236,7 +244,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     active && 'scale-110',
                   )}
                 />
-                <span className="relative">{label}</span>
+                <span className="relative">{mobileLabel}</span>
               </Link>
             );
           })}
