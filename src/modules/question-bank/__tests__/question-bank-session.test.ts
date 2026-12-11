@@ -268,6 +268,55 @@ describe('ongoing sessions list', () => {
     expect(ongoing[0].status).toBe('paused');
     expect(ongoing[0].elapsedSeconds).toBe(60);
   });
+
+  it('does not count an idle gap when the next answer arrives with nothing read in between', async () => {
+    const { service, advanceSeconds } = makeService();
+    const session = await startSession(service);
+    advanceSeconds(60);
+    await service.answerQuestion('user-1', session.id, session.questions[0].id, 0, 55);
+    advanceSeconds(2 * 3600);
+    await service.answerQuestion('user-1', session.id, session.questions[1].id, 0, 30);
+    advanceSeconds(30);
+    const finished = await service.answerQuestion(
+      'user-1',
+      session.id,
+      session.questions[2].id,
+      0,
+      25,
+    );
+    expect(finished?.finished).toBe(true);
+
+    const view = await service.getSession('user-1', session.id);
+    expect(view?.status).toBe('finished');
+    expect(view?.elapsedSeconds).toBe(90);
+  });
+
+  it('restarts the clock when answering a paused session', async () => {
+    const { service, repository, advanceSeconds } = makeService();
+    const session = await startSession(service);
+    advanceSeconds(20);
+    await service.pauseSession('user-1', session.id, 0);
+    advanceSeconds(600);
+    await service.answerQuestion('user-1', session.id, session.questions[0].id, 0, 15);
+    expect(repository.sessions.get(session.id)?.status).toBe('in_progress');
+
+    advanceSeconds(40);
+    const view = await service.getSession('user-1', session.id);
+    expect(view?.status).toBe('in_progress');
+    expect(view?.elapsedSeconds).toBe(60);
+  });
+
+  it('starts the clock on resume for a legacy session without a running segment', async () => {
+    const { service, repository, advanceSeconds } = makeService();
+    const session = await startSession(service);
+    Object.assign(repository.sessions.get(session.id)!, { lastResumedAt: null });
+
+    await service.resumeSession('user-1', session.id);
+    advanceSeconds(45);
+    const view = await service.getSession('user-1', session.id);
+    expect(view?.status).toBe('in_progress');
+    expect(view?.elapsedSeconds).toBe(45);
+  });
 });
 
 describe('resume position', () => {

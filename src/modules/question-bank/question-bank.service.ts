@@ -12,6 +12,7 @@ import type {
   QuestionAttemptRow,
   QuestionBankRepository,
   QuestionRow,
+  QuestionSessionPatch,
   QuestionSessionRow,
   QuestionSessionStatus,
   QuestionStatus,
@@ -356,6 +357,23 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     return settled;
   }
 
+  /**
+   * Registers user activity on a session: settles an inactivity gap first (so idle time
+   * never reaches elapsedSeconds), then makes sure the clock is running again. Also heals
+   * sessions with no running clock (lastResumedAt null while in_progress).
+   */
+  async function activateSession(session: QuestionSessionRow): Promise<QuestionSessionRow> {
+    if (session.status === 'finished') return session;
+    const settled = await settleSession(session);
+    const now = deps.now();
+    const patch: QuestionSessionPatch =
+      settled.status === 'paused' || settled.lastResumedAt === null
+        ? { status: 'in_progress', lastResumedAt: now, lastActivityAt: now }
+        : { lastActivityAt: now };
+    await repository.updateSession(settled.id, patch);
+    return { ...settled, ...patch };
+  }
+
   async function sessionView(userId: string, sessionId: string): Promise<SessionView | null> {
     const stored = await repository.getSession(sessionId);
     if (!stored || stored.userId !== userId) return null;
@@ -500,28 +518,19 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     async resumeSession(userId, sessionId) {
       const stored = await repository.getSession(sessionId);
       if (!stored || stored.userId !== userId) return null;
-      const session = await settleSession(stored);
-      if (session.status === 'paused') {
-        const now = deps.now();
-        await repository.updateSession(sessionId, {
-          status: 'in_progress',
-          lastResumedAt: now,
-          lastActivityAt: now,
-        });
-      } else if (session.status === 'in_progress') {
-        await repository.updateSession(sessionId, { lastActivityAt: deps.now() });
-      }
+      await activateSession(stored);
       return sessionView(userId, sessionId);
     },
 
     async answerQuestion(userId, sessionId, questionId, chosenAlternative, durationSeconds) {
-      const session = await repository.getSession(sessionId);
-      if (!session || session.userId !== userId) return null;
+      const stored = await repository.getSession(sessionId);
+      if (!stored || stored.userId !== userId) return null;
       const questionIds = await repository.getSessionQuestionIds(sessionId);
       if (!questionIds.includes(questionId)) return null;
       const questions = await repository.listQuestions();
       const question = questions.find((candidate) => candidate.id === questionId);
       if (!question) return null;
+      const session = await activateSession(stored);
 
       const existing = await repository.getAttempt(sessionId, questionId);
       const logicalDay = await deps.logicalDayFor(userId);
@@ -584,11 +593,12 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     },
 
     async registerMetacognition(userId, sessionId, questionId, metacognition) {
-      const session = await repository.getSession(sessionId);
-      if (!session || session.userId !== userId) return null;
+      const stored = await repository.getSession(sessionId);
+      if (!stored || stored.userId !== userId) return null;
       const attempt = await repository.getAttempt(sessionId, questionId);
       if (!attempt || attempt.userId !== userId) return null;
       if (!metacognitionMatchesResult(metacognition, attempt.correct)) return null;
+      const session = await activateSession(stored);
       const context = await subjectContext();
       const weight = context.weights.get(attempt.subjectId) ?? 3;
       const nextReviewDay = nextReviewDayFor(attempt.logicalDay, metacognition, weight);
