@@ -22,6 +22,14 @@ export const NOT_CONFIDENT_REVIEW_DAYS = 7;
 export const SESSION_INACTIVITY_PAUSE_MINUTES = 60;
 export const MAX_QUESTION_DURATION_SECONDS = 7200;
 
+/** Thrown by createSession when no question matches the requested filters. */
+export class NoQuestionsMatchError extends Error {
+  constructor() {
+    super('no_questions_match');
+    this.name = 'NoQuestionsMatchError';
+  }
+}
+
 export interface SessionFiltersInput {
   subjectIds: string[];
   institution?: string | null;
@@ -447,6 +455,8 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         0,
         quantity,
       );
+      // Never persist an empty session: it would sit forever in "Questões em andamento".
+      if (selected.length === 0) throw new NoQuestionsMatchError();
       const session = await repository.createSession(
         userId,
         { ...input },
@@ -541,7 +551,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       if (!attempt) {
         const correct = chosenAlternative === question.correctAlternative;
         const nextReviewDay = nextReviewDayFor(logicalDay, null, weight);
-        attempt = await repository.insertAttempt({
+        const inserted = await repository.insertAttempt({
           userId,
           sessionId,
           questionId,
@@ -553,17 +563,25 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
           nextReviewDay,
           durationSeconds: clampDurationSeconds(durationSeconds),
         });
-        await subjectProgress.applyQuestionAttempt(
-          userId,
-          question.subjectId,
-          correct,
-          logicalDay,
-          nextReviewDay,
-        );
-        await repository.updateSession(sessionId, {
-          currentPosition: questionIds.indexOf(questionId),
-          lastActivityAt: deps.now(),
-        });
+        if (inserted) {
+          attempt = inserted;
+          await subjectProgress.applyQuestionAttempt(
+            userId,
+            question.subjectId,
+            correct,
+            logicalDay,
+            nextReviewDay,
+          );
+          await repository.updateSession(sessionId, {
+            currentPosition: questionIds.indexOf(questionId),
+            lastActivityAt: deps.now(),
+          });
+        } else {
+          // A concurrent request (double submit) recorded this answer first: reuse it
+          // and do not count the attempt twice in the subject progress.
+          attempt = await repository.getAttempt(sessionId, questionId);
+          if (!attempt) return null;
+        }
       }
 
       const attempts = await repository.listAttempts(userId);
