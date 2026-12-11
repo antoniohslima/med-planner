@@ -33,6 +33,7 @@ import {
   createQuestionBankService,
   type QuestionBankService,
 } from './question-bank/question-bank.service';
+import { createProgressRepository } from './progress/progress.repository';
 import { createProgressService, type ProgressService } from './progress/progress.service';
 import {
   createReconciliationService,
@@ -106,6 +107,7 @@ export function buildServices(exec: Executor): Services {
     subjectProgress,
     customSubjects: customSubjectRepository,
     goal,
+    progressRepository: createProgressRepository(exec),
     now,
   });
   const onboarding = createOnboardingService({ account, catalog, activeSet, now });
