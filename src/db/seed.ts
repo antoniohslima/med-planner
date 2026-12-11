@@ -72,6 +72,10 @@ async function main(): Promise<void> {
     throw new Error('DATABASE_URL is required to seed.');
   }
   await ensureCatalog();
+  const questionFilters = await getServices().questionBank.getFilters();
+  console.log(
+    `✓ Question bank ready (${questionFilters.totalQuestions} questions, ${questionFilters.exampleQuestions} examples).`,
+  );
 
   const seedEmail = process.env.SEED_EMAIL;
   const seedPassword = process.env.SEED_PASSWORD;

@@ -19,10 +19,15 @@ interface Preferences {
   dailyGoal: number;
   focusAreas: string[];
   journeyStage: string | null;
+  reminderEnabled: boolean;
+  reminderTime: string | null;
 }
 
 export default function PreferencesPage() {
   const [dailyGoal, setDailyGoal] = useState(30);
+  const [reminderEnabled, setReminderEnabled] = useState(false);
+  const [reminderTime, setReminderTime] = useState('07:00');
+  const [notificationPermission, setNotificationPermission] = useState<string>('default');
   const [timezone, setTimezone] = useState('America/Sao_Paulo');
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [loading, setLoading] = useState(true);
@@ -34,7 +39,12 @@ export default function PreferencesPage() {
           preferences: Preferences | null;
           user: { timezone: string | null };
         }>('/api/v1/me');
-        if (me.preferences) setDailyGoal(me.preferences.dailyGoal);
+        if (me.preferences) {
+          setDailyGoal(me.preferences.dailyGoal);
+          setReminderEnabled(me.preferences.reminderEnabled ?? false);
+          if (me.preferences.reminderTime) setReminderTime(me.preferences.reminderTime);
+        }
+        if ('Notification' in window) setNotificationPermission(Notification.permission);
         if (me.user.timezone) setTimezone(me.user.timezone);
       } finally {
         setLoading(false);
@@ -49,6 +59,8 @@ export default function PreferencesPage() {
       await apiSend('/api/v1/me/preferences', 'PATCH', {
         daily_goal: dailyGoal,
         timezone,
+        reminder_enabled: reminderEnabled,
+        reminder_time: reminderEnabled ? reminderTime : null,
       });
       setStatus('saved');
       setTimeout(() => setStatus('idle'), 2000);
@@ -108,6 +120,64 @@ export default function PreferencesPage() {
             </option>
           ))}
         </select>
+      </Card>
+
+      <Card className="flex flex-col gap-3 p-5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-col">
+            <label htmlFor="reminder-enabled" className="text-sm font-medium">
+              Lembrete diário
+            </label>
+            <span className="text-xs text-[var(--muted)]">
+              Notificação no navegador no horário que você escolher.
+            </span>
+          </div>
+          <input
+            id="reminder-enabled"
+            type="checkbox"
+            checked={reminderEnabled}
+            onChange={(e) => setReminderEnabled(e.target.checked)}
+            className="h-5 w-5 cursor-pointer accent-[var(--accent)]"
+          />
+        </div>
+        {reminderEnabled && (
+          <div className="flex flex-wrap items-center gap-3">
+            <input
+              type="time"
+              value={reminderTime}
+              onChange={(e) => setReminderTime(e.target.value)}
+              className="h-11 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm outline-none focus:border-[var(--accent)] focus:shadow-[var(--ring)]"
+              aria-label="Horário do lembrete"
+            />
+            {notificationPermission !== 'granted' && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={async () => {
+                  if ('Notification' in window) {
+                    setNotificationPermission(await Notification.requestPermission());
+                  }
+                }}
+              >
+                Permitir notificações
+              </Button>
+            )}
+            {notificationPermission === 'granted' && (
+              <span className="text-xs font-medium text-[var(--success-text)]">
+                Notificações permitidas neste navegador
+              </span>
+            )}
+            {notificationPermission === 'denied' && (
+              <span className="text-xs text-[var(--danger)]">
+                Notificações bloqueadas no navegador — libere nas configurações do site.
+              </span>
+            )}
+          </div>
+        )}
+        <p className="text-xs leading-relaxed text-[var(--muted)]">
+          O lembrete aparece enquanto o Pulso estiver aberto no navegador. Notificação com o
+          site fechado exige push de verdade, que entra numa próxima etapa.
+        </p>
       </Card>
 
       <AppearanceCard />

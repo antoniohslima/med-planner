@@ -18,7 +18,7 @@ import type {
 } from './day-plan.repository';
 
 /** Version of the snapshot-building logic; bump when its shape/semantics change. */
-export const SNAPSHOT_VERSION = 3;
+export const SNAPSHOT_VERSION = 4;
 
 /** Per-item factors persisted to plan_item.factors (jsonb). */
 export interface StoredPlanFactors {
@@ -29,6 +29,12 @@ export interface StoredPlanFactors {
   priority: number;
   effectiveAccuracy: number;
   daysSinceReview: number;
+  kind?: 'new' | 'review';
+  reason?: string;
+  overdueDays?: number;
+  nextReviewInDays?: number;
+  incidence?: number;
+  incidenceSource?: 'board' | 'general';
 }
 
 export interface PlanItemView {
@@ -41,6 +47,9 @@ export interface PlanItemView {
   priority: number;
   effectiveAccuracy: number;
   daysSinceReview: number;
+  kind: 'new' | 'review';
+  whyToday: string;
+  nextReviewInDays: number;
 }
 
 export interface DayPlanView {
@@ -51,6 +60,10 @@ export interface DayPlanView {
   doneBlocks: number;
   pendingBlocks: number;
   complete: boolean;
+  newQuestions: number;
+  reviewQuestions: number;
+  newDoneQuestions: number;
+  reviewDoneQuestions: number;
 }
 
 export interface DayPlanServiceDeps {
@@ -95,6 +108,36 @@ const clampWeight = (weight: number): SubjectSnapshot['weight'] => {
   const bounded = Math.min(5, Math.max(1, rounded));
   return bounded as SubjectSnapshot['weight'];
 };
+
+function whyTodayText(
+  factors: Partial<StoredPlanFactors>,
+  kind: 'new' | 'review',
+): string {
+  const days = factors.daysSinceReview ?? 0;
+  const overdue = factors.overdueDays ?? 0;
+  switch (factors.reason) {
+    case 'new_high_incidence':
+      return factors.incidenceSource === 'board'
+        ? 'Assunto novo e de alta incidência nas suas bancas'
+        : 'Assunto novo e de alta incidência nas provas';
+    case 'new_subject':
+      return 'Assunto novo, ainda não visto';
+    case 'overdue_review':
+      return overdue > 0
+        ? `Revisão vencida há ${overdue} ${overdue === 1 ? 'dia' : 'dias'}`
+        : `Revisão vencida — última vez há ${days} dias`;
+    case 'due_review':
+      return `Chegou a hora de revisar — última vez há ${days} dias`;
+    case 'recent_error':
+      return 'Você errou bastante na última vez';
+    case 'low_accuracy':
+      return 'Seu acerto recente neste assunto está baixo';
+    default:
+      return kind === 'new'
+        ? 'Assunto novo, ainda não visto'
+        : `Revisão programada — última vez há ${days} dias`;
+  }
+}
 
 export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
   const { repository, catalog, activeSet, subjectProgress, account, customSubjects, goal } = deps;
@@ -179,6 +222,9 @@ export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
         recentAttempted,
         daysSinceReview,
         inFocus,
+        reviewCount: progress?.reviewCount ?? 0,
+        questionsAttempted: progress?.questionsAttempted ?? 0,
+        lastBlockCorrect: recentScores.at(-1) ?? null,
       });
     }
 
@@ -199,6 +245,7 @@ export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
   ): DayPlanView {
     const itemViews: PlanItemView[] = items.map((item) => {
       const factors = (item.factors ?? {}) as Partial<StoredPlanFactors>;
+      const kind = factors.kind ?? ((factors.daysSinceReview ?? 0) > 0 ? 'review' : 'new');
       return {
         id: item.id,
         subjectId: item.subjectId,
@@ -209,6 +256,9 @@ export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
         priority: factors.priority ?? 0,
         effectiveAccuracy: factors.effectiveAccuracy ?? 0,
         daysSinceReview: factors.daysSinceReview ?? 0,
+        kind,
+        whyToday: whyTodayText(factors, kind),
+        nextReviewInDays: factors.nextReviewInDays ?? 7,
       };
     });
 
@@ -220,8 +270,24 @@ export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
       .filter((item) => item.status === 'pending')
       .reduce((sum, item) => sum + item.blocks, 0);
     const complete = itemViews.every((item) => item.status !== 'pending');
+    const questionsOf = (kind: 'new' | 'review', status?: PlanItemStatus) =>
+      itemViews
+        .filter((item) => item.kind === kind && (status === undefined || item.status === status))
+        .reduce((sum, item) => sum + item.blocks * BLOCK_SIZE, 0);
 
-    return { planId, logicalDay, items: itemViews, totalBlocks, doneBlocks, pendingBlocks, complete };
+    return {
+      planId,
+      logicalDay,
+      items: itemViews,
+      totalBlocks,
+      doneBlocks,
+      pendingBlocks,
+      complete,
+      newQuestions: questionsOf('new'),
+      reviewQuestions: questionsOf('review'),
+      newDoneQuestions: questionsOf('new', 'done'),
+      reviewDoneQuestions: questionsOf('review', 'done'),
+    };
   }
 
   async function openDay(userId: string, logicalDay: string): Promise<DayPlanView> {
@@ -260,6 +326,12 @@ export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
                   priority: item.priority,
                   effectiveAccuracy: item.effectiveAccuracy,
                   daysSinceReview: item.daysSinceReview,
+                  kind: item.kind,
+                  reason: item.reason,
+                  overdueDays: item.overdueDays,
+                  nextReviewInDays: item.nextReviewInDays,
+                  incidence: item.incidence,
+                  incidenceSource: item.incidenceSource,
                 } satisfies StoredPlanFactors,
               })),
             );
@@ -290,6 +362,12 @@ export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
               priority: item.priority,
               effectiveAccuracy: item.effectiveAccuracy,
               daysSinceReview: item.daysSinceReview,
+              kind: item.kind,
+              reason: item.reason,
+              overdueDays: item.overdueDays,
+              nextReviewInDays: item.nextReviewInDays,
+                  incidence: item.incidence,
+                  incidenceSource: item.incidenceSource,
             } satisfies StoredPlanFactors,
           })),
         );
@@ -325,6 +403,12 @@ export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
             priority: item.priority,
             effectiveAccuracy: item.effectiveAccuracy,
             daysSinceReview: item.daysSinceReview,
+            kind: item.kind,
+            reason: item.reason,
+            overdueDays: item.overdueDays,
+            nextReviewInDays: item.nextReviewInDays,
+                  incidence: item.incidence,
+                  incidenceSource: item.incidenceSource,
           } satisfies StoredPlanFactors,
         })),
       );
@@ -382,6 +466,8 @@ export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
       const lastDay = progress?.lastReviewDay ?? null;
       const daysSinceReview = lastDay ? Math.max(0, differenceInDays(lastDay, logicalDay)) : 0;
 
+      const studied =
+        (progress?.reviewCount ?? 0) > 0 || (progress?.questionsAttempted ?? 0) > 0;
       const factors: StoredPlanFactors = {
         importance: 0,
         deficit: 0,
@@ -390,6 +476,10 @@ export function createDayPlanService(deps: DayPlanServiceDeps): DayPlanService {
         priority: 0,
         effectiveAccuracy,
         daysSinceReview,
+        kind: studied ? 'review' : 'new',
+        reason: studied ? 'scheduled_review' : 'new_subject',
+        overdueDays: 0,
+        nextReviewInDays: 7,
       };
 
       await repository.insertItems([

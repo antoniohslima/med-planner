@@ -48,6 +48,8 @@ export const preferences = pgTable('preferences', {
   dailyGoal: integer('daily_goal').notNull().default(30),
   focusAreas: text('focus_areas').array(),
   journeyStage: text('journey_stage'),
+  reminderEnabled: boolean('reminder_enabled').notNull().default(false),
+  reminderTime: text('reminder_time'),
 });
 
 export const catalogVersion = pgTable('catalog_version', {
@@ -123,6 +125,9 @@ export const subjectProgress = pgTable(
     recentScores: integer('recent_scores').array(),
     lastReviewDay: date('last_review_day'),
     reviewCount: integer('review_count'),
+    questionsAttempted: integer('questions_attempted').notNull().default(0),
+    questionsCorrect: integer('questions_correct').notNull().default(0),
+    nextReviewDay: date('next_review_day'),
   },
   (table) => [primaryKey({ columns: [table.userId, table.subjectId] })],
 );
@@ -199,6 +204,7 @@ export const studyGoal = pgTable('study_goal', {
   specialty: text('specialty'),
   institutions: jsonb('institutions').notNull().default([]),
   boards: text('boards').array(),
+  examDate: date('exam_date'),
   configured: boolean('configured').notNull().default(false),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
@@ -225,5 +231,103 @@ export const customSubject = pgTable(
       foreignColumns: [catalogNode.id, catalogNode.catalogVersion],
       name: 'custom_subject_parent_fk',
     }),
+  ],
+);
+
+export const question = pgTable(
+  'question',
+  {
+    id: text('id').primaryKey(),
+    subjectId: text('subject_id').notNull(),
+    statement: text('statement').notNull(),
+    alternatives: jsonb('alternatives').$type<string[]>().notNull(),
+    correctAlternative: integer('correct_alternative').notNull(),
+    institution: text('institution').notNull(),
+    board: text('board'),
+    year: integer('year'),
+    examType: text('exam_type').$type<'R1' | 'R+'>().notNull().default('R1'),
+    status: text('status')
+      .$type<'valid' | 'annulled' | 'outdated' | 'problematic'>()
+      .notNull()
+      .default('valid'),
+    comment: text('comment'),
+    source: text('source').$type<'example' | 'imported'>().notNull().default('imported'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [
+    index('question_subject_id_idx').on(table.subjectId),
+    index('question_status_idx').on(table.status),
+    check(
+      'question_correct_alternative_range',
+      sql`${table.correctAlternative} between 0 and 4`,
+    ),
+  ],
+);
+
+export const questionSession = pgTable(
+  'question_session',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    filters: jsonb('filters').notNull().default({}),
+    totalQuestions: integer('total_questions').notNull(),
+    status: text('status').$type<'in_progress' | 'finished'>().notNull().default('in_progress'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    finishedAt: timestamp('finished_at'),
+  },
+  (table) => [index('question_session_user_id_idx').on(table.userId)],
+);
+
+export const questionSessionItem = pgTable(
+  'question_session_item',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    sessionId: uuid('session_id')
+      .notNull()
+      .references(() => questionSession.id, { onDelete: 'cascade' }),
+    questionId: text('question_id')
+      .notNull()
+      .references(() => question.id),
+    position: integer('position').notNull(),
+  },
+  (table) => [
+    unique('question_session_item_session_position_unique').on(table.sessionId, table.position),
+    unique('question_session_item_session_question_unique').on(table.sessionId, table.questionId),
+  ],
+);
+
+export const questionAttempt = pgTable(
+  'question_attempt',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    sessionId: uuid('session_id').references(() => questionSession.id, {
+      onDelete: 'cascade',
+    }),
+    questionId: text('question_id')
+      .notNull()
+      .references(() => question.id),
+    subjectId: text('subject_id').notNull(),
+    chosenAlternative: integer('chosen_alternative').notNull(),
+    correct: boolean('correct').notNull(),
+    metacognition: text('metacognition').$type<
+      'confident_correct' | 'lucky_correct' | 'concept_error' | 'distraction_error'
+    >(),
+    logicalDay: date('logical_day').notNull(),
+    nextReviewDay: date('next_review_day'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [
+    unique('question_attempt_session_question_unique').on(table.sessionId, table.questionId),
+    index('question_attempt_user_id_idx').on(table.userId),
+    index('question_attempt_subject_id_idx').on(table.subjectId),
+    check(
+      'question_attempt_chosen_alternative_range',
+      sql`${table.chosenAlternative} between 0 and 4`,
+    ),
   ],
 );

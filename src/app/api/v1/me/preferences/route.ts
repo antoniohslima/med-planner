@@ -13,6 +13,12 @@ const updatePreferencesSchema = z
     focus_areas: z.array(z.string().min(1)).optional(),
     journey_stage: z.string().min(1).optional(),
     timezone: z.string().min(1).optional(),
+    reminder_enabled: z.boolean().optional(),
+    reminder_time: z
+      .string()
+      .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+      .nullable()
+      .optional(),
   })
   .refine((value) => Object.keys(value).length > 0, {
     message: 'at least one preference field is required',
@@ -30,6 +36,8 @@ export const PATCH = withAuth(async (request, user) => {
     focusAreas: input.focus_areas,
     journeyStage: input.journey_stage,
     timezone: input.timezone,
+    reminderEnabled: input.reminder_enabled,
+    reminderTime: input.reminder_time,
   });
 
   return createSuccessResponse({ preferences });

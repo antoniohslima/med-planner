@@ -10,6 +10,7 @@ import type {
 import { calculatePriority, isMandatory } from "./calculate-priority";
 import { calculateEffectiveAccuracy } from "./effective-accuracy";
 import { ENGINE_VERSION } from "./version";
+import { explainPlanItem } from "./plan-explanation";
 
 /** A study block is five questions on one subject. */
 export const BLOCK_SIZE = 5;
@@ -22,6 +23,7 @@ export const MIN_DISTINCT_SUBJECTS = 4;
 
 /** A subject enriched with everything the allocator and PlanItem need. */
 type ScoredSubject = {
+  subject: SubjectSnapshot;
   subjectId: SubjectId;
   inFocus: boolean;
   mandatory: boolean;
@@ -46,6 +48,7 @@ function compareScored(a: ScoredSubject, b: ScoredSubject): number {
 function scoreSubject(subject: SubjectSnapshot): ScoredSubject {
   const { priority, factors } = calculatePriority(subject);
   return {
+    subject,
     subjectId: subject.subjectId,
     inFocus: subject.inFocus,
     mandatory: isMandatory(subject),
@@ -167,15 +170,24 @@ export function composePlan(snapshot: Snapshot): GeneratedPlan {
 
   const items: PlanItem[] = ordered
     .filter((subject) => allocation.has(subject.subjectId))
-    .map((subject) => ({
+    .map((subject) => {
+      const explanation = explainPlanItem(subject.subject);
+      return {
       subjectId: subject.subjectId,
       blocks: allocation.get(subject.subjectId)!,
+      kind: explanation.kind,
+      reason: explanation.reason,
+      overdueDays: explanation.overdueDays,
+      nextReviewInDays: explanation.nextReviewInDays,
+      incidence: subject.subject.incidence,
+      incidenceSource: subject.subject.incidenceSource,
       origin: subject.mandatory ? "mandatory" : "priority",
       priority: subject.priority,
       factors: subject.factors,
       effectiveAccuracy: subject.effectiveAccuracy,
       daysSinceReview: subject.daysSinceReview,
-    }));
+      };
+    });
 
   const constraintsApplied: AppliedConstraint[] = [];
   if (minimumWasBinding) constraintsApplied.push("minimum_4_subjects");

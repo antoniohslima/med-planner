@@ -11,7 +11,12 @@ export type SubjectSnapshot = {
   recentAttempted: number;
   daysSinceReview: number;
   inFocus: boolean;
+  reviewCount?: number;
+  questionsAttempted?: number;
+  lastBlockCorrect?: number | null;
 };
+
+export type PlanItemKind = "new" | "review";
 
 export type Snapshot = {
   snapshotVersion: number;
@@ -31,6 +36,12 @@ export type PriorityFactors = {
 export type PlanItem = {
   subjectId: SubjectId;
   blocks: number;
+  kind: PlanItemKind;
+  reason: string;
+  overdueDays: number;
+  nextReviewInDays: number;
+  incidence: number;
+  incidenceSource?: 'board' | 'general';
   origin: "priority" | "mandatory";
   priority: number;
   factors: PriorityFactors;

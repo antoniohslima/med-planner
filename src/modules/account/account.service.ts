@@ -70,6 +70,11 @@ export function createAccountService(repository: AccountRepository): AccountServ
         dailyGoal: clampDailyGoal(input.dailyGoal ?? existing?.dailyGoal ?? DEFAULT_DAILY_GOAL),
         focusAreas: input.focusAreas ?? existing?.focusAreas ?? [],
         journeyStage: input.journeyStage ?? existing?.journeyStage ?? null,
+        reminderEnabled: input.reminderEnabled ?? existing?.reminderEnabled ?? false,
+        reminderTime:
+          input.reminderTime !== undefined
+            ? input.reminderTime
+            : (existing?.reminderTime ?? null),
       };
       await repository.upsertPreferences(userId, merged);
       return { userId, ...merged };

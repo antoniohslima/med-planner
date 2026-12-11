@@ -45,6 +45,13 @@ interface Overview {
   dailyGoalBlocks: number;
   estimatedCycleDays: number;
   alerts: string[];
+  coverage: {
+    highIncidenceTotal: number;
+    highIncidenceStudied: number;
+    percent: number;
+    examDate: string | null;
+    daysToExam: number | null;
+  };
 }
 
 interface DayHistory {
@@ -134,6 +141,39 @@ export default function ProgressPage() {
               <b className="tnum">{data.dailyGoalBlocks}</b> blocos/dia — um ciclo completo leva cerca de{' '}
               <b className="tnum">{data.estimatedCycleDays}</b> dias.
             </p>
+          </Card>
+
+          <Card className="flex flex-col gap-3 p-5">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-sm font-semibold">Cobertura de alta incidência</span>
+              <span className="tnum text-xl font-bold">{data.coverage.percent}%</span>
+            </div>
+            <div className="h-[7px] overflow-hidden rounded-full bg-[var(--canvas)]">
+              <div
+                className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-[var(--duration-slow)]"
+                style={{ width: `${data.coverage.percent}%` }}
+              />
+            </div>
+            <p className="tnum text-[0.8125rem] leading-relaxed text-[var(--muted)]">
+              {data.coverage.highIncidenceStudied} de {data.coverage.highIncidenceTotal}{' '}
+              assuntos de alta incidência para as suas bancas já estudados ou revisados.
+            </p>
+            {data.coverage.examDate && data.coverage.daysToExam !== null && (
+              <p className="tnum text-[0.8125rem] font-medium">
+                {data.coverage.daysToExam >= 0
+                  ? `Faltam ${data.coverage.daysToExam} ${data.coverage.daysToExam === 1 ? 'dia' : 'dias'} para a prova`
+                  : 'A data da prova já passou — atualize em Minha meta'}
+              </p>
+            )}
+            {!data.coverage.examDate && (
+              <p className="text-[0.8125rem] text-[var(--muted)]">
+                Informe a data da prova em{' '}
+                <Link href="/meta" className="font-semibold text-[var(--accent-text)]">
+                  Minha meta
+                </Link>{' '}
+                para ver a contagem regressiva.
+              </p>
+            )}
           </Card>
 
           {data.alerts.length > 0 && (

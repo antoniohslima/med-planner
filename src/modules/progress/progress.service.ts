@@ -42,12 +42,21 @@ export interface AreaProgressView {
   subjects: SubjectProgressView[];
 }
 
+export interface CoverageView {
+  highIncidenceTotal: number;
+  highIncidenceStudied: number;
+  percent: number;
+  examDate: string | null;
+  daysToExam: number | null;
+}
+
 export interface ProgressOverview {
   areas: AreaProgressView[];
   totalActiveSubjects: number;
   dailyGoalBlocks: number;
   estimatedCycleDays: number;
   alerts: string[];
+  coverage: CoverageView;
 }
 
 export interface ProgressServiceDeps {
@@ -93,6 +102,13 @@ export function createProgressService(deps: ProgressServiceDeps): ProgressServic
         dailyGoalBlocks,
         estimatedCycleDays: 0,
         alerts: [],
+        coverage: {
+          highIncidenceTotal: 0,
+          highIncidenceStudied: 0,
+          percent: 0,
+          examDate: null,
+          daysToExam: null,
+        },
       };
       if (version === null) return emptyOverview;
 
@@ -112,10 +128,33 @@ export function createProgressService(deps: ProgressServiceDeps): ProgressServic
         labels.set(custom.subjectId, custom.name);
       }
 
+      const highIncidenceIds = catalogSubjects
+        .filter(
+          (subject) =>
+            resolveEffectiveIncidence(subject.subjectId, subject.incidence, goalBoards)
+              .incidence >= 3,
+        )
+        .map((subject) => subject.subjectId);
+      const coverageRows = await deps.subjectProgress.getForSubjects(userId, highIncidenceIds);
+      const highIncidenceStudied = coverageRows.filter(
+        (row) => row.reviewCount > 0 || row.questionsAttempted > 0,
+      ).length;
+      const examDate = studyGoal?.examDate ?? null;
+      const coverage: CoverageView = {
+        highIncidenceTotal: highIncidenceIds.length,
+        highIncidenceStudied,
+        percent:
+          highIncidenceIds.length > 0
+            ? Math.round((highIncidenceStudied / highIncidenceIds.length) * 100)
+            : 0,
+        examDate,
+        daysToExam: examDate === null ? null : differenceInDays(today, examDate),
+      };
+
       const activeSubjectIds = activeEntries
         .map((entry) => entry.subjectId)
         .filter((id) => catalogById.has(id));
-      if (activeSubjectIds.length === 0) return emptyOverview;
+      if (activeSubjectIds.length === 0) return { ...emptyOverview, coverage };
 
       const progressRows = await deps.subjectProgress.getForSubjects(userId, activeSubjectIds);
       const progressById = new Map(progressRows.map((row) => [row.subjectId, row]));
@@ -211,7 +250,8 @@ export function createProgressService(deps: ProgressServiceDeps): ProgressServic
       const totalActiveSubjects = activeSubjectIds.length;
       const estimatedCycleDays = Math.ceil(totalActiveSubjects / dailyGoalBlocks);
 
-      return { areas, totalActiveSubjects, dailyGoalBlocks, estimatedCycleDays, alerts };
+
+      return { areas, totalActiveSubjects, dailyGoalBlocks, estimatedCycleDays, alerts, coverage };
     },
   };
 }

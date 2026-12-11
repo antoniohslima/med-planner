@@ -10,6 +10,9 @@ export interface SubjectProgressRow {
   recentScores: number[];
   lastReviewDay: string | null;
   reviewCount: number;
+  questionsAttempted: number;
+  questionsCorrect: number;
+  nextReviewDay: string | null;
 }
 
 export interface SubjectProgressRepository {
@@ -24,6 +27,9 @@ function toRow(row: {
   recentScores: number[] | null;
   lastReviewDay: string | null;
   reviewCount: number | null;
+  questionsAttempted: number | null;
+  questionsCorrect: number | null;
+  nextReviewDay: string | null;
 }): SubjectProgressRow {
   return {
     userId: row.userId,
@@ -31,6 +37,9 @@ function toRow(row: {
     recentScores: row.recentScores ?? [],
     lastReviewDay: row.lastReviewDay,
     reviewCount: row.reviewCount ?? 0,
+    questionsAttempted: row.questionsAttempted ?? 0,
+    questionsCorrect: row.questionsCorrect ?? 0,
+    nextReviewDay: row.nextReviewDay,
   };
 }
 
@@ -65,6 +74,9 @@ export function createSubjectProgressRepository(exec: Executor): SubjectProgress
           recentScores: row.recentScores,
           lastReviewDay: row.lastReviewDay,
           reviewCount: row.reviewCount,
+          questionsAttempted: row.questionsAttempted,
+          questionsCorrect: row.questionsCorrect,
+          nextReviewDay: row.nextReviewDay,
         })
         .onConflictDoUpdate({
           target: [subjectProgress.userId, subjectProgress.subjectId],
@@ -72,6 +84,9 @@ export function createSubjectProgressRepository(exec: Executor): SubjectProgress
             recentScores: row.recentScores,
             lastReviewDay: row.lastReviewDay,
             reviewCount: row.reviewCount,
+            questionsAttempted: row.questionsAttempted,
+            questionsCorrect: row.questionsCorrect,
+            nextReviewDay: row.nextReviewDay,
           },
         });
     },

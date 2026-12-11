@@ -16,6 +16,7 @@ export interface StudyGoalRow {
   specialty: string | null;
   institutions: GoalInstitution[];
   boards: string[];
+  examDate: string | null;
   configured: boolean;
 }
 
@@ -56,6 +57,7 @@ export function createGoalRepository(exec: Executor): GoalRepository {
         specialty: row.specialty,
         institutions: parseInstitutions(row.institutions),
         boards: row.boards ?? [],
+        examDate: row.examDate,
         configured: row.configured,
       };
     },
@@ -68,6 +70,7 @@ export function createGoalRepository(exec: Executor): GoalRepository {
           specialty: input.specialty,
           institutions: input.institutions,
           boards: input.boards,
+          examDate: input.examDate,
           configured: input.configured,
         })
         .onConflictDoUpdate({
@@ -76,6 +79,7 @@ export function createGoalRepository(exec: Executor): GoalRepository {
             specialty: input.specialty,
             institutions: input.institutions,
             boards: input.boards,
+            examDate: input.examDate,
             configured: input.configured,
             updatedAt: new Date(),
           },

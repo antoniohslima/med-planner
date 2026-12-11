@@ -31,11 +31,24 @@ interface PlanItem {
   status: 'pending' | 'done' | 'deferred' | 'discarded';
   effectiveAccuracy: number;
   daysSinceReview: number;
+  kind: 'new' | 'review';
+  whyToday: string;
+  nextReviewInDays: number;
 }
 
 interface DayOpen {
   logicalDay: string;
-  plan: { planId: string; items: PlanItem[]; totalBlocks: number; doneBlocks: number; complete: boolean };
+  plan: {
+    planId: string;
+    items: PlanItem[];
+    totalBlocks: number;
+    doneBlocks: number;
+    complete: boolean;
+    newQuestions: number;
+    reviewQuestions: number;
+    newDoneQuestions: number;
+    reviewDoneQuestions: number;
+  };
   streak: { currentStreak: number; recordStreak: number; freezeStock: number };
 }
 
@@ -175,20 +188,49 @@ export default function DayPlanPage() {
               </div>
             </div>
 
-            <ul className="stagger-children flex flex-col gap-2.5">
-              {visible.map((item, idx) => (
-                <PlanItemCard
-                  key={item.id}
-                  index={idx}
-                  item={item}
-                  active={activeId === item.id}
-                  busy={busy}
-                  onOpen={() => setActiveId(activeId === item.id ? null : item.id)}
-                  onScore={(score) => register(item, score)}
-                  onAction={(action) => itemAction(item.id, action)}
-                />
+            {(
+              [
+                {
+                  kind: 'new' as const,
+                  title: 'Questões novas',
+                  total: plan.newQuestions,
+                  done: plan.newDoneQuestions,
+                },
+                {
+                  kind: 'review' as const,
+                  title: 'Revisões',
+                  total: plan.reviewQuestions,
+                  done: plan.reviewDoneQuestions,
+                },
+              ]
+            )
+              .filter((section) => section.total > 0)
+              .map((section) => (
+                <div key={section.kind} className="flex flex-col gap-2.5">
+                  <div className="flex items-baseline justify-between">
+                    <h3 className="text-sm font-bold tracking-[-0.01em]">{section.title}</h3>
+                    <span className="tnum text-xs text-[var(--muted)]">
+                      {section.done} de {section.total} questões
+                    </span>
+                  </div>
+                  <ul className="stagger-children flex flex-col gap-2.5">
+                    {visible
+                      .filter((item) => item.kind === section.kind)
+                      .map((item, idx) => (
+                        <PlanItemCard
+                          key={item.id}
+                          index={idx}
+                          item={item}
+                          active={activeId === item.id}
+                          busy={busy}
+                          onOpen={() => setActiveId(activeId === item.id ? null : item.id)}
+                          onScore={(score) => register(item, score)}
+                          onAction={(action) => itemAction(item.id, action)}
+                        />
+                      ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
           </div>
 
           {/* Summary rail */}
@@ -246,6 +288,21 @@ function StreakCard({ streak, plan }: { streak: DayOpen['streak']; plan: DayOpen
           animated={pct > 0 && pct < 100}
           aria-label={`Progresso do dia: ${pct}%`}
         />
+      </div>
+
+      <div className="grid grid-cols-2 gap-2 border-t border-[var(--border)] pt-3 text-center">
+        <div className="rounded-[8px] bg-[var(--surface-2)] px-2 py-2">
+          <span className="tnum block text-base font-bold">
+            {plan.newDoneQuestions}/{plan.newQuestions}
+          </span>
+          <span className="text-[0.6875rem] font-medium text-[var(--muted)]">questões novas</span>
+        </div>
+        <div className="rounded-[8px] bg-[var(--surface-2)] px-2 py-2">
+          <span className="tnum block text-base font-bold">
+            {plan.reviewDoneQuestions}/{plan.reviewQuestions}
+          </span>
+          <span className="text-[0.6875rem] font-medium text-[var(--muted)]">revisões</span>
+        </div>
       </div>
 
       {streak.freezeStock > 0 && (
@@ -361,6 +418,10 @@ function PlanItemCard({
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-base font-semibold text-[var(--text)]">{item.subjectName}</span>
+            <span className="mt-0.5 block text-[0.8125rem] text-[var(--muted)]">
+              {item.whyToday} · volta em {item.nextReviewInDays}{' '}
+              {item.nextReviewInDays === 1 ? 'dia' : 'dias'}
+            </span>
             <span className="tnum mt-0.5 flex items-center gap-4 text-[0.8125rem] text-[var(--muted)]">
               <span className="inline-flex items-center gap-1.5">
                 <TargetIcon size={14} /> {accuracyPct}% de acerto

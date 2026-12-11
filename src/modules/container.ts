@@ -28,6 +28,11 @@ import { ensureDayOpen, type DayOpenResult } from './day-plan/ensure-day-open';
 import { createGoalRepository } from './goal/goal.repository';
 import { createGoalService, type GoalService } from './goal/goal.service';
 import { createOnboardingService, type OnboardingService } from './onboarding/onboarding.service';
+import { createQuestionBankRepository } from './question-bank/question-bank.repository';
+import {
+  createQuestionBankService,
+  type QuestionBankService,
+} from './question-bank/question-bank.service';
 import { createProgressService, type ProgressService } from './progress/progress.service';
 import {
   createReconciliationService,
@@ -63,6 +68,7 @@ export interface Services {
   onboarding: OnboardingService;
   customSubject: CustomSubjectService;
   goal: GoalService;
+  questionBank: QuestionBankService;
 }
 
 /** Build every service bound to a single executor (the db or a transaction). */
@@ -107,6 +113,17 @@ export function buildServices(exec: Executor): Services {
     repository: customSubjectRepository,
     catalog,
   });
+  const questionBank = createQuestionBankService({
+    repository: createQuestionBankRepository(exec),
+    catalog,
+    subjectProgress,
+    account,
+    now,
+    logicalDayFor: async (userId) => {
+      const preferences = await account.getEffectivePreferences(userId);
+      return toLogicalDay(new Date(), preferences.timezone);
+    },
+  });
 
   return {
     catalog,
@@ -122,6 +139,7 @@ export function buildServices(exec: Executor): Services {
     onboarding,
     customSubject,
     goal,
+    questionBank,
   };
 }
 

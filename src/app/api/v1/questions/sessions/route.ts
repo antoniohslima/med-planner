@@ -1,0 +1,32 @@
+import { z } from 'zod';
+
+import { createSuccessResponse, validateRequestBody } from '@/lib/api-helpers';
+import { withAuth } from '@/lib/auth';
+import { getServices } from '@/modules/container';
+
+export const runtime = 'nodejs';
+
+const createSessionSchema = z.object({
+  subject_ids: z.array(z.string().min(1)).max(200).default([]),
+  institution: z.string().min(1).nullable().optional(),
+  year: z.number().int().nullable().optional(),
+  include_annulled: z.boolean().default(false),
+  include_outdated: z.boolean().default(false),
+  include_problematic: z.boolean().default(false),
+  quantity: z.number().int().min(1).max(100).default(10),
+});
+
+export const POST = withAuth(async (request, user) => {
+  const body = await request.json().catch(() => null);
+  const input = validateRequestBody(createSessionSchema, body);
+  const session = await getServices().questionBank.createSession(user.userId, {
+    subjectIds: input.subject_ids,
+    institution: input.institution ?? null,
+    year: input.year ?? null,
+    includeAnnulled: input.include_annulled,
+    includeOutdated: input.include_outdated,
+    includeProblematic: input.include_problematic,
+    quantity: input.quantity,
+  });
+  return createSuccessResponse({ session });
+});
