@@ -73,6 +73,13 @@
       "breakpoints": true
     },
     {
+      "idx": 10,
+      "version": "7",
+      "when": 1797016378643,
+      "tag": "0010_password-reset-token",
+      "breakpoints": true
+    },
+    {
       "idx": 11,
       "version": "7",
       "when": 1797022504290,
