@@ -361,17 +361,19 @@ function TotalProgressRing({ questionBank }: { questionBank: QuestionBankProgres
             stroke="var(--canvas)"
             strokeWidth="13"
           />
-          <circle
-            cx="76"
-            cy="76"
-            r={radius}
-            fill="none"
-            stroke="var(--accent)"
-            strokeWidth="13"
-            strokeLinecap="round"
-            strokeDasharray={`${filled} ${circumference}`}
-            className="transition-[stroke-dasharray] duration-[var(--duration-slow)] ease-[var(--ease-out)]"
-          />
+          {filled > 0 && (
+            <circle
+              cx="76"
+              cy="76"
+              r={radius}
+              fill="none"
+              stroke="var(--accent)"
+              strokeWidth="13"
+              strokeLinecap="round"
+              strokeDasharray={`${filled} ${circumference}`}
+              className="transition-[stroke-dasharray] duration-[var(--duration-slow)] ease-[var(--ease-out)]"
+            />
+          )}
         </svg>
         <div className="absolute inset-0 grid place-items-center">
           <BrandHeart />

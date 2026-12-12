@@ -28,7 +28,8 @@ export interface SubjectQuestionCounts {
 
 function percentOf(done: number, total: number): number {
   if (total <= 0) return 0;
-  return Math.min(100, Math.round((done / total) * 100));
+  if (done >= total) return 100;
+  return Math.min(99, Math.round((done / total) * 100));
 }
 
 export function buildAreaQuestionProgress(input: {
