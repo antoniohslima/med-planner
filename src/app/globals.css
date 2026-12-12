@@ -19,6 +19,7 @@
 
   --accent: #f2545b;
   --accent-hover: #d9434b;
+  --accent-strong: #c22e38;
   --accent-contrast: #ffffff;
   --accent-soft: #fff1f0;
   --accent-text: #c22e38;
@@ -104,6 +105,7 @@
   --radius-xl: var(--radius-xl);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 * {
@@ -131,6 +133,10 @@ body {
 }
 
 /* Tabular numerals for streak / accuracy / counts. */
+.font-display {
+  font-family: var(--font-bricolage), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
 .tnum {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
@@ -321,6 +327,7 @@ body {
 [data-accent="sangue"] {
   --accent: #9b2226;
   --accent-hover: #7f1a1e;
+  --accent-strong: #7f1a1e;
   --accent-contrast: #ffffff;
   --accent-soft: #fbf0f0;
   --accent-text: #7f1d21;
@@ -330,6 +337,7 @@ body {
 [data-accent="petroleo"] {
   --accent: #0f5e63;
   --accent-hover: #0b4a4e;
+  --accent-strong: #0b4a4e;
   --accent-contrast: #ffffff;
   --accent-soft: #edf7f7;
   --accent-text: #0b4f54;
@@ -339,6 +347,7 @@ body {
 [data-accent="menta"] {
   --accent: #1e9e6a;
   --accent-hover: #157f55;
+  --accent-strong: #157f55;
   --accent-contrast: #ffffff;
   --accent-soft: #edfbf5;
   --accent-text: #0b6b4f;
@@ -359,6 +368,7 @@ body {
 
   --accent: #ff7a6e;
   --accent-hover: #ff8f84;
+  --accent-strong: #ff7a6e;
   --accent-contrast: #2b0d0f;
   --accent-soft: #2b171a;
   --accent-text: #ffa49b;
@@ -390,6 +400,7 @@ body {
 [data-theme="dark"][data-accent="sangue"] {
   --accent: #d64550;
   --accent-hover: #e05a64;
+  --accent-strong: #e05a64;
   --accent-contrast: #2b0d0f;
   --accent-soft: #2a1216;
   --accent-text: #f08a92;
@@ -399,6 +410,7 @@ body {
 [data-theme="dark"][data-accent="petroleo"] {
   --accent: #2a9d8f;
   --accent-hover: #4db3a6;
+  --accent-strong: #2a9d8f;
   --accent-contrast: #06201e;
   --accent-soft: #0f2a2c;
   --accent-text: #7fd1c0;
@@ -408,6 +420,7 @@ body {
 [data-theme="dark"][data-accent="menta"] {
   --accent: #4ade80;
   --accent-hover: #6ee7a0;
+  --accent-strong: #4ade80;
   --accent-contrast: #062117;
   --accent-soft: #0e2a22;
   --accent-text: #86efac;
@@ -466,4 +479,46 @@ body {
   background: color-mix(in srgb, var(--canvas) 82%, transparent);
   backdrop-filter: blur(2px);
   animation: fade-in var(--duration-fast) var(--ease-out) both;
+}
+
+@keyframes heart-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.13);
+  }
+  28% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.08);
+  }
+  56% {
+    transform: scale(1);
+  }
+}
+
+.heart-pulse {
+  animation: heart-pulse 1s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes ecg-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.ecg-scroll {
+  animation: ecg-scroll 4s linear infinite;
+  will-change: transform;
+}
+
+html {
+  scroll-behavior: smooth;
 }

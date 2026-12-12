@@ -25,7 +25,7 @@ export default function PlanPage() {
           </span>
           <h2 className="font-display mt-2 text-xl font-extrabold">{PLAN.name}</h2>
           <p className="text-sm text-[var(--muted)]">
-            Valor previsto: <strong className="text-[var(--text)]">{PLAN.priceLabel}</strong>{' '}
+            Valor previsto: <strong className="text-[var(--text)]">{PLAN.priceLabel}{PLAN.pricePeriod}</strong>{' '}
             (a definir)
           </p>
         </div>

@@ -25,7 +25,8 @@ function makeQuestion(id: string, overrides: Partial<QuestionRow> = {}): Questio
     statement: 'Paciente com pressão arterial elevada e proteinúria.',
     alternatives: ['Pré-eclâmpsia', 'Eclâmpsia', 'HELLP', 'Hipertensão crônica', 'Nenhuma'],
     correctAlternative: 0,
-    institution: 'SES-PE',
+    process: 'SES-PE',
+    institution: null,
     board: 'IAUPE',
     year: 2025,
     examType: 'R1',
@@ -43,6 +44,7 @@ function makeService() {
     makeQuestion('q2', {
       subjectId: 'ped-a',
       statement: 'Criança com sibilância recorrente.',
+      process: 'FMUSP',
       institution: 'FMUSP',
       board: 'FUVEST',
     }),
@@ -149,13 +151,13 @@ describe('personal notes', () => {
     const annotated = await service.listAnnotatedQuestions('user-1');
     expect(annotated.map((question) => question.id)).toEqual(['q2', 'q1']);
     expect(annotated[0].subjectName).toBe('Asma');
-    expect(annotated[0].institution).toBe('FMUSP');
+    expect(annotated[0].process).toBe('FMUSP');
     expect(annotated[0].notes).toHaveLength(1);
     expect(annotated[0].highlights).toHaveLength(1);
     expect(annotated[0].correctAlternative).toBe(0);
   });
 
-  it('searches annotated questions by note text, subject and institution, ignoring accents', async () => {
+  it('searches annotated questions by note text, subject and process, ignoring accents', async () => {
     const { service } = makeService();
     await service.createNote('user-1', 'q1', 'Lembrar do sulfato de magnésio');
     await service.createNote('user-1', 'q2', 'Revisar GINA');
@@ -260,7 +262,7 @@ describe('question highlights', () => {
     });
     const session = await service.createSession('user-1', {
       subjectIds: [],
-      institution: 'SES-PE',
+      process: 'SES-PE',
       year: null,
       includeAnnulled: false,
       includeOutdated: false,
@@ -273,7 +275,7 @@ describe('question highlights', () => {
 
     const otherSession = await service.createSession('user-2', {
       subjectIds: [],
-      institution: 'SES-PE',
+      process: 'SES-PE',
       year: null,
       includeAnnulled: false,
       includeOutdated: false,

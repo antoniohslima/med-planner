@@ -28,7 +28,8 @@ interface AnnotatedQuestion {
   statement: string;
   alternatives: string[];
   correctAlternative: number;
-  institution: string;
+  process: string | null;
+  institution: string | null;
   board: string | null;
   year: number | null;
   examType: 'R1' | 'R+';
@@ -140,7 +141,7 @@ export default function PersonalNotesPage() {
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Buscar por texto da anotação, assunto ou instituição…"
+          placeholder="Buscar por texto da anotação, assunto ou processo…"
           className="h-11 w-full rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] pl-9 pr-3 text-sm outline-none focus:border-[var(--accent)] focus:shadow-[var(--ring)]"
         />
       </label>
@@ -157,7 +158,7 @@ export default function PersonalNotesPage() {
           </span>
           <p className="max-w-md text-sm leading-relaxed text-[var(--muted)]">
             {search.trim()
-              ? 'Nenhuma anotação combina com essa busca. Tente outra palavra, assunto ou instituição.'
+              ? 'Nenhuma anotação combina com essa busca. Tente outra palavra, assunto ou processo.'
               : 'Durante uma sessão na aba Questões, toque em Anotar e escreva um post-it sobre a questão — a pegadinha, o detalhe que confundiu, o que revisar. Ele fica salvo aqui, junto com a questão.'}
           </p>
         </Card>
@@ -172,9 +173,17 @@ export default function PersonalNotesPage() {
               {question.subjectName}
             </span>
             <span className="text-xs text-[var(--faint)]">
-              {question.institution}
-              {question.board ? ` · ${question.board}` : ''}
-              {question.year ? ` · ${question.year}` : ''} · {question.examType}
+              {question.source === 'example'
+                ? 'Questão de exemplo'
+                : [
+                    question.process,
+                    question.institution !== question.process ? question.institution : null,
+                    question.board,
+                    question.year ? String(question.year) : null,
+                    question.examType,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
               {STATUS_LABEL[question.status] ? ` · ${STATUS_LABEL[question.status]}` : ''}
               {question.source === 'example' ? ' · questão de exemplo' : ''}
             </span>

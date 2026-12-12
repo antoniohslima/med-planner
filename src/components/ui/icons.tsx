@@ -354,3 +354,18 @@ export const RotateCcwIcon = (p: IconProps) => (
     <path d="M3 4v5h5" />
   </Icon>
 );
+
+export const SettingsIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="3.2" />
+    <path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8" />
+  </Icon>
+);
+
+export const GamepadIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M7.5 8h9a5 5 0 0 1 4.9 6l-.7 2.6a2.4 2.4 0 0 1-4.1 1.2L15 16H9l-1.6 1.8a2.4 2.4 0 0 1-4.1-1.2L2.6 14a5 5 0 0 1 4.9-6Z" />
+    <path d="M7.5 11v3M6 12.5h3" />
+    <path d="M16.2 11.2v.01M18.2 13.6v.01" />
+  </Icon>
+);

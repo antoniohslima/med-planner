@@ -16,8 +16,9 @@ const bricolage = Bricolage_Grotesque({
 });
 
 export const metadata: Metadata = {
-  title: "Pulso",
-  description: "Plano de estudos adaptativo com repetição espaçada para provas médicas",
+  title: "Pulso — Questões certas, na hora certa",
+  description:
+    "Questões organizadas pela incidência da sua banca, com revisão espaçada automática para a residência médica.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -229,3 +229,7 @@ export function resetProgress(
 ): Promise<ResetCounts> {
   return getDatabase().transaction((tx) => buildServices(tx).settings.resetProgress(userId, input));
 }
+
+export function resetPassword(token: string, password: string): Promise<boolean> {
+  return getDatabase().transaction((tx) => buildServices(tx).auth.resetPassword(token, password));
+}

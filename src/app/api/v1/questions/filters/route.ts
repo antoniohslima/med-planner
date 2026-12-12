@@ -7,6 +7,7 @@ import { getServices } from '@/modules/container';
 export const runtime = 'nodejs';
 
 const filtersQuerySchema = z.object({
+  process: z.string().min(1).nullable().optional(),
   institution: z.string().min(1).nullable().optional(),
   year: z.coerce.number().int().nullable().optional(),
   include_annulled: z
@@ -27,7 +28,7 @@ export const GET = withAuth(async (request, user) => {
   const query = Object.fromEntries(new URL(request.url).searchParams.entries());
   const input = validateRequestBody(filtersQuerySchema, query);
   const filters = await getServices().questionBank.getFilters(user.userId, {
-    institution: input.institution ?? null,
+    process: input.process ?? input.institution ?? null,
     year: input.year ?? null,
     includeAnnulled: input.include_annulled ?? false,
     includeOutdated: input.include_outdated ?? false,

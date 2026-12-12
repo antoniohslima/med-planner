@@ -14,6 +14,9 @@ export const GET = withAuth(async (_request, user) => {
 
 const createSessionSchema = z.object({
   subject_ids: z.array(z.string().min(1)).max(200).default([]),
+  name: z.string().max(80).nullable().optional(),
+  order: z.enum(['random', 'sequential']).default('random'),
+  process: z.string().min(1).nullable().optional(),
   institution: z.string().min(1).nullable().optional(),
   year: z.number().int().nullable().optional(),
   include_annulled: z.boolean().default(false),
@@ -29,7 +32,9 @@ export const POST = withAuth(async (request, user) => {
   try {
     const session = await getServices().questionBank.createSession(user.userId, {
       subjectIds: input.subject_ids,
-      institution: input.institution ?? null,
+      name: input.name ?? null,
+      order: input.order,
+      process: input.process ?? input.institution ?? null,
       year: input.year ?? null,
       includeAnnulled: input.include_annulled,
       includeOutdated: input.include_outdated,

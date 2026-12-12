@@ -21,9 +21,12 @@ export interface AuthService {
   login(input: { email: string; password: string }): Promise<AuthResult | null>;
   authenticate(token: string): Promise<{ userId: string; email: string } | null>;
   logout(token: string): Promise<void>;
+  requestPasswordReset(email: string): Promise<{ email: string; token: string } | null>;
+  resetPassword(token: string, password: string): Promise<boolean>;
 }
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
 
 export function hashSessionToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
@@ -84,6 +87,27 @@ export function createAuthService(
 
     async logout(token) {
       await repository.deleteSession(hashSessionToken(token));
+    },
+
+    async requestPasswordReset(email) {
+      const normalizedEmail = email.trim().toLowerCase();
+      const found = await repository.findUserByEmail(normalizedEmail);
+      if (!found) return null;
+      const token = randomBytes(32).toString('base64url');
+      const expiresAt = new Date(now().getTime() + PASSWORD_RESET_TTL_MS);
+      await repository.createPasswordResetToken(found.id, hashToken(token), expiresAt);
+      return { email: found.email, token };
+    },
+
+    async resetPassword(token, password) {
+      const usedAt = now();
+      const userId = await repository.consumePasswordResetToken(hashToken(token), usedAt);
+      if (!userId) return false;
+      const passwordHash = await hashPassword(password);
+      await repository.updateUserPassword(userId, passwordHash);
+      await repository.invalidateUserPasswordResetTokens(userId, usedAt);
+      await repository.deleteUserSessions(userId);
+      return true;
     },
   };
 }

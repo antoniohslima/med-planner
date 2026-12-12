@@ -1,7 +1,7 @@
-import { eq } from 'drizzle-orm';
+import { and, eq, gt, isNull } from 'drizzle-orm';
 
 import type { Executor } from '@/db/client';
-import { session, user } from '@/db/schema';
+import { passwordResetToken, session, user } from '@/db/schema';
 
 export interface AuthUserRow {
   id: string;
@@ -21,6 +21,15 @@ export interface AuthRepository {
   createSession(userId: string, tokenHash: string, expiresAt: Date): Promise<void>;
   findSession(tokenHash: string): Promise<AuthSessionRow | null>;
   deleteSession(tokenHash: string): Promise<void>;
+  deleteUserSessions(userId: string): Promise<void>;
+  updateUserPassword(userId: string, passwordHash: string): Promise<void>;
+  createPasswordResetToken(
+    userId: string,
+    tokenHash: string,
+    expiresAt: Date,
+  ): Promise<void>;
+  consumePasswordResetToken(tokenHash: string, usedAt: Date): Promise<string | null>;
+  invalidateUserPasswordResetTokens(userId: string, usedAt: Date): Promise<void>;
 }
 
 export function createAuthRepository(exec: Executor): AuthRepository {
@@ -62,6 +71,40 @@ export function createAuthRepository(exec: Executor): AuthRepository {
 
     async deleteSession(tokenHash) {
       await exec.delete(session).where(eq(session.tokenHash, tokenHash));
+    },
+
+    async deleteUserSessions(userId) {
+      await exec.delete(session).where(eq(session.userId, userId));
+    },
+
+    async updateUserPassword(userId, passwordHash) {
+      await exec.update(user).set({ passwordHash }).where(eq(user.id, userId));
+    },
+
+    async createPasswordResetToken(userId, tokenHash, expiresAt) {
+      await exec.insert(passwordResetToken).values({ userId, tokenHash, expiresAt });
+    },
+
+    async consumePasswordResetToken(tokenHash, usedAt) {
+      const rows = await exec
+        .update(passwordResetToken)
+        .set({ usedAt })
+        .where(
+          and(
+            eq(passwordResetToken.tokenHash, tokenHash),
+            isNull(passwordResetToken.usedAt),
+            gt(passwordResetToken.expiresAt, usedAt),
+          ),
+        )
+        .returning({ userId: passwordResetToken.userId });
+      return rows[0]?.userId ?? null;
+    },
+
+    async invalidateUserPasswordResetTokens(userId, usedAt) {
+      await exec
+        .update(passwordResetToken)
+        .set({ usedAt })
+        .where(and(eq(passwordResetToken.userId, userId), isNull(passwordResetToken.usedAt)));
     },
   };
 }

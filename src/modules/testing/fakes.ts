@@ -284,6 +284,7 @@ export function makeFakeQuestionBankRepository(): FakeQuestionBankRepository {
         id: nextId('session'),
         userId,
         filters,
+        name: options?.name ?? null,
         kind: options?.kind ?? 'manual',
         logicalDay: options?.logicalDay ?? null,
         dayPlanId: options?.dayPlanId ?? null,

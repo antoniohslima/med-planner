@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   availableQuestionsForMode,
   composeGuidedDaySelection,
+  orderSessionQuestionIds,
   selectManualQuestionIds,
   subjectQuestionAvailability,
   type QuestionAttemptHistory,
@@ -295,5 +296,40 @@ describe('guided day selection', () => {
     });
 
     expect(selection.questionIds).toEqual(['valid']);
+  });
+});
+
+
+describe('orderSessionQuestionIds', () => {
+  const subjectIdByQuestionId = new Map([
+    ['m1', 'meningite'],
+    ['p1', 'pneumonia'],
+    ['m2', 'meningite'],
+    ['p2', 'pneumonia'],
+    ['a1', 'asma'],
+  ]);
+  const questionIds = ['m1', 'p1', 'm2', 'p2', 'a1'];
+
+  it('groups subjects in the chosen order in sequential mode', () => {
+    expect(
+      orderSessionQuestionIds({
+        questionIds,
+        subjectIdByQuestionId,
+        subjectOrder: ['pneumonia', 'meningite'],
+        order: 'sequential',
+      }),
+    ).toEqual(['p1', 'p2', 'm1', 'm2', 'a1']);
+  });
+
+  it('keeps every question exactly once in random mode', () => {
+    const ordered = orderSessionQuestionIds({
+      questionIds,
+      subjectIdByQuestionId,
+      subjectOrder: [],
+      order: 'random',
+      random: () => 0,
+    });
+    expect([...ordered].sort()).toEqual([...questionIds].sort());
+    expect(ordered).not.toEqual(questionIds);
   });
 });
