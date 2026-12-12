@@ -5,8 +5,9 @@ Importa o dataset coletado (`questoes.jsonl`, 3.140 questões MC classificadas) 
 **Não é liberação para alunos**: avaliação jurídica pendente.
 
 ## Travas
-- Sem `--apply`, o script é dry-run e não grava nada (sem `DATABASE_URL`, usa `catalog/tree.json`).
-- Gravar exige `ACERVO_TESTE=1` + `DATABASE_URL` do banco de **teste**.
+- Sem `--apply`, o script é dry-run e não grava nada (sem `ACERVO_TEST_DATABASE_URL`, usa `catalog/tree.json`).
+- Gravar exige `ACERVO_TESTE=1` + `ACERVO_TEST_DATABASE_URL` do banco de **teste**. `DATABASE_URL` é
+  ignorada de propósito (é a de produção em `.env.local`, Vercel e CI), e o script recusa rodar na Vercel/CI.
 - Idempotente: id `acervo:<id do dataset>` com `onConflictDoNothing`; rodar de novo não duplica e
   completa o que faltava (ex.: Preventiva após o catálogo ganhar a 5ª área).
 
@@ -15,7 +16,7 @@ Importa o dataset coletado (`questoes.jsonl`, 3.140 questões MC classificadas) 
    nesta ordem; rodar `npm run db:migrate` e `npm run publish:catalog`.
 2. Copiar o `questoes.jsonl` para a máquina/ambiente de teste.
 3. Dry-run: `npm run import:acervo -- --file=/caminho/questoes.jsonl`
-4. Gravar: `ACERVO_TESTE=1 DATABASE_URL=<teste> npm run import:acervo -- --apply --file=/caminho/questoes.jsonl`
+4. Gravar: `ACERVO_TESTE=1 ACERVO_TEST_DATABASE_URL=<teste> npm run import:acervo -- --apply --file=/caminho/questoes.jsonl`
 5. Conferir o relatório impresso contra o relatório da coleta (por processo/ano, anuladas,
    ocultas por imagem, sem vínculo, contagens por área).
 
@@ -29,8 +30,8 @@ Importa o dataset coletado (`questoes.jsonl`, 3.140 questões MC classificadas) 
 - Resposta curta da UNICAMP (540) fica fora desta importação.
 
 ## Desfazer
-`ACERVO_TESTE=1 DATABASE_URL=<teste> npm run import:acervo -- --undo`
-Remove questões `acervo:%` sem tentativas registradas.
+`ACERVO_TESTE=1 ACERVO_TEST_DATABASE_URL=<teste> npm run import:acervo -- --undo`
+Remove questões `acervo:%` sem tentativas, itens de sessão, notas ou marcações.
 
 ## Falta para produção
 Avaliação jurídica, recortes das 319 questões com imagem, gabarito comentado, gabaritos

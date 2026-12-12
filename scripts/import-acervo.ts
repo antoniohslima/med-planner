@@ -6,9 +6,11 @@ import { desc, eq, sql } from 'drizzle-orm';
 import { getDatabase } from '../src/db/client';
 import { catalogNode, catalogVersion, question } from '../src/db/schema';
 import {
+  parseAcervoDataset,
   planImport,
-  type AcervoQuestion,
 } from '../src/modules/question-bank/acervo-import';
+
+const INSERT_CHUNK_SIZE = 500;
 
 const args = process.argv.slice(2);
 const apply = args.includes('--apply');
@@ -18,37 +20,60 @@ const datasetPath = path.resolve(
   fileArg ? fileArg.slice('--file='.length) : 'acervo/questoes.jsonl',
 );
 
+const testDatabaseUrl = process.env.ACERVO_TEST_DATABASE_URL;
+if (testDatabaseUrl) {
+  process.env.DATABASE_URL = testDatabaseUrl;
+} else {
+  delete process.env.DATABASE_URL;
+}
+
+function describeDatabaseTarget(url: string): string {
+  try {
+    const parsed = new URL(url);
+    return `${parsed.username}@${parsed.host}${parsed.pathname}`;
+  } catch {
+    return 'URL inválida';
+  }
+}
+
 function requireTestEnvironment(): void {
+  if (process.env.VERCEL || process.env.CI) {
+    throw new Error('Trava de teste: a importação do acervo não roda na Vercel nem no CI.');
+  }
   if (process.env.ACERVO_TESTE !== '1') {
     throw new Error(
       'Trava de teste: defina ACERVO_TESTE=1 para gravar. Sem a flag, rode só o dry-run.',
     );
   }
-  if (!process.env.DATABASE_URL) {
-    throw new Error('DATABASE_URL é obrigatória (banco de teste).');
+  if (!testDatabaseUrl) {
+    throw new Error(
+      'ACERVO_TEST_DATABASE_URL é obrigatória (banco de teste). DATABASE_URL é ignorada de propósito.',
+    );
   }
+  console.log(`Banco alvo (teste): ${describeDatabaseTarget(testDatabaseUrl)}`);
 }
 
 async function main(): Promise<void> {
+  if (apply || undo) requireTestEnvironment();
 
   if (undo) {
-    requireTestEnvironment();
     const db = getDatabase();
     const removed = await db
       .delete(question)
       .where(
-        sql`${question.id} like 'acervo:%' and not exists (select 1 from question_attempt where question_attempt.question_id = ${question.id})`,
+        sql`${question.id} like 'acervo:%'
+          and not exists (select 1 from question_attempt where question_attempt.question_id = ${question.id})
+          and not exists (select 1 from question_session_item where question_session_item.question_id = ${question.id})
+          and not exists (select 1 from question_note where question_note.question_id = ${question.id})
+          and not exists (select 1 from question_highlight where question_highlight.question_id = ${question.id})`,
       )
       .returning({ id: question.id });
-    console.log(`Desfeito: ${removed.length} questões do acervo removidas (sem tentativas).`);
+    console.log(`Desfeito: ${removed.length} questões do acervo removidas (sem tentativas, sessões, notas ou marcações).`);
     return;
   }
 
   const raw = await readFile(datasetPath, 'utf8');
-  const questions = raw
-    .split('\n')
-    .filter(Boolean)
-    .map((line) => JSON.parse(line) as AcervoQuestion);
+  const questions = parseAcervoDataset(raw);
 
   let nodes: { id: string; parentId: string | null; name: string | null }[];
   if (process.env.DATABASE_URL) {
@@ -72,9 +97,9 @@ async function main(): Promise<void> {
       parentId: node.parent_id,
       name: node.name,
     }));
-    console.log('Dry-run sem DATABASE_URL: usando catalog/tree.json como referência da árvore.');
+    console.log('Dry-run sem ACERVO_TEST_DATABASE_URL: usando catalog/tree.json como referência da árvore.');
   } else {
-    throw new Error('DATABASE_URL é obrigatória para gravar (banco de teste).');
+    throw new Error('ACERVO_TEST_DATABASE_URL é obrigatória para gravar (banco de teste).');
   }
 
   const plan = planImport(questions, nodes);
@@ -91,22 +116,23 @@ async function main(): Promise<void> {
   }
 
   if (!apply) {
-    console.log('Dry-run: nada gravado. Para gravar em teste: ACERVO_TESTE=1 npm run import:acervo -- --apply');
+    console.log('Dry-run: nada gravado. Para gravar em teste: ACERVO_TESTE=1 ACERVO_TEST_DATABASE_URL=<teste> npm run import:acervo -- --apply');
     return;
   }
 
-  requireTestEnvironment();
-  const db = getDatabase();
-  let inserted = 0;
-  for (let i = 0; i < plan.rows.length; i += 500) {
-    const batch = plan.rows.slice(i, i + 500);
-    const result = await db
-      .insert(question)
-      .values(batch)
-      .onConflictDoNothing({ target: question.id })
-      .returning({ id: question.id });
-    inserted += result.length;
-  }
+  const inserted = await getDatabase().transaction(async (transaction) => {
+    let insertedCount = 0;
+    for (let offset = 0; offset < plan.rows.length; offset += INSERT_CHUNK_SIZE) {
+      const rowsChunk = plan.rows.slice(offset, offset + INSERT_CHUNK_SIZE);
+      const result = await transaction
+        .insert(question)
+        .values(rowsChunk)
+        .onConflictDoNothing({ target: question.id })
+        .returning({ id: question.id });
+      insertedCount += result.length;
+    }
+    return insertedCount;
+  });
   console.log(
     `Importadas ${inserted} novas; ${plan.rows.length - inserted} já existiam (idempotente).`,
   );
