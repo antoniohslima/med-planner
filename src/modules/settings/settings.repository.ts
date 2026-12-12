@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, inArray, ne } from 'drizzle-orm';
+import { and, count, desc, eq, gt, gte, inArray, ne } from 'drizzle-orm';
 
 import type { Executor } from '@/db/client';
 import {
@@ -46,6 +46,7 @@ export interface SettingsRepository {
     description: string;
     evidenceUrl: string | null;
   }): Promise<{ id: string }>;
+  countAbuseReportsSince(userId: string, since: Date): Promise<number>;
   resetAllProgress(userId: string, includeNotes: boolean): Promise<ResetCounts>;
   resetAreaProgress(
     userId: string,
@@ -135,6 +136,14 @@ export function createSettingsRepository(exec: Executor): SettingsRepository {
         .values(input)
         .returning({ id: abuseReport.id });
       return { id: rows[0].id };
+    },
+
+    async countAbuseReportsSince(userId, since) {
+      const rows = await exec
+        .select({ total: count() })
+        .from(abuseReport)
+        .where(and(eq(abuseReport.reporterUserId, userId), gte(abuseReport.createdAt, since)));
+      return rows[0]?.total ?? 0;
     },
 
     async resetAllProgress(userId, includeNotes) {

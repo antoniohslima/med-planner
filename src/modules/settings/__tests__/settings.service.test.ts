@@ -10,6 +10,7 @@ function fakeRepository(): SettingsRepository {
     listActiveSessions: vi.fn(async () => []),
     revokeOtherSessions: vi.fn(async () => 2),
     createAbuseReport: vi.fn(async () => ({ id: 'report-1' })),
+    countAbuseReportsSince: vi.fn(async () => 0),
     resetAllProgress: vi.fn(async () => ({
       attempts: 10,
       subjectProgress: 3,

@@ -7,7 +7,10 @@ import {
 } from '@/lib/api-helpers';
 import { withAuth } from '@/lib/auth';
 import { getServices } from '@/modules/container';
-import { SettingsValidationError } from '@/modules/settings/settings.service';
+import {
+  SettingsRateLimitError,
+  SettingsValidationError,
+} from '@/modules/settings/settings.service';
 
 export const runtime = 'nodejs';
 
@@ -30,6 +33,9 @@ export const POST = withAuth(async (request, user) => {
   } catch (error) {
     if (error instanceof SettingsValidationError) {
       return createErrorResponse(422, error.message);
+    }
+    if (error instanceof SettingsRateLimitError) {
+      return createErrorResponse(429, error.message);
     }
     throw error;
   }

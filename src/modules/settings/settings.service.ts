@@ -11,10 +11,20 @@ export type { AbuseReportCategory, ActiveSessionRow, ResetCounts };
 
 export const RESET_CONFIRM_TEXT = 'RECOMEÇAR';
 
+const ABUSE_REPORT_DAILY_LIMIT = 5;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 export class SettingsValidationError extends Error {
   constructor(message: string) {
     super(message);
     this.name = 'SettingsValidationError';
+  }
+}
+
+export class SettingsRateLimitError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'SettingsRateLimitError';
   }
 }
 
@@ -62,6 +72,13 @@ export function createSettingsService(deps: {
       const evidenceUrl = input.evidenceUrl?.trim() ? input.evidenceUrl.trim() : null;
       if (evidenceUrl !== null && !/^https?:\/\//i.test(evidenceUrl)) {
         throw new SettingsValidationError('evidence_url_invalid');
+      }
+      const recentReports = await deps.repository.countAbuseReportsSince(
+        userId,
+        new Date(now().getTime() - DAY_MS),
+      );
+      if (recentReports >= ABUSE_REPORT_DAILY_LIMIT) {
+        throw new SettingsRateLimitError('abuse_report_rate_limited');
       }
       return deps.repository.createAbuseReport({
         reporterUserId: userId,
