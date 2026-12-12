@@ -41,21 +41,6 @@ export const session = pgTable(
   (table) => [index('session_user_id_idx').on(table.userId)],
 );
 
-export const passwordResetToken = pgTable(
-  'password_reset_token',
-  {
-    id: uuid('id').primaryKey().defaultRandom(),
-    tokenHash: text('token_hash').notNull().unique(),
-    userId: uuid('user_id')
-      .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
-    expiresAt: timestamp('expires_at').notNull(),
-    usedAt: timestamp('used_at'),
-    createdAt: timestamp('created_at').defaultNow().notNull(),
-  },
-  (table) => [index('password_reset_token_user_id_idx').on(table.userId)],
-);
-
 export const preferences = pgTable('preferences', {
   userId: uuid('user_id')
     .notNull()
@@ -258,8 +243,7 @@ export const question = pgTable(
     statement: text('statement').notNull(),
     alternatives: jsonb('alternatives').$type<string[]>().notNull(),
     correctAlternative: integer('correct_alternative').notNull(),
-    process: text('process'),
-    institution: text('institution'),
+    institution: text('institution').notNull(),
     board: text('board'),
     year: integer('year'),
     examType: text('exam_type').$type<'R1' | 'R+'>().notNull().default('R1'),
@@ -289,7 +273,6 @@ export const questionSession = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     filters: jsonb('filters').notNull().default({}),
-    name: text('name'),
     kind: text('kind').$type<'manual' | 'guided_day'>().notNull().default('manual'),
     logicalDay: date('logical_day'),
     dayPlanId: uuid('day_plan_id').references(() => dayPlan.id, {
@@ -378,6 +361,80 @@ export const questionAttempt = pgTable(
   ],
 );
 
+export const achievementUnlock = pgTable(
+  'achievement_unlock',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    achievementId: text('achievement_id').notNull(),
+    unlockedAt: timestamp('unlocked_at').defaultNow().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.achievementId] })],
+);
+
+export const achievementHighlight = pgTable(
+  'achievement_highlight',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    achievementId: text('achievement_id').notNull(),
+    position: integer('position').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.achievementId] }),
+    unique('achievement_highlight_user_position_unique').on(table.userId, table.position),
+    check(
+      'achievement_highlight_position_range',
+      sql`${table.position} between 0 and 7`,
+    ),
+  ],
+);
+
+export const userProfile = pgTable(
+  'user_profile',
+  {
+    userId: uuid('user_id')
+      .primaryKey()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    displayName: text('display_name'),
+    school: text('school'),
+    privacy: text('privacy')
+      .$type<'public' | 'friends' | 'private'>()
+      .notNull()
+      .default('friends'),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => [
+    check(
+      'user_profile_privacy_values',
+      sql`${table.privacy} in ('public', 'friends', 'private')`,
+    ),
+  ],
+);
+
+export const friendship = pgTable(
+  'friendship',
+  {
+    requesterId: uuid('requester_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    addresseeId: uuid('addressee_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    status: text('status').$type<'pending' | 'accepted'>().notNull().default('pending'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    respondedAt: timestamp('responded_at'),
+  },
+  (table) => [
+    primaryKey({ columns: [table.requesterId, table.addresseeId] }),
+    index('friendship_addressee_idx').on(table.addresseeId),
+    check('friendship_not_self', sql`${table.requesterId} <> ${table.addresseeId}`),
+    check('friendship_status_values', sql`${table.status} in ('pending', 'accepted')`),
+  ],
+);
+
 export const questionNote = pgTable(
   'question_note',
   {
@@ -428,31 +485,6 @@ export const questionHighlight = pgTable(
     check(
       'question_highlight_field_alternative',
       sql`(${table.field} = 'statement' and ${table.alternativeIndex} is null) or (${table.field} = 'alternative' and ${table.alternativeIndex} is not null)`,
-    ),
-  ],
-);
-
-export const abuseReport = pgTable(
-  'abuse_report',
-  {
-    id: uuid('id').primaryKey().defaultRandom(),
-    reporterUserId: uuid('reporter_user_id')
-      .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
-    category: text('category')
-      .$type<'conta_compartilhada' | 'rateio' | 'conteudo_fora' | 'outro'>()
-      .notNull(),
-    description: text('description').notNull(),
-    evidenceUrl: text('evidence_url'),
-    status: text('status').$type<'open' | 'reviewing' | 'resolved'>().notNull().default('open'),
-    createdAt: timestamp('created_at').defaultNow().notNull(),
-  },
-  (table) => [
-    index('abuse_report_reporter_idx').on(table.reporterUserId),
-    index('abuse_report_status_idx').on(table.status),
-    check(
-      'abuse_report_category_range',
-      sql`${table.category} in ('conta_compartilhada', 'rateio', 'conteudo_fora', 'outro')`,
     ),
   ],
 );
