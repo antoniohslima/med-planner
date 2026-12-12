@@ -345,6 +345,36 @@ export function makeFakeQuestionBankRepository(): FakeQuestionBankRepository {
         .filter((attempt) => attempt.userId === userId)
         .map((attempt) => ({ ...attempt }));
     },
+    async listSubjectQuestionCounts(userId) {
+      const countsBySubject = new Map<
+        string,
+        { questionIds: Set<string>; doneQuestionIds: Set<string>; attempts: number; correctAttempts: number }
+      >();
+      const validQuestions = questions.filter((question) => question.status === 'valid');
+      for (const question of validQuestions) {
+        const counts = countsBySubject.get(question.subjectId) ?? {
+          questionIds: new Set<string>(),
+          doneQuestionIds: new Set<string>(),
+          attempts: 0,
+          correctAttempts: 0,
+        };
+        counts.questionIds.add(question.id);
+        for (const attempt of attempts) {
+          if (attempt.userId !== userId || attempt.questionId !== question.id) continue;
+          counts.doneQuestionIds.add(question.id);
+          counts.attempts += 1;
+          if (attempt.correct) counts.correctAttempts += 1;
+        }
+        countsBySubject.set(question.subjectId, counts);
+      }
+      return [...countsBySubject.entries()].map(([subjectId, counts]) => ({
+        subjectId,
+        totalQuestions: counts.questionIds.size,
+        doneQuestions: counts.doneQuestionIds.size,
+        attempts: counts.attempts,
+        correctAttempts: counts.correctAttempts,
+      }));
+    },
     async listNotes(userId) {
       return notes
         .filter((note) => note.userId === userId)

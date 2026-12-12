@@ -106,20 +106,6 @@ export function buildServices(exec: Executor): Services {
   });
 
   const now = () => new Date();
-  const progress = createProgressService({
-    account,
-    catalog,
-    activeSet,
-    subjectProgress,
-    customSubjects: customSubjectRepository,
-    goal,
-    now,
-  });
-  const onboarding = createOnboardingService({ account, catalog, activeSet, now });
-  const customSubject = createCustomSubjectService({
-    repository: customSubjectRepository,
-    catalog,
-  });
   const questionBank = createQuestionBankService({
     repository: createQuestionBankRepository(exec),
     catalog,
@@ -132,6 +118,21 @@ export function buildServices(exec: Executor): Services {
       const preferences = await account.getEffectivePreferences(userId);
       return toLogicalDay(new Date(), preferences.timezone);
     },
+  });
+  const progress = createProgressService({
+    account,
+    catalog,
+    activeSet,
+    subjectProgress,
+    customSubjects: customSubjectRepository,
+    goal,
+    questionBank,
+    now,
+  });
+  const onboarding = createOnboardingService({ account, catalog, activeSet, now });
+  const customSubject = createCustomSubjectService({
+    repository: customSubjectRepository,
+    catalog,
   });
 
   const settings = createSettingsService({

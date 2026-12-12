@@ -1,5 +1,9 @@
 import { BLOCK_SIZE } from '@/engine/compose-plan';
 import { PROVISIONAL_REVIEW_INTERVAL_CONFIG } from '@/engine/review-intervals';
+import {
+  buildAreaQuestionProgress,
+  type QuestionBankProgress,
+} from '@/engine/area-question-progress';
 import { calculateEffectiveAccuracy } from '@/engine/effective-accuracy';
 import type { SubjectSnapshot } from '@/engine/types';
 import { resolveEffectiveIncidence } from '@/lib/board-incidence';
@@ -11,6 +15,7 @@ import type { CatalogService } from '@/modules/catalog/catalog.service';
 import { customSubjectsToActive } from '@/modules/custom-subject/custom-subject.mapper';
 import type { CustomSubjectRepository } from '@/modules/custom-subject/custom-subject.repository';
 import type { GoalService } from '@/modules/goal/goal.service';
+import type { QuestionBankService } from '@/modules/question-bank/question-bank.service';
 import type { SubjectProgressService } from '@/modules/subject-progress/subject-progress.service';
 
 export type ReviewStatus = 'new' | 'onTrack' | 'overdue' | 'mandatory';
@@ -52,6 +57,7 @@ export interface CoverageView {
 
 export interface ProgressOverview {
   areas: AreaProgressView[];
+  questionBank: QuestionBankProgress;
   totalActiveSubjects: number;
   dailyGoalBlocks: number;
   estimatedCycleDays: number;
@@ -66,6 +72,7 @@ export interface ProgressServiceDeps {
   subjectProgress: SubjectProgressService;
   customSubjects: CustomSubjectRepository;
   goal: GoalService;
+  questionBank: Pick<QuestionBankService, 'listSubjectQuestionCounts'>;
   now: () => Date;
 }
 
@@ -98,6 +105,13 @@ export function createProgressService(deps: ProgressServiceDeps): ProgressServic
       const version = await deps.catalog.getCurrentVersion();
       const emptyOverview: ProgressOverview = {
         areas: [],
+        questionBank: {
+          areas: [],
+          doneQuestions: 0,
+          totalQuestions: 0,
+          remainingQuestions: 0,
+          percent: 0,
+        },
         totalActiveSubjects: 0,
         dailyGoalBlocks,
         estimatedCycleDays: 0,
@@ -112,16 +126,39 @@ export function createProgressService(deps: ProgressServiceDeps): ProgressServic
       };
       if (version === null) return emptyOverview;
 
-      const [catalogSubjects, labels, activeEntries, ancestorMap, customRows, studyGoal] =
-        await Promise.all([
-          deps.catalog.getActiveSubjects(version),
-          deps.catalog.getNodeLabels(version),
-          deps.activeSet.listActive(userId),
-          deps.catalog.getAncestorMap(version),
-          deps.customSubjects.list(userId),
-          deps.goal.getGoal(userId),
-        ]);
+      const [
+        catalogSubjects,
+        labels,
+        activeEntries,
+        ancestorMap,
+        customRows,
+        studyGoal,
+        subjectQuestionCounts,
+      ] = await Promise.all([
+        deps.catalog.getActiveSubjects(version),
+        deps.catalog.getNodeLabels(version),
+        deps.activeSet.listActive(userId),
+        deps.catalog.getAncestorMap(version),
+        deps.customSubjects.list(userId),
+        deps.goal.getGoal(userId),
+        deps.questionBank.listSubjectQuestionCounts(userId),
+      ]);
       const goalBoards = studyGoal?.configured ? studyGoal.boards : [];
+      const rootAreas = [...ancestorMap.entries()]
+        .filter(([, ancestors]) => ancestors.length === 0)
+        .map(([areaId]) => ({ areaId, name: labels.get(areaId) ?? areaId }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+      const rootIdBySubjectId = new Map(
+        [...ancestorMap.entries()].map(([subjectId, ancestors]) => [
+          subjectId,
+          rootIdOf(subjectId, ancestors),
+        ]),
+      );
+      const questionBank = buildAreaQuestionProgress({
+        areas: rootAreas,
+        rootIdBySubjectId,
+        countsBySubject: subjectQuestionCounts,
+      });
       const catalogById = new Map(catalogSubjects.map((subject) => [subject.subjectId, subject]));
       for (const custom of customSubjectsToActive(customRows, ancestorMap)) {
         catalogById.set(custom.subjectId, custom);
@@ -154,7 +191,7 @@ export function createProgressService(deps: ProgressServiceDeps): ProgressServic
       const activeSubjectIds = activeEntries
         .map((entry) => entry.subjectId)
         .filter((id) => catalogById.has(id));
-      if (activeSubjectIds.length === 0) return { ...emptyOverview, coverage };
+      if (activeSubjectIds.length === 0) return { ...emptyOverview, coverage, questionBank };
 
       const progressRows = await deps.subjectProgress.getForSubjects(userId, activeSubjectIds);
       const progressById = new Map(progressRows.map((row) => [row.subjectId, row]));
@@ -251,7 +288,15 @@ export function createProgressService(deps: ProgressServiceDeps): ProgressServic
       const estimatedCycleDays = Math.ceil(totalActiveSubjects / dailyGoalBlocks);
 
 
-      return { areas, totalActiveSubjects, dailyGoalBlocks, estimatedCycleDays, alerts, coverage };
+      return {
+        areas,
+        questionBank,
+        totalActiveSubjects,
+        dailyGoalBlocks,
+        estimatedCycleDays,
+        alerts,
+        coverage,
+      };
     },
   };
 }

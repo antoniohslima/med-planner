@@ -1,6 +1,7 @@
-import { and, asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, sql } from 'drizzle-orm';
 
 import type { Executor } from '@/db/client';
+import type { SubjectQuestionCounts } from '@/engine/area-question-progress';
 import type { Metacognition, StoredMetacognition } from '@/engine/question-selection';
 import {
   question,
@@ -129,6 +130,7 @@ export interface QuestionBankRepository {
     nextReviewDay: string,
   ): Promise<void>;
   listAttempts(userId: string): Promise<QuestionAttemptRow[]>;
+  listSubjectQuestionCounts(userId: string): Promise<SubjectQuestionCounts[]>;
   listNotes(userId: string): Promise<QuestionNoteRow[]>;
   insertNote(row: Omit<QuestionNoteRow, 'id'>): Promise<QuestionNoteRow>;
   updateNote(
@@ -337,6 +339,24 @@ export function createQuestionBankRepository(exec: Executor): QuestionBankReposi
         .from(questionAttempt)
         .where(eq(questionAttempt.userId, userId));
       return rows.map(toAttemptRow);
+    },
+
+    async listSubjectQuestionCounts(userId) {
+      return exec
+        .select({
+          subjectId: question.subjectId,
+          totalQuestions: sql<number>`count(distinct ${question.id})::int`,
+          doneQuestions: sql<number>`count(distinct ${questionAttempt.questionId})::int`,
+          attempts: sql<number>`count(${questionAttempt.id})::int`,
+          correctAttempts: sql<number>`(count(${questionAttempt.id}) filter (where ${questionAttempt.correct}))::int`,
+        })
+        .from(question)
+        .leftJoin(
+          questionAttempt,
+          and(eq(questionAttempt.questionId, question.id), eq(questionAttempt.userId, userId)),
+        )
+        .where(eq(question.status, 'valid'))
+        .groupBy(question.subjectId);
     },
 
     async listNotes(userId) {

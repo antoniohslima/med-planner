@@ -39,8 +39,27 @@ interface AreaView {
   subjects: SubjectView[];
 }
 
+interface AreaQuestionProgress {
+  areaId: string;
+  name: string;
+  doneQuestions: number;
+  totalQuestions: number;
+  remainingQuestions: number;
+  percent: number;
+  accuracyPercent: number | null;
+}
+
+interface QuestionBankProgress {
+  areas: AreaQuestionProgress[];
+  doneQuestions: number;
+  totalQuestions: number;
+  remainingQuestions: number;
+  percent: number;
+}
+
 interface Overview {
   areas: AreaView[];
+  questionBank: QuestionBankProgress;
   totalActiveSubjects: number;
   dailyGoalBlocks: number;
   estimatedCycleDays: number;
@@ -111,7 +130,7 @@ export default function ProgressPage() {
   if (!data) return <div className="shimmer h-64 w-full max-w-[1180px] rounded-[var(--radius-lg)]" />;
 
   if (data.totalActiveSubjects === 0) {
-    return <ProgressEmptyState />;
+    return <ProgressEmptyState questionBank={data.questionBank} />;
   }
 
   return (
@@ -191,6 +210,8 @@ export default function ProgressPage() {
           )}
         </div>
       </div>
+
+      <AreaQuestionProgressSection questionBank={data.questionBank} />
 
       {/* Per area */}
       <h2 className="text-[1.0625rem] font-bold tracking-[-0.01em]">Por área</h2>
@@ -294,10 +315,143 @@ const GHOST_WEEK: { label: string; h: number }[] = [
   { label: 'hoje', h: 54 },
 ];
 
-function ProgressEmptyState() {
+function formatCount(value: number): string {
+  return value.toLocaleString('pt-BR');
+}
+
+function BrandHeart() {
+  return (
+    <svg viewBox="0 0 48 48" className="heartbeat h-9 w-9 flex-none" aria-hidden="true">
+      <path
+        d="M24 42S6 30 6 17.5C6 10.6 11.4 6 17.5 6c3 0 5.4 1.4 6.5 3.4C25.1 7.4 27.5 6 30.5 6 36.6 6 42 10.6 42 17.5 42 30 24 42 24 42z"
+        fill="var(--accent)"
+      />
+      <polyline
+        points="10,23 17,23 20,16 24,29 27,23 38,23"
+        fill="none"
+        stroke="var(--accent-contrast)"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function TotalProgressRing({ questionBank }: { questionBank: QuestionBankProgress }) {
+  const radius = 62;
+  const circumference = 2 * Math.PI * radius;
+  const filled = (Math.min(100, Math.max(0, questionBank.percent)) / 100) * circumference;
+  return (
+    <div className="flex flex-col items-center gap-1 text-center">
+      <div
+        className="relative h-[152px] w-[152px]"
+        role="progressbar"
+        aria-valuenow={questionBank.percent}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={`Progresso total: ${questionBank.percent}% do acervo concluído`}
+      >
+        <svg viewBox="0 0 152 152" className="h-full w-full -rotate-90" aria-hidden="true">
+          <circle
+            cx="76"
+            cy="76"
+            r={radius}
+            fill="none"
+            stroke="var(--canvas)"
+            strokeWidth="13"
+          />
+          {filled > 0 && (
+            <circle
+              cx="76"
+              cy="76"
+              r={radius}
+              fill="none"
+              stroke="var(--accent)"
+              strokeWidth="13"
+              strokeLinecap="round"
+              strokeDasharray={`${filled} ${circumference}`}
+              className="transition-[stroke-dasharray] duration-[var(--duration-slow)] ease-[var(--ease-out)]"
+            />
+          )}
+        </svg>
+        <div className="absolute inset-0 grid place-items-center">
+          <BrandHeart />
+        </div>
+      </div>
+      <span className="tnum font-display text-4xl font-extrabold tracking-[-0.02em] text-[var(--accent-text)]">
+        {questionBank.percent}%
+      </span>
+      <span className="tnum text-[0.8125rem] leading-relaxed text-[var(--muted)]">
+        {formatCount(questionBank.doneQuestions)} de {formatCount(questionBank.totalQuestions)}{' '}
+        questões · faltam {formatCount(questionBank.remainingQuestions)}
+      </span>
+    </div>
+  );
+}
+
+function AreaQuestionProgressSection({ questionBank }: { questionBank: QuestionBankProgress }) {
+  if (questionBank.areas.length === 0) return null;
+  return (
+    <Card className="flex flex-col gap-5 p-5">
+      <div>
+        <h2 className="font-display text-xl font-extrabold tracking-[-0.02em]">
+          Progresso por grande área
+        </h2>
+        <p className="mt-1 text-[0.8125rem] leading-relaxed text-[var(--muted)]">
+          Quanto do acervo de cada área você já fez — e quantas questões faltam.
+        </p>
+      </div>
+
+      <TotalProgressRing questionBank={questionBank} />
+
+      <div className="flex flex-col gap-5">
+        {questionBank.areas.map((area) => (
+          <div key={area.areaId}>
+            <div className="mb-1.5 flex items-baseline justify-between gap-3">
+              <span className="text-[0.9375rem] font-semibold">{area.name}</span>
+              <span className="tnum font-display text-[1.0625rem] font-extrabold text-[var(--accent-text)]">
+                {area.percent}%
+              </span>
+            </div>
+            <div
+              className="h-3 overflow-hidden rounded-full border border-[var(--border)] bg-[var(--canvas)]"
+              role="progressbar"
+              aria-valuenow={area.percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={`${area.name}: ${area.percent}% concluído`}
+            >
+              <div
+                className="h-full rounded-full bg-[linear-gradient(90deg,var(--accent),var(--accent-hover))] transition-[width] duration-[var(--duration-slow)] ease-[var(--ease-out)]"
+                style={{ width: `${area.percent}%` }}
+              />
+            </div>
+            <div className="tnum mt-1.5 flex flex-wrap justify-between gap-x-4 gap-y-0.5 text-xs font-medium text-[var(--muted)]">
+              <span>
+                {formatCount(area.doneQuestions)} de {formatCount(area.totalQuestions)} questões ·
+                faltam {formatCount(area.remainingQuestions)}
+              </span>
+              {area.accuracyPercent !== null && (
+                <span className="font-semibold text-[var(--success-text)]">
+                  {area.accuracyPercent}% de acertos
+                </span>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+    </Card>
+  );
+}
+
+function ProgressEmptyState({ questionBank }: { questionBank: QuestionBankProgress }) {
   return (
     <div className="flex w-full max-w-[1180px] flex-col gap-6">
       <h1 className="text-2xl font-bold tracking-[-0.02em]">Progresso</h1>
+
+      <AreaQuestionProgressSection questionBank={questionBank} />
 
       {/* Ghost chart */}
       <Card className="flex flex-col gap-4 p-5">
