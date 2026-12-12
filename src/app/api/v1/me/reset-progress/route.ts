@@ -6,7 +6,7 @@ import {
   validateRequestBody,
 } from '@/lib/api-helpers';
 import { withAuth } from '@/lib/auth';
-import { getServices } from '@/modules/container';
+import { resetProgress } from '@/modules/container';
 import { SettingsValidationError } from '@/modules/settings/settings.service';
 
 export const runtime = 'nodejs';
@@ -22,7 +22,7 @@ export const POST = withAuth(async (request, user) => {
   const body = await request.json().catch(() => null);
   const input = validateRequestBody(resetSchema, body);
   try {
-    const counts = await getServices().settings.resetProgress(user.userId, {
+    const counts = await resetProgress(user.userId, {
       scope: input.scope,
       areaId: input.area_id ?? null,
       includeNotes: input.include_notes,
