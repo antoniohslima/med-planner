@@ -209,3 +209,7 @@ export async function addSubjectToDay(
     buildServices(tx).dayPlan.addSubjectToDay(userId, logicalDay, subjectId),
   );
 }
+
+export function resetPassword(token: string, password: string): Promise<boolean> {
+  return getDatabase().transaction((tx) => buildServices(tx).auth.resetPassword(token, password));
+}

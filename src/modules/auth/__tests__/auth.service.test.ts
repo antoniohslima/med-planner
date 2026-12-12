@@ -51,12 +51,16 @@ function makeFakeRepo() {
     async createPasswordResetToken(userId, tokenHash, expiresAt) {
       resetTokens.set(tokenHash, { userId, expiresAt, usedAt: null });
     },
-    async findPasswordResetToken(tokenHash) {
-      return resetTokens.get(tokenHash) ?? null;
-    },
-    async markPasswordResetTokenUsed(tokenHash, usedAt) {
+    async consumePasswordResetToken(tokenHash, usedAt) {
       const t = resetTokens.get(tokenHash);
-      if (t) t.usedAt = usedAt;
+      if (!t || t.usedAt || t.expiresAt.getTime() <= usedAt.getTime()) return null;
+      t.usedAt = usedAt;
+      return t.userId;
+    },
+    async invalidateUserPasswordResetTokens(userId, usedAt) {
+      for (const t of resetTokens.values()) {
+        if (t.userId === userId && !t.usedAt) t.usedAt = usedAt;
+      }
     },
   };
   return { repo, users, sessions, resetTokens };

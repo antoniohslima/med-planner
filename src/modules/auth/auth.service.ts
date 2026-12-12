@@ -100,14 +100,13 @@ export function createAuthService(
     },
 
     async resetPassword(token, password) {
-      const tokenHash = hashToken(token);
-      const found = await repository.findPasswordResetToken(tokenHash);
-      if (!found || found.usedAt) return false;
-      if (found.expiresAt.getTime() <= now().getTime()) return false;
+      const usedAt = now();
+      const userId = await repository.consumePasswordResetToken(hashToken(token), usedAt);
+      if (!userId) return false;
       const passwordHash = await hashPassword(password);
-      await repository.updateUserPassword(found.userId, passwordHash);
-      await repository.markPasswordResetTokenUsed(tokenHash, now());
-      await repository.deleteUserSessions(found.userId);
+      await repository.updateUserPassword(userId, passwordHash);
+      await repository.invalidateUserPasswordResetTokens(userId, usedAt);
+      await repository.deleteUserSessions(userId);
       return true;
     },
   };
