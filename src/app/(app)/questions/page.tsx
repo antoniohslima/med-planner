@@ -14,12 +14,17 @@ import {
   NoteIcon,
   PauseIcon,
   PlayIcon,
+  ScissorsIcon,
   SettingsIcon,
   XIcon,
 } from '@/components/ui/icons';
 import { Toggle } from '@/components/ui/Toggle';
 import { QuestionNotes, type PersonalNote } from '@/components/ui/QuestionNotes';
 import { ApiClientError, apiGet, apiSend } from '@/lib/api-client';
+import {
+  nextSelectableAlternative,
+  toggleCutAlternative,
+} from '@/lib/cut-alternatives';
 import { HIGHLIGHT_COLORS, type HighlightColor } from '@/lib/highlight-segments';
 import { PROVISIONAL_REVIEW_INTERVAL_CONFIG } from '@/engine/review-intervals';
 import {
@@ -295,6 +300,7 @@ export default function QuestionsPage() {
   const pausedRef = useRef(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [chosen, setChosen] = useState<number | null>(null);
+  const [cutByQuestion, setCutByQuestion] = useState<Record<string, number[]>>({});
   const [feedback, setFeedback] = useState<{
     correct: boolean;
     correctAlternative: number;
@@ -653,6 +659,19 @@ export default function QuestionsPage() {
   }
 
   const currentQuestion = session?.questions[currentIndex] ?? null;
+  const cutAlternatives = new Set(
+    currentQuestion ? (cutByQuestion[currentQuestion.id] ?? []) : [],
+  );
+
+  function toggleCut(index: number) {
+    if (!currentQuestion || busy || feedback !== null) return;
+    const result = toggleCutAlternative(cutAlternatives, index, chosen);
+    setCutByQuestion((current) => ({
+      ...current,
+      [currentQuestion.id]: [...result.cut],
+    }));
+    setChosen(result.chosen);
+  }
 
   function updateQuestionInSession(
     questionId: string,
@@ -875,12 +894,12 @@ export default function QuestionsPage() {
     }
     if (action === 'alternativePrev' || action === 'alternativeNext') {
       if (feedback !== null) return;
-      const total = currentQuestion.alternatives.length;
-      const current = chosen ?? (action === 'alternativeNext' ? -1 : 0);
-      const next =
-        action === 'alternativeNext'
-          ? Math.min(total - 1, current + 1)
-          : Math.max(0, current - 1);
+      const next = nextSelectableAlternative(
+        currentQuestion.alternatives.length,
+        chosen,
+        action === 'alternativeNext' ? 1 : -1,
+        cutAlternatives,
+      );
       setChosen(next);
       return;
     }
@@ -895,6 +914,7 @@ export default function QuestionsPage() {
   const feedbackRef = useRef(feedback);
   const sessionActiveRef = useRef(false);
   const selectableAlternativeCountRef = useRef(0);
+  const cutAlternativesRef = useRef<ReadonlySet<number>>(new Set());
   useEffect(() => {
     controlActionRef.current = handleControlAction;
     preferencesRef.current = preferences;
@@ -902,6 +922,7 @@ export default function QuestionsPage() {
     sessionActiveRef.current = session !== null && currentQuestion !== null && !settingsOpen;
     selectableAlternativeCountRef.current =
       currentQuestion && !busy && !paused ? currentQuestion.alternatives.length : 0;
+    cutAlternativesRef.current = cutAlternatives;
   });
 
   useEffect(() => {
@@ -937,7 +958,8 @@ export default function QuestionsPage() {
         const alternativeIndex = Number(event.key) - 1;
         if (
           feedbackRef.current === null &&
-          alternativeIndex < selectableAlternativeCountRef.current
+          alternativeIndex < selectableAlternativeCountRef.current &&
+          !cutAlternativesRef.current.has(alternativeIndex)
         ) {
           setChosen(alternativeIndex);
           event.preventDefault();
@@ -1287,16 +1309,17 @@ export default function QuestionsPage() {
           <div className="flex flex-col gap-2">
             {currentQuestion.alternatives.map((alternative, index) => {
               const isChosen = chosen === index;
+              const isCut = feedback === null && cutAlternatives.has(index);
               const isCorrect = feedback !== null && feedback.correctAlternative === index;
               const isWrongChoice = feedback !== null && isChosen && !feedback.correct;
               return (
+                <div key={index} className="flex items-stretch gap-2">
                 <button
-                  key={index}
                   type="button"
                   data-alternative=""
-                  aria-disabled={busy || feedback !== null}
+                  aria-disabled={busy || feedback !== null || isCut}
                   onClick={() => {
-                    if (busy || feedback !== null) return;
+                    if (busy || feedback !== null || isCut) return;
                     if (Date.now() < suppressAlternativeClickUntilRef.current) return;
                     setChosen(index);
                   }}
@@ -1304,19 +1327,21 @@ export default function QuestionsPage() {
                   style={{ fontSize: `${0.875 * preferences.fontScale}rem` }}
                   className={
                     isCorrect
-                      ? 'flex items-start gap-3 rounded-[10px] border border-[var(--accent)] bg-[var(--accent-soft)] px-3.5 py-3 text-left text-sm font-medium'
+                      ? 'flex flex-1 items-start gap-3 rounded-[10px] border border-[var(--accent)] bg-[var(--accent-soft)] px-3.5 py-3 text-left text-sm font-medium'
                       : isWrongChoice
-                        ? 'flex items-start gap-3 rounded-[10px] border border-[var(--danger)] bg-[var(--danger-soft)] px-3.5 py-3 text-left text-sm font-medium'
-                        : isChosen
-                          ? 'flex items-start gap-3 rounded-[10px] border border-[var(--accent)] bg-[var(--accent-soft)] px-3.5 py-3 text-left text-sm font-medium cursor-pointer'
-                          : 'flex items-start gap-3 rounded-[10px] border border-[var(--border-strong)] px-3.5 py-3 text-left text-sm cursor-pointer transition-colors hover:bg-[var(--surface-2)]'
+                        ? 'flex flex-1 items-start gap-3 rounded-[10px] border border-[var(--danger)] bg-[var(--danger-soft)] px-3.5 py-3 text-left text-sm font-medium'
+                        : isCut
+                          ? 'flex flex-1 items-start gap-3 rounded-[10px] border border-[var(--border)] px-3.5 py-3 text-left text-sm text-[var(--muted)]'
+                          : isChosen
+                            ? 'flex flex-1 items-start gap-3 rounded-[10px] border border-[var(--accent)] bg-[var(--accent-soft)] px-3.5 py-3 text-left text-sm font-medium cursor-pointer'
+                            : 'flex flex-1 items-start gap-3 rounded-[10px] border border-[var(--border-strong)] px-3.5 py-3 text-left text-sm cursor-pointer transition-colors hover:bg-[var(--surface-2)]'
                   }
                 >
                   <span className="grid h-6 w-6 flex-none place-items-center rounded-full border border-current text-xs font-bold">
                     {letters[index]}
                   </span>
                   <span
-                    className="flex-1 leading-relaxed"
+                    className={isCut ? 'flex-1 leading-relaxed line-through' : 'flex-1 leading-relaxed'}
                     onMouseUp={(event) =>
                       captureSelection(event.currentTarget, 'alternative', index)
                     }
@@ -1339,6 +1364,28 @@ export default function QuestionsPage() {
                   {isCorrect && <CheckIcon size={18} strokeWidth={3} className="text-[var(--accent)]" />}
                   {isWrongChoice && <XIcon size={18} strokeWidth={3} className="text-[var(--danger)]" />}
                 </button>
+                {feedback === null && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => toggleCut(index)}
+                    aria-pressed={isCut}
+                    aria-label={
+                      isCut
+                        ? `Restaurar alternativa ${letters[index]}`
+                        : `Cortar alternativa ${letters[index]}`
+                    }
+                    title={isCut ? 'Restaurar alternativa' : 'Cortar alternativa'}
+                    className={
+                      isCut
+                        ? 'grid w-11 flex-none cursor-pointer place-items-center rounded-[10px] border border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)] transition-colors focus-visible:outline-none focus-visible:shadow-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-50'
+                        : 'grid w-11 flex-none cursor-pointer place-items-center rounded-[10px] border border-[var(--border-strong)] text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:shadow-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-50'
+                    }
+                  >
+                    <ScissorsIcon size={18} />
+                  </button>
+                )}
+                </div>
               );
             })}
           </div>

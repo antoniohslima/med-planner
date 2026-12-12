@@ -47,7 +47,7 @@ const FEATURES: { title: string; text: string; icon: ReactNode }[] = [
     icon: <NoteIcon size={20} />,
   },
   {
-    title: 'Progresso que dá pra ver',
+    title: 'Progresso',
     text: 'Desempenho por assunto e por banca, sem achismo.',
     icon: <ChartIcon size={20} />,
   },
