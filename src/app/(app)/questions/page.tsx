@@ -894,16 +894,25 @@ export default function QuestionsPage() {
   const preferencesRef = useRef(preferences);
   const feedbackRef = useRef(feedback);
   const sessionActiveRef = useRef(false);
+  const selectableAlternativeCountRef = useRef(0);
   useEffect(() => {
     controlActionRef.current = handleControlAction;
     preferencesRef.current = preferences;
     feedbackRef.current = feedback;
-    sessionActiveRef.current = session !== null && currentQuestion !== null;
+    sessionActiveRef.current = session !== null && currentQuestion !== null && !settingsOpen;
+    selectableAlternativeCountRef.current =
+      currentQuestion && !busy && !paused ? currentQuestion.alternatives.length : 0;
   });
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (!sessionActiveRef.current || event.metaKey || event.ctrlKey || event.altKey) {
+      if (
+        !sessionActiveRef.current ||
+        event.repeat ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey
+      ) {
         return;
       }
       const target = event.target as HTMLElement | null;
@@ -916,10 +925,21 @@ export default function QuestionsPage() {
       ) {
         return;
       }
+      if (
+        event.key === 'Enter' &&
+        target?.closest('button, a, [role="button"]') &&
+        !target.closest('[data-alternative]')
+      ) {
+        return;
+      }
       const act = controlActionRef.current;
       if (event.key >= '1' && event.key <= '5') {
-        if (feedbackRef.current === null) {
-          setChosen(Number(event.key) - 1);
+        const alternativeIndex = Number(event.key) - 1;
+        if (
+          feedbackRef.current === null &&
+          alternativeIndex < selectableAlternativeCountRef.current
+        ) {
+          setChosen(alternativeIndex);
           event.preventDefault();
         }
       } else if (event.key === 'Enter') {
@@ -1273,6 +1293,7 @@ export default function QuestionsPage() {
                 <button
                   key={index}
                   type="button"
+                  data-alternative=""
                   aria-disabled={busy || feedback !== null}
                   onClick={() => {
                     if (busy || feedback !== null) return;
@@ -1338,7 +1359,8 @@ export default function QuestionsPage() {
                     <b className="text-[var(--accent-text)]">{currentQuestion.process}</b>
                   </span>
                 )}
-                {currentQuestion.institution && (
+                {currentQuestion.institution &&
+                  currentQuestion.institution !== currentQuestion.process && (
                   <span className="rounded-full border border-[var(--border-strong)] bg-[var(--surface-2)] px-3 py-1 text-xs font-semibold text-[var(--text)]">
                     Instituição{' '}
                     <b className="text-[var(--accent-text)]">

@@ -177,7 +177,7 @@ export default function PersonalNotesPage() {
                 ? 'Questão de exemplo'
                 : [
                     question.process,
-                    question.institution,
+                    question.institution !== question.process ? question.institution : null,
                     question.board,
                     question.year ? String(question.year) : null,
                     question.examType,
