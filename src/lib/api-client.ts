@@ -23,7 +23,7 @@ export function apiGet<T>(path: string): Promise<T> {
   return request<T>(path);
 }
 
-export function apiSend<T>(path: string, method: 'POST' | 'PATCH' | 'DELETE', payload?: unknown): Promise<T> {
+export function apiSend<T>(path: string, method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', payload?: unknown): Promise<T> {
   return request<T>(path, {
     method,
     headers: payload === undefined ? undefined : { 'content-type': 'application/json' },

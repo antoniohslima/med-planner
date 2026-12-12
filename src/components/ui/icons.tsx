@@ -326,46 +326,22 @@ export const InstagramIcon = (p: IconProps) => (
   </Icon>
 );
 
-export const UserIcon = (p: IconProps) => (
+export const TrophyIcon = (p: IconProps) => (
   <Icon {...p}>
-    <circle cx="12" cy="8" r="4" />
-    <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
+    <path d="M7 4h10v5a5 5 0 0 1-10 0Z" />
+    <path d="M7 5H4a3 3 0 0 0 3.2 4" />
+    <path d="M17 5h3a3 3 0 0 1-3.2 4" />
+    <path d="M12 14v3" />
+    <path d="M8.5 20h7" />
+    <path d="M12 17c-1.6 0-2.5 1.2-2.8 3h5.6c-.3-1.8-1.2-3-2.8-3Z" />
   </Icon>
 );
 
-export const CreditCardIcon = (p: IconProps) => (
+export const UsersIcon = (p: IconProps) => (
   <Icon {...p}>
-    <rect x="2" y="5" width="20" height="14" rx="3" />
-    <path d="M2 10h20" />
-  </Icon>
-);
-
-export const ShieldIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z" />
-    <path d="M12 8v4" />
-    <path d="M12 15.5v.5" />
-  </Icon>
-);
-
-export const RotateCcwIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="M3 12a9 9 0 1 0 2.6-6.3" />
-    <path d="M3 4v5h5" />
-  </Icon>
-);
-
-export const SettingsIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <circle cx="12" cy="12" r="3.2" />
-    <path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8" />
-  </Icon>
-);
-
-export const GamepadIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="M7.5 8h9a5 5 0 0 1 4.9 6l-.7 2.6a2.4 2.4 0 0 1-4.1 1.2L15 16H9l-1.6 1.8a2.4 2.4 0 0 1-4.1-1.2L2.6 14a5 5 0 0 1 4.9-6Z" />
-    <path d="M7.5 11v3M6 12.5h3" />
-    <path d="M16.2 11.2v.01M18.2 13.6v.01" />
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5" />
+    <path d="M16 5.2a3.5 3.5 0 0 1 0 5.9" />
+    <path d="M17.8 15.3c2 .7 3.4 2.3 3.9 4.7" />
   </Icon>
 );

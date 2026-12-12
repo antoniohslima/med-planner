@@ -10,6 +10,11 @@ import { getDatabase, type Executor } from '@/db/client';
 import { toLogicalDay } from '@/shared/logical-clock';
 
 import { createAccountRepository } from './account/account.repository';
+import { createAchievementsRepository } from './achievements/achievements.repository';
+import {
+  createAchievementsService,
+  type AchievementsService,
+} from './achievements/achievements.service';
 import { createAccountService, type AccountService } from './account/account.service';
 import { createActiveSetRepository } from './active-set/active-set.repository';
 import { createActiveSetService, type ActiveSetService } from './active-set/active-set.service';
@@ -28,6 +33,8 @@ import { ensureDayOpen, type DayOpenResult } from './day-plan/ensure-day-open';
 import { createGoalRepository } from './goal/goal.repository';
 import { createGoalService, type GoalService } from './goal/goal.service';
 import { createOnboardingService, type OnboardingService } from './onboarding/onboarding.service';
+import { createSocialRepository } from './social/social.repository';
+import { createSocialService, type SocialService } from './social/social.service';
 import { createQuestionBankRepository } from './question-bank/question-bank.repository';
 import {
   createQuestionBankService,
@@ -38,12 +45,6 @@ import {
   createReconciliationService,
   type ReconciliationService,
 } from './reconciliation/reconciliation.service';
-import { createSettingsRepository } from './settings/settings.repository';
-import {
-  createSettingsService,
-  type ResetCounts,
-  type SettingsService,
-} from './settings/settings.service';
 import { createReviewLogRepository, type ReviewLogRepository } from './review-log/review-log.repository';
 import {
   registerBlock as performRegisterBlock,
@@ -75,7 +76,8 @@ export interface Services {
   customSubject: CustomSubjectService;
   goal: GoalService;
   questionBank: QuestionBankService;
-  settings: SettingsService;
+  achievements: AchievementsService;
+  social: SocialService;
 }
 
 /** Build every service bound to a single executor (the db or a transaction). */
@@ -106,6 +108,20 @@ export function buildServices(exec: Executor): Services {
   });
 
   const now = () => new Date();
+  const progress = createProgressService({
+    account,
+    catalog,
+    activeSet,
+    subjectProgress,
+    customSubjects: customSubjectRepository,
+    goal,
+    now,
+  });
+  const onboarding = createOnboardingService({ account, catalog, activeSet, now });
+  const customSubject = createCustomSubjectService({
+    repository: customSubjectRepository,
+    catalog,
+  });
   const questionBank = createQuestionBankService({
     repository: createQuestionBankRepository(exec),
     catalog,
@@ -119,26 +135,9 @@ export function buildServices(exec: Executor): Services {
       return toLogicalDay(new Date(), preferences.timezone);
     },
   });
-  const progress = createProgressService({
-    account,
-    catalog,
-    activeSet,
-    subjectProgress,
-    customSubjects: customSubjectRepository,
-    goal,
-    questionBank,
-    now,
-  });
-  const onboarding = createOnboardingService({ account, catalog, activeSet, now });
-  const customSubject = createCustomSubjectService({
-    repository: customSubjectRepository,
-    catalog,
-  });
 
-  const settings = createSettingsService({
-    repository: createSettingsRepository(exec),
-    catalog,
-  });
+  const achievements = createAchievementsService(createAchievementsRepository(exec));
+  const social = createSocialService(createSocialRepository(exec));
 
   return {
     catalog,
@@ -155,7 +154,8 @@ export function buildServices(exec: Executor): Services {
     customSubject,
     goal,
     questionBank,
-    settings,
+    achievements,
+    social,
   };
 }
 
@@ -222,15 +222,4 @@ export async function addSubjectToDay(
   return getDatabase().transaction((tx) =>
     buildServices(tx).dayPlan.addSubjectToDay(userId, logicalDay, subjectId),
   );
-}
-
-export function resetProgress(
-  userId: string,
-  input: Parameters<SettingsService['resetProgress']>[1],
-): Promise<ResetCounts> {
-  return getDatabase().transaction((tx) => buildServices(tx).settings.resetProgress(userId, input));
-}
-
-export function resetPassword(token: string, password: string): Promise<boolean> {
-  return getDatabase().transaction((tx) => buildServices(tx).auth.resetPassword(token, password));
 }
