@@ -95,13 +95,13 @@ export function createAuthService(
       if (!found) return null;
       const token = randomBytes(32).toString('base64url');
       const expiresAt = new Date(now().getTime() + PASSWORD_RESET_TTL_MS);
-      await repository.createPasswordResetToken(found.id, hashToken(token), expiresAt);
+      await repository.createPasswordResetToken(found.id, hashSessionToken(token), expiresAt);
       return { email: found.email, token };
     },
 
     async resetPassword(token, password) {
       const usedAt = now();
-      const userId = await repository.consumePasswordResetToken(hashToken(token), usedAt);
+      const userId = await repository.consumePasswordResetToken(hashSessionToken(token), usedAt);
       if (!userId) return false;
       const passwordHash = await hashPassword(password);
       await repository.updateUserPassword(userId, passwordHash);
