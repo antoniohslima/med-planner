@@ -369,3 +369,11 @@ export const GamepadIcon = (p: IconProps) => (
     <path d="M16.2 11.2v.01M18.2 13.6v.01" />
   </Icon>
 );
+
+export const ScissorsIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="6" cy="6" r="2.8" />
+    <circle cx="6" cy="18" r="2.8" />
+    <path d="M8.1 7.9 20 19M8.1 16.1 20 5" />
+  </Icon>
+);

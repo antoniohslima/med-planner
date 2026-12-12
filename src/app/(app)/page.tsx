@@ -20,6 +20,7 @@ import {
   UndoIcon,
 } from '@/components/ui/icons';
 import { ApiClientError, apiGet, apiSend } from '@/lib/api-client';
+import { formatGreeting } from '@/lib/greeting';
 
 import { AddSubjectToDayModal } from './AddSubjectToDayModal';
 
@@ -54,6 +55,11 @@ interface DayOpen {
 
 interface ProfileSummary {
   onboarded: boolean;
+  user?: {
+    displayName?: string | null;
+    name?: string | null;
+    timezone?: string | null;
+  } | null;
 }
 
 interface GuidedDaySessionSummary {
@@ -87,6 +93,7 @@ export default function DayPlanPage() {
   const [guidedSession, setGuidedSession] = useState<GuidedDaySessionSummary | null>(null);
   const [guidedBusy, setGuidedBusy] = useState(false);
   const [guidedWarning, setGuidedWarning] = useState<string | null>(null);
+  const [greeting, setGreeting] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -97,6 +104,13 @@ export default function DayPlanPage() {
       );
       setData(day);
       setOnboarded(me.onboarded);
+      setGreeting(
+        formatGreeting(
+          new Date(),
+          me.user?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+          me.user?.displayName ?? me.user?.name,
+        ),
+      );
       setGuidedSession(guided?.session ?? null);
       setError(null);
     } catch (e) {
@@ -206,6 +220,11 @@ export default function DayPlanPage() {
       {/* Page header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col">
+          {greeting && (
+            <span className="font-display text-[1.375rem] font-extrabold tracking-[-0.02em] text-[var(--text)]">
+              {greeting}
+            </span>
+          )}
           <span className="text-[0.8125rem] text-[var(--muted)]">{formatLongDay(logicalDay)}</span>
           <h1 className="text-2xl font-bold tracking-[-0.02em]">Plano do dia</h1>
         </div>
