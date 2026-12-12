@@ -15,7 +15,7 @@ import type { CatalogService } from '@/modules/catalog/catalog.service';
 import { customSubjectsToActive } from '@/modules/custom-subject/custom-subject.mapper';
 import type { CustomSubjectRepository } from '@/modules/custom-subject/custom-subject.repository';
 import type { GoalService } from '@/modules/goal/goal.service';
-import type { ProgressRepository } from './progress.repository';
+import type { QuestionBankService } from '@/modules/question-bank/question-bank.service';
 import type { SubjectProgressService } from '@/modules/subject-progress/subject-progress.service';
 
 export type ReviewStatus = 'new' | 'onTrack' | 'overdue' | 'mandatory';
@@ -72,7 +72,7 @@ export interface ProgressServiceDeps {
   subjectProgress: SubjectProgressService;
   customSubjects: CustomSubjectRepository;
   goal: GoalService;
-  progressRepository: ProgressRepository;
+  questionBank: Pick<QuestionBankService, 'listSubjectQuestionCounts'>;
   now: () => Date;
 }
 
@@ -126,15 +126,23 @@ export function createProgressService(deps: ProgressServiceDeps): ProgressServic
       };
       if (version === null) return emptyOverview;
 
-      const [catalogSubjects, labels, activeEntries, ancestorMap, customRows, studyGoal] =
-        await Promise.all([
-          deps.catalog.getActiveSubjects(version),
-          deps.catalog.getNodeLabels(version),
-          deps.activeSet.listActive(userId),
-          deps.catalog.getAncestorMap(version),
-          deps.customSubjects.list(userId),
-          deps.goal.getGoal(userId),
-        ]);
+      const [
+        catalogSubjects,
+        labels,
+        activeEntries,
+        ancestorMap,
+        customRows,
+        studyGoal,
+        subjectQuestionCounts,
+      ] = await Promise.all([
+        deps.catalog.getActiveSubjects(version),
+        deps.catalog.getNodeLabels(version),
+        deps.activeSet.listActive(userId),
+        deps.catalog.getAncestorMap(version),
+        deps.customSubjects.list(userId),
+        deps.goal.getGoal(userId),
+        deps.questionBank.listSubjectQuestionCounts(userId),
+      ]);
       const goalBoards = studyGoal?.configured ? studyGoal.boards : [];
       const rootAreas = [...ancestorMap.entries()]
         .filter(([, ancestors]) => ancestors.length === 0)
@@ -143,13 +151,13 @@ export function createProgressService(deps: ProgressServiceDeps): ProgressServic
       const rootIdBySubjectId = new Map(
         [...ancestorMap.entries()].map(([subjectId, ancestors]) => [
           subjectId,
-          ancestors[ancestors.length - 1] ?? subjectId,
+          rootIdOf(subjectId, ancestors),
         ]),
       );
       const questionBank = buildAreaQuestionProgress({
         areas: rootAreas,
         rootIdBySubjectId,
-        countsBySubject: await deps.progressRepository.listSubjectQuestionCounts(userId),
+        countsBySubject: subjectQuestionCounts,
       });
       const catalogById = new Map(catalogSubjects.map((subject) => [subject.subjectId, subject]));
       for (const custom of customSubjectsToActive(customRows, ancestorMap)) {

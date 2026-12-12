@@ -1,4 +1,5 @@
 import { BLOCK_SIZE } from '@/engine/compose-plan';
+import type { SubjectQuestionCounts } from '@/engine/area-question-progress';
 import {
   composeGuidedDaySelection,
   latestAttemptByQuestion,
@@ -283,6 +284,7 @@ export interface QuestionBankService {
     metacognition: StoredMetacognition,
   ): Promise<{ nextReviewDay: string } | null>;
   getStatistics(userId: string): Promise<QuestionBankStatistics>;
+  listSubjectQuestionCounts(userId: string): Promise<SubjectQuestionCounts[]>;
   createNote(userId: string, questionId: string, body: string): Promise<QuestionNoteView | null>;
   listNotesForQuestion(userId: string, questionId: string): Promise<QuestionNoteView[]>;
   updateNote(userId: string, noteId: string, body: string): Promise<QuestionNoteView | null>;
@@ -1177,6 +1179,10 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         }
       }
       return { nextReviewDay };
+    },
+
+    async listSubjectQuestionCounts(userId) {
+      return repository.listSubjectQuestionCounts(userId);
     },
 
     async getStatistics(userId) {
