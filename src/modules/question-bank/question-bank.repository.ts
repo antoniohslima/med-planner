@@ -20,7 +20,8 @@ export interface QuestionRow {
   statement: string;
   alternatives: string[];
   correctAlternative: number;
-  institution: string;
+  process: string | null;
+  institution: string | null;
   board: string | null;
   year: number | null;
   examType: 'R1' | 'R+';
@@ -36,6 +37,7 @@ export interface QuestionSessionRow {
   id: string;
   userId: string;
   filters: Record<string, unknown>;
+  name: string | null;
   kind: QuestionSessionKind;
   logicalDay: string | null;
   dayPlanId: string | null;
@@ -106,6 +108,7 @@ export interface QuestionBankRepository {
     questionIds: string[],
     startedAt: Date,
     options?: {
+      name?: string | null;
       kind?: QuestionSessionKind;
       logicalDay?: string | null;
       dayPlanId?: string | null;
@@ -149,6 +152,7 @@ function toQuestionRow(row: typeof question.$inferSelect): QuestionRow {
     statement: row.statement,
     alternatives: row.alternatives,
     correctAlternative: row.correctAlternative,
+    process: row.process,
     institution: row.institution,
     board: row.board,
     year: row.year,
@@ -164,6 +168,7 @@ function toSessionRow(row: typeof questionSession.$inferSelect): QuestionSession
     id: row.id,
     userId: row.userId,
     filters: (row.filters ?? {}) as Record<string, unknown>,
+    name: row.name,
     kind: row.kind,
     logicalDay: row.logicalDay,
     dayPlanId: row.dayPlanId,
@@ -238,6 +243,7 @@ export function createQuestionBankRepository(exec: Executor): QuestionBankReposi
         .values({
           userId,
           filters,
+          name: options?.name ?? null,
           kind: options?.kind ?? 'manual',
           logicalDay: options?.logicalDay ?? null,
           dayPlanId: options?.dayPlanId ?? null,

@@ -8,6 +8,10 @@ import { EmailTakenError, createAuthService } from '../auth.service';
 function makeFakeRepo() {
   const users = new Map<string, { id: string; email: string; passwordHash: string }>();
   const sessions = new Map<string, { userId: string; expiresAt: Date }>();
+  const resetTokens = new Map<
+    string,
+    { userId: string; expiresAt: Date; usedAt: Date | null }
+  >();
 
   const repo: AuthRepository = {
     async findUserByEmail(email) {
@@ -35,8 +39,31 @@ function makeFakeRepo() {
     async deleteSession(tokenHash) {
       sessions.delete(tokenHash);
     },
+    async deleteUserSessions(userId) {
+      for (const [tokenHash, s] of sessions) {
+        if (s.userId === userId) sessions.delete(tokenHash);
+      }
+    },
+    async updateUserPassword(userId, passwordHash) {
+      const u = [...users.values()].find((x) => x.id === userId);
+      if (u) u.passwordHash = passwordHash;
+    },
+    async createPasswordResetToken(userId, tokenHash, expiresAt) {
+      resetTokens.set(tokenHash, { userId, expiresAt, usedAt: null });
+    },
+    async consumePasswordResetToken(tokenHash, usedAt) {
+      const t = resetTokens.get(tokenHash);
+      if (!t || t.usedAt || t.expiresAt.getTime() <= usedAt.getTime()) return null;
+      t.usedAt = usedAt;
+      return t.userId;
+    },
+    async invalidateUserPasswordResetTokens(userId, usedAt) {
+      for (const t of resetTokens.values()) {
+        if (t.userId === userId && !t.usedAt) t.usedAt = usedAt;
+      }
+    },
   };
-  return { repo, users, sessions };
+  return { repo, users, sessions, resetTokens };
 }
 
 describe('AuthService', () => {
@@ -96,5 +123,41 @@ describe('AuthService', () => {
     const { repo } = makeFakeRepo();
     const service = createAuthService(repo);
     expect(await service.authenticate('not-a-real-token')).toBeNull();
+  });
+
+  it('resets the password with a valid token and kills existing sessions', async () => {
+    const { repo } = makeFakeRepo();
+    const service = createAuthService(repo);
+    const { token: sessionToken } = await service.register(creds);
+
+    const reset = await service.requestPasswordReset('aluno@example.com');
+    expect(reset?.email).toBe('aluno@example.com');
+    expect(await service.resetPassword(reset!.token, 'nova-senha-123')).toBe(true);
+
+    expect(await service.authenticate(sessionToken)).toBeNull();
+    expect(
+      await service.login({ email: 'aluno@example.com', password: 'sup3rsecret' }),
+    ).toBeNull();
+    expect(
+      await service.login({ email: 'aluno@example.com', password: 'nova-senha-123' }),
+    ).not.toBeNull();
+    expect(await service.resetPassword(reset!.token, 'outra-senha-123')).toBe(false);
+  });
+
+  it('does not issue a reset token for an unknown email', async () => {
+    const { repo } = makeFakeRepo();
+    const service = createAuthService(repo);
+    expect(await service.requestPasswordReset('nobody@example.com')).toBeNull();
+  });
+
+  it('rejects an expired reset token', async () => {
+    const { repo } = makeFakeRepo();
+    let now = new Date('2026-01-01T00:00:00Z');
+    const service = createAuthService(repo, () => now);
+    await service.register(creds);
+    const reset = await service.requestPasswordReset('aluno@example.com');
+
+    now = new Date('2026-01-01T02:00:00Z');
+    expect(await service.resetPassword(reset!.token, 'nova-senha-123')).toBe(false);
   });
 });

@@ -29,7 +29,8 @@ function makeQuestion(id: string, subjectId: string): QuestionRow {
     statement: `Enunciado ${id}`,
     alternatives: ['A', 'B', 'C', 'D', 'E'],
     correctAlternative: 0,
-    institution: subjectId === 'meningite-infantil' ? 'SES-PE' : 'Exemplo Pulso',
+    process: subjectId === 'meningite-infantil' ? 'SES-PE' : null,
+    institution: null,
     board: subjectId === 'meningite-infantil' ? 'IAUPE' : null,
     year: 2025,
     examType: 'R1',
@@ -248,7 +249,7 @@ describe('manual availability counts and modes', () => {
       ...meningitisQuestions.slice(0, 40).map((question) => makeAttempt(question)),
     );
 
-    const filters = await service.getFilters('user-1', { institution: 'SES-PE' });
+    const filters = await service.getFilters('user-1', { process: 'SES-PE' });
     expect(filters.subjectAvailability).toEqual([
       {
         subjectId: 'meningite-infantil',
@@ -261,7 +262,7 @@ describe('manual availability counts and modes', () => {
 
     const baseInput = {
       subjectIds: ['meningite-infantil'],
-      institution: 'SES-PE',
+      process: 'SES-PE',
       year: null,
       includeAnnulled: false,
       includeOutdated: false,

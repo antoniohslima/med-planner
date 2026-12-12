@@ -71,6 +71,27 @@
       "when": 1797003545287,
       "tag": "0009_tired_rocket_raccoon",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797016378643,
+      "tag": "0010_password-reset-token",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797022504290,
+      "tag": "0011_sessao_aprimorada_fonte_e_nome",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797039189714,
+      "tag": "0012_aba_ajustes_denuncias",
+      "breakpoints": true
     }
   ]
 }

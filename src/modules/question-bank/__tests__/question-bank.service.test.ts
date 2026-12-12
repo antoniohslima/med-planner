@@ -17,7 +17,8 @@ function makeQuestion(overrides: Partial<QuestionRow> = {}): QuestionRow {
     statement: 'Enunciado',
     alternatives: ['A', 'B', 'C', 'D', 'E'],
     correctAlternative: 0,
-    institution: 'Exemplo Pulso',
+    process: null,
+    institution: null,
     board: null,
     year: null,
     examType: 'R1',
@@ -54,7 +55,7 @@ describe('selectQuestions', () => {
   const questions = [
     makeQuestion({ id: 'valid-cm', subjectId: 'cm-a' }),
     makeQuestion({ id: 'annulled-cm', subjectId: 'cm-a', status: 'annulled' }),
-    makeQuestion({ id: 'valid-ped', subjectId: 'ped-a', institution: 'SES-PE', year: 2025 }),
+    makeQuestion({ id: 'valid-ped', subjectId: 'ped-a', process: 'SES-PE', year: 2025 }),
   ];
   const baseInput = {
     subjectIds: [],
@@ -71,10 +72,10 @@ describe('selectQuestions', () => {
     expect(selected.map((question) => question.id)).toEqual(['valid-cm', 'valid-ped']);
   });
 
-  it('filters by subject set, institution and year', () => {
+  it('filters by subject set, process and year', () => {
     const selected = selectQuestions(
       questions,
-      { ...baseInput, institution: 'SES-PE', year: 2025 },
+      { ...baseInput, process: 'SES-PE', year: 2025 },
       new Set(['ped-a']),
     );
     expect(selected.map((question) => question.id)).toEqual(['valid-ped']);

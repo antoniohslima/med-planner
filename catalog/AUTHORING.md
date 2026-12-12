@@ -36,7 +36,7 @@ A node is one of:
 
 | Level | Role | `parent_id` | Metrics |
 |---|---|---|---|
-| Grande Área | Top division (`Clínica Médica`, `Clínica Cirúrgica`, `Pediatria`, `Ginecologia e Obstetrícia`) | `null` | none |
+| Grande Área | Top division (`Clínica Médica`, `Clínica Cirúrgica`, `Pediatria`, `Ginecologia e Obstetrícia`, `Preventiva & Social`) | `null` | none |
 | Especialidade | Sub-área (`Cardiologia`, `Endocrinologia`) | grande área | none |
 | Subtema | Optional finer grouping (`Distúrbios do Ritmo`) | especialidade | none |
 | Subject | Reviewed topic (`Fibrilação Atrial`) | subtema or especialidade | `weight` + `incidence` |
@@ -93,6 +93,7 @@ Great-area prefixes:
 - `cc` — Clínica Cirúrgica
 - `ped` — Pediatria
 - `go` — Ginecologia e Obstetrícia
+- `ps` — Preventiva & Social (5ª grande área, adicionada em 2026-12-11 a partir da referência do Qbank da Osler; o Guia de Incidência original só tinha 4 áreas, então os assuntos de Preventiva foram curados à mão com os temas de maior incidência das bancas)
 
 ```
 cm-cardiologia-sindrome-coronariana-aguda
@@ -112,7 +113,7 @@ one subject per row:
 | Column | Meaning |
 |---|---|
 | `ID` | Row id in the source (informational; unused by the importer) |
-| `Grande Área` | Root node (one of the four grandes áreas above) |
+| `Grande Área` | Root node (one of the five grandes áreas above) |
 | `Especialidade` | Level-2 node |
 | `Subtema (Pai Imediato)` | Optional level-3 node; empty ⇒ subject sits directly under especialidade |
 | `Assunto Pai` | Informational (duplicates Subtema or Especialidade); unused |

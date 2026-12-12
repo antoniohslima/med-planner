@@ -33,6 +33,10 @@ const TABS = [
   { href: '/preferences', label: 'Ajustes', Icon: SlidersIcon },
 ] as const;
 
+function isTabActive(pathname: string, href: string): boolean {
+  return pathname === href || (href === '/preferences' && pathname.startsWith('/preferences/'));
+}
+
 const SECONDARY_TABS = [
   { href: '/suporte', label: 'Suporte e ajuda', Icon: HelpCircleIcon },
 ] as const;
@@ -264,7 +268,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
         <nav className="flex flex-1 flex-col gap-1">
           {TABS.map((tab) => (
-            <DesktopNavigationItem key={tab.href} tab={tab} active={pathname === tab.href} />
+            <DesktopNavigationItem key={tab.href} tab={tab} active={isTabActive(pathname, tab.href)} />
           ))}
         </nav>
 
@@ -273,7 +277,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           className="flex flex-col gap-1 border-t border-[var(--border)] py-3"
         >
           {SECONDARY_TABS.map((tab) => (
-            <DesktopNavigationItem key={tab.href} tab={tab} active={pathname === tab.href} />
+            <DesktopNavigationItem key={tab.href} tab={tab} active={isTabActive(pathname, tab.href)} />
           ))}
         </nav>
 
@@ -362,7 +366,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 <MobileNavigationItem
                   key={tab.href}
                   tab={tab}
-                  active={pathname === tab.href}
+                  active={isTabActive(pathname, tab.href)}
                   index={index}
                   onNavigate={() => setMenuOpen(false)}
                 />
@@ -372,7 +376,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 <MobileNavigationItem
                   key={tab.href}
                   tab={tab}
-                  active={pathname === tab.href}
+                  active={isTabActive(pathname, tab.href)}
                   index={TABS.length + index}
                   onNavigate={() => setMenuOpen(false)}
                 />

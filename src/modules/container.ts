@@ -38,6 +38,12 @@ import {
   createReconciliationService,
   type ReconciliationService,
 } from './reconciliation/reconciliation.service';
+import { createSettingsRepository } from './settings/settings.repository';
+import {
+  createSettingsService,
+  type ResetCounts,
+  type SettingsService,
+} from './settings/settings.service';
 import { createReviewLogRepository, type ReviewLogRepository } from './review-log/review-log.repository';
 import {
   registerBlock as performRegisterBlock,
@@ -69,6 +75,7 @@ export interface Services {
   customSubject: CustomSubjectService;
   goal: GoalService;
   questionBank: QuestionBankService;
+  settings: SettingsService;
 }
 
 /** Build every service bound to a single executor (the db or a transaction). */
@@ -127,6 +134,11 @@ export function buildServices(exec: Executor): Services {
     },
   });
 
+  const settings = createSettingsService({
+    repository: createSettingsRepository(exec),
+    catalog,
+  });
+
   return {
     catalog,
     activeSet,
@@ -142,6 +154,7 @@ export function buildServices(exec: Executor): Services {
     customSubject,
     goal,
     questionBank,
+    settings,
   };
 }
 
@@ -208,4 +221,15 @@ export async function addSubjectToDay(
   return getDatabase().transaction((tx) =>
     buildServices(tx).dayPlan.addSubjectToDay(userId, logicalDay, subjectId),
   );
+}
+
+export function resetProgress(
+  userId: string,
+  input: Parameters<SettingsService['resetProgress']>[1],
+): Promise<ResetCounts> {
+  return getDatabase().transaction((tx) => buildServices(tx).settings.resetProgress(userId, input));
+}
+
+export function resetPassword(token: string, password: string): Promise<boolean> {
+  return getDatabase().transaction((tx) => buildServices(tx).auth.resetPassword(token, password));
 }
