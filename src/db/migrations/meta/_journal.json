@@ -71,6 +71,13 @@
       "when": 1797003545287,
       "tag": "0009_tired_rocket_raccoon",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797039189714,
+      "tag": "0012_aba_ajustes_denuncias",
+      "breakpoints": true
     }
   ]
 }

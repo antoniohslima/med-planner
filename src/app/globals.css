@@ -124,6 +124,12 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Display font for the Pulso name and page titles. */
+.font-display {
+  font-family: var(--font-bricolage), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
 /* Tabular numerals for streak / accuracy / counts. */
 .tnum {
   font-variant-numeric: tabular-nums;

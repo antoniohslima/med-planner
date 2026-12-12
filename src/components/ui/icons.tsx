@@ -325,3 +325,32 @@ export const InstagramIcon = (p: IconProps) => (
     <path d="M17.2 6.8v.01" />
   </Icon>
 );
+
+export const UserIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
+  </Icon>
+);
+
+export const CreditCardIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="2" y="5" width="20" height="14" rx="3" />
+    <path d="M2 10h20" />
+  </Icon>
+);
+
+export const ShieldIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z" />
+    <path d="M12 8v4" />
+    <path d="M12 15.5v.5" />
+  </Icon>
+);
+
+export const RotateCcwIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3 12a9 9 0 1 0 2.6-6.3" />
+    <path d="M3 4v5h5" />
+  </Icon>
+);

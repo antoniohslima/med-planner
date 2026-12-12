@@ -414,3 +414,28 @@ export const questionHighlight = pgTable(
     ),
   ],
 );
+
+export const abuseReport = pgTable(
+  'abuse_report',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    reporterUserId: uuid('reporter_user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    category: text('category')
+      .$type<'conta_compartilhada' | 'rateio' | 'conteudo_fora' | 'outro'>()
+      .notNull(),
+    description: text('description').notNull(),
+    evidenceUrl: text('evidence_url'),
+    status: text('status').$type<'open' | 'reviewing' | 'resolved'>().notNull().default('open'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [
+    index('abuse_report_reporter_idx').on(table.reporterUserId),
+    index('abuse_report_status_idx').on(table.status),
+    check(
+      'abuse_report_category_range',
+      sql`${table.category} in ('conta_compartilhada', 'rateio', 'conteudo_fora', 'outro')`,
+    ),
+  ],
+);

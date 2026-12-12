@@ -25,7 +25,7 @@ export interface AuthService {
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
-function hashToken(token: string): string {
+export function hashSessionToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
@@ -40,7 +40,7 @@ export function createAuthService(
   async function mintSession(userId: string): Promise<string> {
     const token = randomBytes(32).toString('base64url');
     const expiresAt = new Date(now().getTime() + SESSION_TTL_MS);
-    await repository.createSession(userId, hashToken(token), expiresAt);
+    await repository.createSession(userId, hashSessionToken(token), expiresAt);
     return token;
   }
 
@@ -72,7 +72,7 @@ export function createAuthService(
     },
 
     async authenticate(token) {
-      const tokenHash = hashToken(token);
+      const tokenHash = hashSessionToken(token);
       const found = await repository.findSession(tokenHash);
       if (!found) return null;
       if (found.expiresAt.getTime() <= now().getTime()) {
@@ -83,7 +83,7 @@ export function createAuthService(
     },
 
     async logout(token) {
-      await repository.deleteSession(hashToken(token));
+      await repository.deleteSession(hashSessionToken(token));
     },
   };
 }
