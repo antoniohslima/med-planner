@@ -290,12 +290,12 @@ export default function LandingPage() {
             >
               O plano
             </a>
-            <Link
-              href="/suporte"
+            <a
+              href={`mailto:${SUPPORT_LINKS.email}`}
               className="font-bold text-white focus-visible:outline-none focus-visible:shadow-[var(--ring)]"
             >
               Suporte e ajuda
-            </Link>
+            </a>
             <Link
               href="/login"
               className="font-bold text-white focus-visible:outline-none focus-visible:shadow-[var(--ring)]"

@@ -1,4 +1,10 @@
+import type { Metadata } from 'next';
+
 import { ResetPasswordForm } from './ResetPasswordForm';
+
+export const metadata: Metadata = {
+  referrer: 'no-referrer',
+};
 
 export default async function ResetPasswordPage({
   searchParams,

@@ -10,6 +10,7 @@ export async function sendPasswordResetEmail(input: {
 
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
+    signal: AbortSignal.timeout(10_000),
     headers: {
       authorization: `Bearer ${apiKey}`,
       'content-type': 'application/json',
