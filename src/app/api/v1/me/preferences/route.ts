@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { MAX_DAILY_GOAL, MIN_DAILY_GOAL } from '@/modules/account/account.service';
 import { createSuccessResponse, validateRequestBody } from '@/lib/api-helpers';
 import { withAuth } from '@/lib/auth';
+import { timezoneSchema } from '@/lib/validation';
 import { getServices } from '@/modules/container';
 
 export const runtime = 'nodejs';
@@ -12,7 +13,7 @@ const updatePreferencesSchema = z
     daily_goal: z.number().int().min(MIN_DAILY_GOAL).max(MAX_DAILY_GOAL).optional(),
     focus_areas: z.array(z.string().min(1)).optional(),
     journey_stage: z.string().min(1).optional(),
-    timezone: z.string().min(1).optional(),
+    timezone: timezoneSchema.optional(),
     reminder_enabled: z.boolean().optional(),
     reminder_time: z
       .string()

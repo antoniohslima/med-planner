@@ -1,3 +1,5 @@
+import { isValidTimezone } from '@/shared/logical-clock';
+
 import type {
   AccountRepository,
   PreferencesInput,
@@ -43,7 +45,7 @@ export function createAccountService(repository: AccountRepository): AccountServ
     return {
       dailyGoal: prefs?.dailyGoal ?? DEFAULT_DAILY_GOAL,
       focusAreas: prefs?.focusAreas ?? [],
-      timezone: user?.timezone ?? DEFAULT_TIMEZONE,
+      timezone: user?.timezone && isValidTimezone(user.timezone) ? user.timezone : DEFAULT_TIMEZONE,
     };
   }
 

@@ -163,3 +163,13 @@ function isoFromUtc(ms: number): string {
   const day = String(date.getUTCDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
+
+export function isValidTimezone(timezone: string): boolean {
+  if (timezone.trim().length === 0) return false;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: timezone });
+    return true;
+  } catch {
+    return false;
+  }
+}
