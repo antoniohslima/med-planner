@@ -3,12 +3,13 @@ import { z } from 'zod';
 
 import { ApiError, validateRequestBody } from '@/lib/api-helpers';
 import { sendPasswordResetEmail } from '@/lib/mailer';
+import { emailSchema } from '@/lib/validation';
 import { getServices } from '@/modules/container';
 
 export const runtime = 'nodejs';
 
 const schema = z.object({
-  email: z.string().email().max(320),
+  email: emailSchema,
 });
 
 export async function POST(request: NextRequest): Promise<Response> {

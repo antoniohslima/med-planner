@@ -3,12 +3,13 @@ import { z } from 'zod';
 
 import { ApiError, validateRequestBody } from '@/lib/api-helpers';
 import { setSessionCookie } from '@/lib/session-cookie';
+import { emailSchema } from '@/lib/validation';
 import { getServices } from '@/modules/container';
 
 export const runtime = 'nodejs';
 
 const schema = z.object({
-  email: z.string().email(),
+  email: emailSchema,
   password: z.string().min(1),
 });
 

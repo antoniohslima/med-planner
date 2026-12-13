@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isUuid, timezoneSchema } from '../validation';
+import { emailSchema, isUuid, timezoneSchema } from '../validation';
 
 describe('timezoneSchema', () => {
   it('accepts IANA timezones', () => {
@@ -19,5 +19,15 @@ describe('isUuid', () => {
     expect(isUuid('f0bf59fc-6535-44a8-a2b5-b73f935d20ea')).toBe(true);
     expect(isUuid('not-a-uuid')).toBe(false);
     expect(isUuid('')).toBe(false);
+  });
+});
+
+describe('emailSchema', () => {
+  it('trims surrounding whitespace before validating', () => {
+    expect(emailSchema.parse('  qa@test.com ')).toBe('qa@test.com');
+  });
+
+  it('rejects malformed emails', () => {
+    expect(emailSchema.safeParse('nope').success).toBe(false);
   });
 });
