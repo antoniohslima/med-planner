@@ -591,12 +591,21 @@ function PlanItemCard({
               {item.nextReviewInDays === 1 ? 'dia' : 'dias'}
             </span>
             <span className="tnum mt-0.5 flex items-center gap-4 text-[0.8125rem] text-[var(--muted)]">
-              <span className="inline-flex items-center gap-1.5">
-                <TargetIcon size={14} /> {accuracyPct}% de acerto
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <ClockIcon size={14} /> {item.daysSinceReview} {item.daysSinceReview === 1 ? 'dia' : 'dias'}
-              </span>
+              {item.kind === 'new' ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <TargetIcon size={14} /> Ainda não estudado
+                </span>
+              ) : (
+                <>
+                  <span className="inline-flex items-center gap-1.5">
+                    <TargetIcon size={14} /> {accuracyPct}% de acerto
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <ClockIcon size={14} /> há {item.daysSinceReview}{' '}
+                    {item.daysSinceReview === 1 ? 'dia' : 'dias'}
+                  </span>
+                </>
+              )}
             </span>
           </span>
           {done && <span className="text-sm font-semibold text-[var(--accent-text)]">Feito</span>}
