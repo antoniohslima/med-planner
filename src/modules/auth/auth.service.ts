@@ -27,6 +27,7 @@ export interface AuthService {
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
+const SESSION_TOUCH_INTERVAL_MS = 15 * 60 * 1000;
 
 export function hashSessionToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
@@ -81,6 +82,13 @@ export function createAuthService(
       if (found.expiresAt.getTime() <= now().getTime()) {
         await repository.deleteSession(tokenHash);
         return null;
+      }
+      const current = now();
+      if (
+        !found.lastUsedAt ||
+        current.getTime() - found.lastUsedAt.getTime() >= SESSION_TOUCH_INTERVAL_MS
+      ) {
+        await repository.touchSession(tokenHash, current);
       }
       return { userId: found.userId, email: found.email };
     },

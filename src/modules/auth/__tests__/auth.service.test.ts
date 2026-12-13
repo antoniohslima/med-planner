@@ -7,7 +7,7 @@ import { EmailTakenError, createAuthService } from '../auth.service';
 
 function makeFakeRepo() {
   const users = new Map<string, { id: string; email: string; passwordHash: string }>();
-  const sessions = new Map<string, { userId: string; expiresAt: Date }>();
+  const sessions = new Map<string, { userId: string; expiresAt: Date; lastUsedAt: Date | null }>();
   const resetTokens = new Map<
     string,
     { userId: string; expiresAt: Date; usedAt: Date | null }
@@ -28,13 +28,19 @@ function makeFakeRepo() {
       return { id: row.id, email: row.email };
     },
     async createSession(userId, tokenHash, expiresAt) {
-      sessions.set(tokenHash, { userId, expiresAt });
+      sessions.set(tokenHash, { userId, expiresAt, lastUsedAt: null });
     },
     async findSession(tokenHash) {
       const s = sessions.get(tokenHash);
       if (!s) return null;
       const u = [...users.values()].find((x) => x.id === s.userId);
-      return u ? { userId: s.userId, email: u.email, expiresAt: s.expiresAt } : null;
+      return u
+        ? { userId: s.userId, email: u.email, expiresAt: s.expiresAt, lastUsedAt: s.lastUsedAt }
+        : null;
+    },
+    async touchSession(tokenHash, usedAt) {
+      const s = sessions.get(tokenHash);
+      if (s) s.lastUsedAt = usedAt;
     },
     async deleteSession(tokenHash) {
       sessions.delete(tokenHash);
@@ -159,5 +165,24 @@ describe('AuthService', () => {
 
     now = new Date('2026-01-01T02:00:00Z');
     expect(await service.resetPassword(reset!.token, 'nova-senha-123')).toBe(false);
+  });
+
+  it('records when a session was last used, at most once per interval', async () => {
+    let clock = new Date('2026-12-13T12:00:00Z');
+    const { repo, sessions } = makeFakeRepo();
+    const service = createAuthService(repo, () => clock);
+    const { token } = await service.register(creds);
+    const stored = () => [...sessions.values()][0];
+
+    await service.authenticate(token);
+    expect(stored().lastUsedAt?.toISOString()).toBe('2026-12-13T12:00:00.000Z');
+
+    clock = new Date('2026-12-13T12:05:00Z');
+    await service.authenticate(token);
+    expect(stored().lastUsedAt?.toISOString()).toBe('2026-12-13T12:00:00.000Z');
+
+    clock = new Date('2026-12-13T12:20:00Z');
+    await service.authenticate(token);
+    expect(stored().lastUsedAt?.toISOString()).toBe('2026-12-13T12:20:00.000Z');
   });
 });

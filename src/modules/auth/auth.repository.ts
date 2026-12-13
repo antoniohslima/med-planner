@@ -13,6 +13,7 @@ export interface AuthSessionRow {
   userId: string;
   email: string;
   expiresAt: Date;
+  lastUsedAt: Date | null;
 }
 
 export interface AuthRepository {
@@ -20,6 +21,7 @@ export interface AuthRepository {
   createUser(email: string, passwordHash: string): Promise<{ id: string; email: string }>;
   createSession(userId: string, tokenHash: string, expiresAt: Date): Promise<void>;
   findSession(tokenHash: string): Promise<AuthSessionRow | null>;
+  touchSession(tokenHash: string, usedAt: Date): Promise<void>;
   deleteSession(tokenHash: string): Promise<void>;
   deleteUserSessions(userId: string): Promise<void>;
   updateUserPassword(userId: string, passwordHash: string): Promise<void>;
@@ -61,12 +63,17 @@ export function createAuthRepository(exec: Executor): AuthRepository {
           userId: session.userId,
           email: user.email,
           expiresAt: session.expiresAt,
+          lastUsedAt: session.lastUsedAt,
         })
         .from(session)
         .innerJoin(user, eq(session.userId, user.id))
         .where(eq(session.tokenHash, tokenHash))
         .limit(1);
       return rows[0] ?? null;
+    },
+
+    async touchSession(tokenHash, usedAt) {
+      await exec.update(session).set({ lastUsedAt: usedAt }).where(eq(session.tokenHash, tokenHash));
     },
 
     async deleteSession(tokenHash) {
