@@ -90,6 +90,25 @@ describe('registerBlock', () => {
     expect(second.currentStreak).toBe(1);
   });
 
+  it('is idempotent for multi-block items replayed after the item is done', async () => {
+    const { deps, reviewRepo } = makeDeps([planItem({ blocks: 2 })]);
+    const params = {
+      userId: USER,
+      subjectId: 's1',
+      correctCount: 7,
+      idempotencyKey: 'key-multi',
+      logicalDay: DAY,
+    };
+
+    const first = await registerBlock(deps, params);
+    const replay = await registerBlock(deps, params);
+
+    expect(first.duplicate).toBe(false);
+    expect(replay.duplicate).toBe(true);
+    expect(replay.review.id).toBe(first.review.id);
+    expect(reviewRepo.rows.map((row) => row.correctCount)).toEqual([5, 2]);
+  });
+
   it('marks a free-study review when no pending plan item matches', async () => {
     const { deps, reviewRepo } = makeDeps([planItem({ subjectId: 'other' })]);
 

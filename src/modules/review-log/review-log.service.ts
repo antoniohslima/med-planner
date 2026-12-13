@@ -66,6 +66,20 @@ export async function registerBlock(
   const { userId, subjectId, correctCount, idempotencyKey, logicalDay } = params;
 
   const dayItems = await deps.dayPlan.getItemsForDay(userId, logicalDay);
+
+  const replayed =
+    (await deps.reviewLog.findByIdempotencyKey(userId, idempotencyKey)) ??
+    (await deps.reviewLog.findByIdempotencyKey(userId, `${idempotencyKey}:0`));
+  if (replayed) {
+    const snapshot = await deps.streak.getSnapshot(userId);
+    return {
+      review: replayed,
+      currentStreak: snapshot.currentStreak,
+      remainingItems: countPending(dayItems?.items),
+      duplicate: true,
+    };
+  }
+
   const pendingItem =
     dayItems?.items.find((item) => item.subjectId === subjectId && item.status === 'pending') ??
     null;
