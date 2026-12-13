@@ -1,6 +1,7 @@
 import { createSuccessResponse } from '@/lib/api-helpers';
 import { withAuth } from '@/lib/auth';
 import { getServices } from '@/modules/container';
+import { resolveGreetingName } from '@/shared/display-name';
 
 export const runtime = 'nodejs';
 
@@ -18,7 +19,12 @@ export const GET = withAuth(async (_request, user) => {
   return createSuccessResponse({
     user: {
       ...(profile?.user ?? { id: user.userId, email: user.email, timezone: null }),
-      displayName: profileSettings.displayName,
+      // Greeting name: saved display name wins; otherwise derive from the
+      // email (first name, plus first surname only when fully written).
+      displayName: resolveGreetingName(
+        profileSettings.storedDisplayName,
+        user.email,
+      ),
     },
     preferences: profile?.preferences ?? null,
     streak,

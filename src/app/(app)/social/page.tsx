@@ -1,12 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { cn } from '@/components/ui/cn';
-import { apiGet, apiSend } from '@/lib/api-client';
+import { ApiClientError, apiGet, apiSend } from '@/lib/api-client';
 
 type Relationship = 'none' | 'pending_sent' | 'pending_received' | 'friends';
 
@@ -54,6 +55,7 @@ function subtitle(person: PersonCard): string {
 }
 
 export default function SocialPage() {
+  const router = useRouter();
   const [tab, setTab] = useState<Tab>('amigos');
   const [social, setSocial] = useState<SocialView | null>(null);
   const [results, setResults] = useState<PersonCard[]>([]);
@@ -61,19 +63,21 @@ export default function SocialPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    apiGet<SocialView>('/api/v1/social')
-      .then((data) => {
-        if (!cancelled) setSocial(data);
-      })
-      .catch(() => {
-        if (!cancelled) setError('Não foi possível carregar sua rede de amigos.');
+  const load = useCallback(() => {
+    return apiGet<SocialView>('/api/v1/social')
+      .then((data) => setSocial(data))
+      .catch((caught) => {
+        if (caught instanceof ApiClientError && caught.status === 401) {
+          router.push('/login');
+          return;
+        }
+        setError('Não foi possível carregar sua rede de amigos.');
       });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  }, [router]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   useEffect(() => {
     if (tab !== 'buscar') return;
@@ -85,7 +89,11 @@ export default function SocialPage() {
         .then((data) => {
           if (!cancelled) setResults(data);
         })
-        .catch(() => {
+        .catch((caught) => {
+          if (caught instanceof ApiClientError && caught.status === 401) {
+            router.push('/login');
+            return;
+          }
           if (!cancelled) setError('Não foi possível buscar alunos agora.');
         });
     }, 300);
@@ -93,7 +101,7 @@ export default function SocialPage() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [tab, query]);
+  }, [tab, query, router]);
 
   async function act(action: Action, userId: string) {
     if (busy) return;
@@ -120,7 +128,11 @@ export default function SocialPage() {
             : person,
         ),
       );
-    } catch {
+    } catch (caught) {
+      if (caught instanceof ApiClientError && caught.status === 401) {
+        router.push('/login');
+        return;
+      }
       setError('Não foi possível concluir. Tente de novo.');
     } finally {
       setBusy(false);
@@ -184,12 +196,17 @@ export default function SocialPage() {
       </div>
 
       {error && (
-        <p
+        <div
           role="alert"
           className="mt-4 rounded-[var(--radius-md)] border border-[var(--danger-border)] bg-[var(--danger-soft)] px-4 py-3 text-sm font-medium text-[var(--danger-text)]"
         >
-          {error}
-        </p>
+          <p>{error}</p>
+          {!social && (
+            <Button variant="secondary" size="sm" className="mt-3" onClick={() => { setError(null); void load(); }}>
+              Tentar novamente
+            </Button>
+          )}
+        </div>
       )}
 
       {!social && !error && (

@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
 
 import {
   AchievementProgressBar,
@@ -13,7 +14,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { cn } from '@/components/ui/cn';
-import { apiGet, apiSend } from '@/lib/api-client';
+import { ApiClientError, apiGet, apiSend } from '@/lib/api-client';
 
 interface GalleryView {
   achievements: GalleryAchievementView[];
@@ -25,24 +26,27 @@ interface GalleryView {
 const CATEGORIES = ['Grandes áreas', 'Especialidades', 'Marcos do caminho'];
 
 export default function ConquistasPage() {
+  const router = useRouter();
   const [gallery, setGallery] = useState<GalleryView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<GalleryAchievementView | null>(null);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    apiGet<GalleryView>('/api/v1/achievements')
-      .then((data) => {
-        if (!cancelled) setGallery(data);
-      })
-      .catch(() => {
-        if (!cancelled) setError('Não foi possível carregar suas conquistas.');
+  const load = useCallback(() => {
+    return apiGet<GalleryView>('/api/v1/achievements')
+      .then((data) => setGallery(data))
+      .catch((caught) => {
+        if (caught instanceof ApiClientError && caught.status === 401) {
+          router.push('/login');
+          return;
+        }
+        setError('Não foi possível carregar suas conquistas.');
       });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  }, [router]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   async function toggleHighlight(achievement: GalleryAchievementView) {
     if (!gallery || saving) return;
@@ -63,7 +67,11 @@ export default function ConquistasPage() {
       setSelected(
         updated.achievements.find((entry) => entry.id === achievement.id) ?? null,
       );
-    } catch {
+    } catch (caught) {
+      if (caught instanceof ApiClientError && caught.status === 401) {
+        router.push('/login');
+        return;
+      }
       setError('Não foi possível salvar o destaque.');
     } finally {
       setSaving(false);
@@ -98,9 +106,17 @@ export default function ConquistasPage() {
       </div>
 
       {error && (
-        <p role="alert" className="mt-4 rounded-[var(--radius-md)] border border-[var(--danger-border)] bg-[var(--danger-soft)] px-4 py-3 text-sm font-medium text-[var(--danger-text)]">
-          {error}
-        </p>
+        <div
+          role="alert"
+          className="mt-4 rounded-[var(--radius-md)] border border-[var(--danger-border)] bg-[var(--danger-soft)] px-4 py-3 text-sm font-medium text-[var(--danger-text)]"
+        >
+          <p>{error}</p>
+          {!gallery && (
+            <Button variant="secondary" size="sm" className="mt-3" onClick={() => { setError(null); void load(); }}>
+              Tentar novamente
+            </Button>
+          )}
+        </div>
       )}
 
       {!gallery && !error && (
