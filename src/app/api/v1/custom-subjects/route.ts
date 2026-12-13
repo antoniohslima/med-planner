@@ -20,7 +20,7 @@ export const GET = withAuth(async (_req, user) => {
 });
 
 export const POST = withAuth(async (req, user) => {
-  const body = validateRequestBody(createSchema, await req.json());
+  const body = validateRequestBody(createSchema, await req.json().catch(() => null));
   try {
     const subject = await getServices().customSubject.create(user.userId, body);
     return createSuccessResponse({ subject }, 201);
