@@ -7,6 +7,7 @@
  * declared in their own files, never on a sibling module's concrete wiring.
  */
 import { getDatabase, type Executor } from '@/db/client';
+import { getLogger } from '@/lib/logger';
 import { toLogicalDay } from '@/shared/logical-clock';
 
 import { createAccountRepository } from './account/account.repository';
@@ -196,8 +197,8 @@ async function resolveLogicalDay(userId: string): Promise<string> {
 // ── Transactional entry points ───────────────────────────────────────────────
 
 /** THE SINGLE GATE — reconcile missed days and open today's plan. */
-export function openDay(userId: string): Promise<DayOpenResult> {
-  return getDatabase().transaction((tx) => {
+export async function openDay(userId: string): Promise<DayOpenResult> {
+  const result = await getDatabase().transaction((tx) => {
     const services = buildServices(tx);
     return ensureDayOpen(
       {
@@ -210,6 +211,16 @@ export function openDay(userId: string): Promise<DayOpenResult> {
       userId,
     );
   });
+  getLogger().info(
+    {
+      logicalDay: result.logicalDay,
+      planId: result.plan.planId,
+      planItems: result.plan.items.length,
+      reconciledDays: result.reconciledDays.length,
+    },
+    'day_plan.opened',
+  );
+  return result;
 }
 
 export async function registerBlock(
@@ -217,16 +228,32 @@ export async function registerBlock(
   params: { subjectId: string; correctCount: number; idempotencyKey: string },
 ): Promise<RegisterBlockResult> {
   const logicalDay = await resolveLogicalDay(userId);
-  return getDatabase().transaction((tx) =>
+  const result = await getDatabase().transaction((tx) =>
     performRegisterBlock(reviewLogDeps(buildServices(tx)), { userId, logicalDay, ...params }),
   );
+  getLogger().info(
+    {
+      logicalDay,
+      subjectId: params.subjectId,
+      duplicate: result.duplicate,
+      origin: result.review.origin,
+      remainingItems: result.remainingItems,
+    },
+    'review.registered',
+  );
+  return result;
 }
 
 export async function undoLastReview(userId: string): Promise<UndoLastReviewResult> {
   const logicalDay = await resolveLogicalDay(userId);
-  return getDatabase().transaction((tx) =>
+  const result = await getDatabase().transaction((tx) =>
     performUndoLastReview(reviewLogDeps(buildServices(tx)), { userId, logicalDay }),
   );
+  getLogger().info(
+    { logicalDay, undone: result.undone, subjectId: result.review?.subjectId },
+    'review.undone',
+  );
+  return result;
 }
 
 export async function getReviewHistory(userId: string): Promise<ReviewHistoryDay[]> {
@@ -247,11 +274,18 @@ export async function addSubjectToDay(
   );
 }
 
-export function resetProgress(
+export async function resetProgress(
   userId: string,
   input: Parameters<SettingsService['resetProgress']>[1],
 ): Promise<ResetCounts> {
-  return getDatabase().transaction((tx) => buildServices(tx).settings.resetProgress(userId, input));
+  const counts = await getDatabase().transaction((tx) =>
+    buildServices(tx).settings.resetProgress(userId, input),
+  );
+  getLogger().warn(
+    { scope: input.scope, areaId: input.areaId ?? null, includeNotes: input.includeNotes, counts },
+    'progress.reset',
+  );
+  return counts;
 }
 
 export function resetPassword(token: string, password: string): Promise<boolean> {
