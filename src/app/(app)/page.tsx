@@ -20,6 +20,7 @@ import {
   UndoIcon,
 } from '@/components/ui/icons';
 import { ApiClientError, apiGet, apiSend } from '@/lib/api-client';
+import { describeApiError } from '@/lib/api-error-messages';
 import { formatGreeting } from '@/lib/greeting';
 
 import { AddSubjectToDayModal } from './AddSubjectToDayModal';
@@ -85,6 +86,7 @@ export default function DayPlanPage() {
   const router = useRouter();
   const [data, setData] = useState<DayOpen | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [didReview, setDidReview] = useState(false);
@@ -118,7 +120,7 @@ export default function DayPlanPage() {
         router.push('/login');
         return;
       }
-      setError(e instanceof Error ? e.message : 'Algo deu errado');
+      setError(describeApiError(e, 'Tente novamente em instantes.'));
     }
   }, [router]);
 
@@ -155,6 +157,7 @@ export default function DayPlanPage() {
 
   async function register(item: PlanItem, correctCount: number) {
     setBusy(true);
+    setActionError(null);
     try {
       await apiSend('/api/v1/reviews', 'POST', {
         subject_id: item.subjectId,
@@ -165,7 +168,7 @@ export default function DayPlanPage() {
       setDidReview(true);
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Não foi possível salvar a revisão');
+      setActionError(describeApiError(e, 'Não foi possível salvar a revisão. Tente novamente.'));
     } finally {
       setBusy(false);
     }
@@ -173,12 +176,13 @@ export default function DayPlanPage() {
 
   async function itemAction(id: string, action: 'defer' | 'discard') {
     setBusy(true);
+    setActionError(null);
     try {
       await apiSend(`/api/v1/day/items/${id}/${action}`, 'POST');
       setActiveId(null);
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Não foi possível atualizar o item');
+      setActionError(describeApiError(e, 'Não foi possível atualizar o item. Tente novamente.'));
     } finally {
       setBusy(false);
     }
@@ -186,17 +190,18 @@ export default function DayPlanPage() {
 
   async function undo() {
     setBusy(true);
+    setActionError(null);
     try {
       await apiSend('/api/v1/reviews/last', 'DELETE');
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Não foi possível desfazer a revisão');
+      setActionError(describeApiError(e, 'Não foi possível desfazer a revisão. Tente novamente.'));
     } finally {
       setBusy(false);
     }
   }
 
-  if (error) {
+  if (error && !data) {
     return (
       <Card className="p-6 text-sm text-[var(--danger)]">
         <p className="font-medium">Não foi possível carregar o plano de hoje.</p>
@@ -235,6 +240,25 @@ export default function DayPlanPage() {
           </span>
         </div>
       </div>
+
+      {(actionError ?? error) && (
+        <div
+          role="alert"
+          className="flex items-start justify-between gap-3 rounded-[10px] border border-[var(--danger)] bg-[var(--danger-soft)] px-4 py-3 text-sm text-[var(--danger-text)]"
+        >
+          <span>{actionError ?? error}</span>
+          <button
+            type="button"
+            className="font-semibold underline-offset-2 hover:underline"
+            onClick={() => {
+              setActionError(null);
+              setError(null);
+            }}
+          >
+            Fechar
+          </button>
+        </div>
+      )}
 
       {plan.items.length === 0 ? (
         <EmptyState onboarded={onboarded} />
