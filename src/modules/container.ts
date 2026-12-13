@@ -11,6 +11,11 @@ import { toLogicalDay } from '@/shared/logical-clock';
 
 import { createAccountRepository } from './account/account.repository';
 import { createAccountService, type AccountService } from './account/account.service';
+import { createAchievementsRepository } from './achievements/achievements.repository';
+import {
+  createAchievementsService,
+  type AchievementsService,
+} from './achievements/achievements.service';
 import { createActiveSetRepository } from './active-set/active-set.repository';
 import { createActiveSetService, type ActiveSetService } from './active-set/active-set.service';
 import { createAuthRepository } from './auth/auth.repository';
@@ -28,6 +33,8 @@ import { ensureDayOpen, type DayOpenResult } from './day-plan/ensure-day-open';
 import { createGoalRepository } from './goal/goal.repository';
 import { createGoalService, type GoalService } from './goal/goal.service';
 import { createOnboardingService, type OnboardingService } from './onboarding/onboarding.service';
+import { createSocialRepository } from './social/social.repository';
+import { createSocialService, type SocialService } from './social/social.service';
 import { createQuestionBankRepository } from './question-bank/question-bank.repository';
 import {
   createQuestionBankService,
@@ -76,6 +83,8 @@ export interface Services {
   goal: GoalService;
   questionBank: QuestionBankService;
   settings: SettingsService;
+  achievements: AchievementsService;
+  social: SocialService;
 }
 
 /** Build every service bound to a single executor (the db or a transaction). */
@@ -139,6 +148,8 @@ export function buildServices(exec: Executor): Services {
     repository: createSettingsRepository(exec),
     catalog,
   });
+  const achievements = createAchievementsService(createAchievementsRepository(exec));
+  const social = createSocialService(createSocialRepository(exec));
 
   return {
     catalog,
@@ -156,6 +167,8 @@ export function buildServices(exec: Executor): Services {
     goal,
     questionBank,
     settings,
+    achievements,
+    social,
   };
 }
 

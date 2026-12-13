@@ -73,15 +73,31 @@ interface SyncedState {
   unlockedAt: Map<string, Date>;
 }
 
-function localParts(instant: Date, timezone: string): { day: string; hour: number } {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: timezone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(instant);
+const LOCAL_PARTS_OPTIONS: Intl.DateTimeFormatOptions = {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  hourCycle: 'h23',
+};
+
+function safeTimeZone(timezone: string | null | undefined): string {
+  const fallback = 'America/Sao_Paulo';
+  if (!timezone) return fallback;
+  try {
+    new Intl.DateTimeFormat('en-CA', { timeZone: timezone });
+    return timezone;
+  } catch {
+    // Unknown IANA zone stored for the user: don't let a RangeError break the gallery.
+    return fallback;
+  }
+}
+
+function localParts(
+  instant: Date,
+  formatter: Intl.DateTimeFormat,
+): { day: string; hour: number } {
+  const parts = formatter.formatToParts(instant);
   const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '00';
   return {
     day: `${get('year')}-${get('month')}-${get('day')}`,
@@ -101,7 +117,8 @@ export function createAchievementsService(
       repository.listCatalogNodes(),
       repository.listUnlocks(userId),
     ]);
-    const timezone = userRow?.timezone ?? 'America/Sao_Paulo';
+    const timezone = safeTimeZone(userRow?.timezone);
+    const formatter = new Intl.DateTimeFormat('en-CA', { ...LOCAL_PARTS_OPTIONS, timeZone: timezone });
 
     const latestByQuestion = new Map<string, (typeof attempts)[number]>();
     for (const attempt of attempts) latestByQuestion.set(attempt.questionId, attempt);
@@ -112,7 +129,7 @@ export function createAchievementsService(
 
     const evaluated = evaluateAchievements({
       attempts: attempts.map((attempt) => {
-        const local = localParts(attempt.createdAt, timezone);
+        const local = localParts(attempt.createdAt, formatter);
         return {
           questionId: attempt.questionId,
           subjectId: attempt.subjectId,

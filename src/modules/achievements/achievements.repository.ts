@@ -102,7 +102,7 @@ export function createAchievementsRepository(exec: Executor): AchievementsReposi
           id: question.id,
           subjectId: question.subjectId,
           status: question.status,
-          process: question.institution,
+          process: question.process,
         })
         .from(question);
     },

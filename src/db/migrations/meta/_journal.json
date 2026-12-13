@@ -92,6 +92,13 @@
       "when": 1797039189714,
       "tag": "0012_aba_ajustes_denuncias",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797170248869,
+      "tag": "0013_conquistas_social",
+      "breakpoints": true
     }
   ]
 }
