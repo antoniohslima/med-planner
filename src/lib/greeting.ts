@@ -7,11 +7,15 @@ export function greetingForHour(hour: number): Greeting {
 }
 
 export function hourInTimeZone(date: Date, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    hour: 'numeric',
-    hourCycle: 'h23',
-    timeZone,
-  }).formatToParts(date);
+  let formatter: Intl.DateTimeFormat;
+  try {
+    formatter = new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone });
+  } catch {
+    // Invalid/unknown IANA zone stored for the user: fall back to the runtime zone
+    // instead of letting a RangeError break the whole page load.
+    formatter = new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23' });
+  }
+  const parts = formatter.formatToParts(date);
   const hour = Number(parts.find((part) => part.type === 'hour')?.value ?? '0');
   return hour % 24;
 }

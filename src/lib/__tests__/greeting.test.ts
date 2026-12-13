@@ -55,3 +55,9 @@ describe('formatGreeting', () => {
     expect(hourInTimeZone(new Date('2026-12-12T15:00:00Z'), 'UTC')).toBe(15);
   });
 });
+
+describe('hourInTimeZone com fuso inválido', () => {
+  it('não lança e cai no fuso do runtime', () => {
+    expect(() => hourInTimeZone(new Date('2026-12-12T15:00:00Z'), 'Not/AZone')).not.toThrow();
+  });
+});
