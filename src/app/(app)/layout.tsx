@@ -17,6 +17,8 @@ import {
   NoteIcon,
   SlidersIcon,
   TargetIcon,
+  TrophyIcon,
+  UsersIcon,
   XIcon,
 } from '@/components/ui/icons';
 import { ReminderScheduler } from '@/components/ui/ReminderScheduler';
@@ -29,19 +31,21 @@ const TABS = [
   { href: '/questions', label: 'Questões', Icon: LibraryIcon },
   { href: '/notes', label: 'Minhas anotações pessoais', Icon: NoteIcon },
   { href: '/progress', label: 'Progresso', Icon: ChartIcon },
+  { href: '/conquistas', label: 'Conquistas', Icon: TrophyIcon },
+  { href: '/social', label: 'Social', Icon: UsersIcon },
   { href: '/catalog', label: 'Catálogo', Icon: LayersIcon },
   { href: '/preferences', label: 'Ajustes', Icon: SlidersIcon },
 ] as const;
-
-function isTabActive(pathname: string, href: string): boolean {
-  return pathname === href || (href === '/preferences' && pathname.startsWith('/preferences/'));
-}
 
 const SECONDARY_TABS = [
   { href: '/suporte', label: 'Suporte e ajuda', Icon: HelpCircleIcon },
 ] as const;
 
 type NavigationTab = (typeof TABS)[number] | (typeof SECONDARY_TABS)[number];
+
+function isTabActive(pathname: string, href: string): boolean {
+  return pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
+}
 
 function DesktopNavigationItem({
   tab,
@@ -286,10 +290,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <span className="grid h-9 w-9 flex-none place-items-center rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[0.8125rem] font-bold text-[var(--accent-text)]">
               {userInitials}
             </span>
-            <div className="min-w-0 flex-1">
+            <Link href="/perfil" className="min-w-0 flex-1 rounded-[8px] focus-visible:outline-none focus-visible:shadow-[var(--ring)]">
               <p className="truncate text-[0.8125rem] font-semibold text-[var(--text)]">{userName}</p>
-              <p className="truncate text-xs text-[var(--faint)]">Estudante</p>
-            </div>
+              <p className="truncate text-xs text-[var(--faint)]">Ver meu perfil</p>
+            </Link>
             <ThemeToggle />
           </div>
           <button
@@ -388,10 +392,14 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 <span className="grid h-9 w-9 flex-none place-items-center rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[0.8125rem] font-bold text-[var(--accent-text)]">
                   {userInitials}
                 </span>
-                <div className="min-w-0 flex-1">
+                <Link
+                  href="/perfil"
+                  onClick={() => setMenuOpen(false)}
+                  className="min-w-0 flex-1 rounded-[8px] focus-visible:outline-none focus-visible:shadow-[var(--ring)]"
+                >
                   <p className="truncate text-[0.8125rem] font-semibold text-[var(--text)]">{userName}</p>
-                  <p className="truncate text-xs text-[var(--faint)]">Estudante</p>
-                </div>
+                  <p className="truncate text-xs text-[var(--faint)]">Ver meu perfil</p>
+                </Link>
                 <ThemeToggle />
               </div>
               <button
