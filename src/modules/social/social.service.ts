@@ -1,4 +1,4 @@
-import { resolveDisplayName } from '@/shared/display-name';
+import { resolveDisplayName, storedDisplayName } from '@/shared/display-name';
 
 import type {
   FriendshipRow,
@@ -34,6 +34,7 @@ export interface SocialView {
 
 export interface ProfileSettingsView {
   displayName: string;
+  storedDisplayName: string | null;
   school: string | null;
   privacy: ProfilePrivacy;
 }
@@ -143,6 +144,7 @@ export function createSocialService(repository: SocialRepository): SocialService
     ]);
     return {
       displayName: resolveDisplayName(settings?.displayName, viewer?.email ?? ''),
+      storedDisplayName: storedDisplayName(settings?.displayName),
       school: settings?.school ?? null,
       privacy: settings?.privacy ?? 'friends',
     };

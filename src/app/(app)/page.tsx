@@ -94,6 +94,7 @@ export default function DayPlanPage() {
   const [guidedBusy, setGuidedBusy] = useState(false);
   const [guidedWarning, setGuidedWarning] = useState<string | null>(null);
   const [greeting, setGreeting] = useState<string | null>(null);
+  const [hasDisplayName, setHasDisplayName] = useState(true);
 
   const load = useCallback(async () => {
     try {
@@ -104,6 +105,7 @@ export default function DayPlanPage() {
       );
       setData(day);
       setOnboarded(me.onboarded);
+      setHasDisplayName(Boolean(me.user?.displayName?.trim()));
       setGreeting(
         formatGreeting(
           new Date(),
@@ -224,6 +226,14 @@ export default function DayPlanPage() {
             <span className="font-display text-[1.375rem] font-extrabold tracking-[-0.02em] text-[var(--text)]">
               {greeting}
             </span>
+          )}
+          {greeting && !hasDisplayName && (
+            <Link
+              href="/perfil"
+              className="text-[0.8125rem] font-medium text-[var(--accent-text)] underline-offset-2 hover:underline"
+            >
+              Defina seu nome no perfil para a saudação ficar completa
+            </Link>
           )}
           <span className="text-[0.8125rem] text-[var(--muted)]">{formatLongDay(logicalDay)}</span>
           <h1 className="text-2xl font-bold tracking-[-0.02em]">Plano do dia</h1>

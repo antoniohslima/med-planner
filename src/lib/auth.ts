@@ -41,6 +41,7 @@ export function withAuth<Context>(handler: AuthenticatedRouteHandler<Context>) {
         return createErrorResponse(error.status, error.message);
       }
 
+      console.error('Unhandled API error', error);
       return createErrorResponse(500, 'internal_error');
     }
   };

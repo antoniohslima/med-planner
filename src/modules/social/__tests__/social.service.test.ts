@@ -172,6 +172,7 @@ describe('social service', () => {
     const service = createSocialService(repository);
     expect(await service.getSettings('pedro')).toMatchObject({
       displayName: 'Pedro Luna',
+      storedDisplayName: null,
       privacy: 'friends',
     });
     const updated = await service.updateSettings('pedro', {
@@ -181,6 +182,7 @@ describe('social service', () => {
     });
     expect(updated).toEqual({
       displayName: 'Pedro L.',
+      storedDisplayName: 'Pedro L.',
       school: 'FPS — Recife',
       privacy: 'private',
     });

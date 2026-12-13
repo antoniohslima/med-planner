@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
 
 import {
   AchievementProgressBar,
@@ -14,13 +15,14 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { cn } from '@/components/ui/cn';
 import { Modal } from '@/components/ui/Modal';
-import { apiGet, apiSend } from '@/lib/api-client';
+import { ApiClientError, apiGet, apiSend } from '@/lib/api-client';
 
 type Privacy = 'public' | 'friends' | 'private';
 
 interface ProfileViewData {
   userId: string;
   displayName: string;
+  storedDisplayName: string | null;
   isSelf: boolean;
   restricted: boolean;
   school: string | null;
@@ -59,6 +61,7 @@ function memberSinceLabel(iso: string): string {
 }
 
 export function ProfileView({ endpoint }: { endpoint: string }) {
+  const router = useRouter();
   const [profile, setProfile] = useState<ProfileViewData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<ProfileEmblemView | null>(null);
@@ -68,23 +71,29 @@ export function ProfileView({ endpoint }: { endpoint: string }) {
   const [privacyInput, setPrivacyInput] = useState<Privacy>('friends');
   const [savingSettings, setSavingSettings] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    apiGet<ProfileViewData>(endpoint)
-      .then((data) => {
-        if (!cancelled) setProfile(data);
-      })
-      .catch(() => {
-        if (!cancelled) setError('Perfil não encontrado.');
+  const load = useCallback(() => {
+    return apiGet<ProfileViewData>(endpoint)
+      .then((data) => setProfile(data))
+      .catch((caught) => {
+        if (caught instanceof ApiClientError && caught.status === 401) {
+          router.push('/login');
+          return;
+        }
+        setError(
+          caught instanceof ApiClientError && caught.status === 404
+            ? 'Perfil não encontrado.'
+            : 'Não foi possível carregar o perfil agora.',
+        );
       });
-    return () => {
-      cancelled = true;
-    };
-  }, [endpoint]);
+  }, [endpoint, router]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   function openEditor() {
     if (!profile) return;
-    setNameInput(profile.displayName);
+    setNameInput(profile.storedDisplayName ?? '');
     setSchoolInput(profile.school ?? '');
     setPrivacyInput(profile.privacy ?? 'friends');
     setEditing(true);
@@ -101,18 +110,28 @@ export function ProfileView({ endpoint }: { endpoint: string }) {
       const data = await apiGet<ProfileViewData>(endpoint);
       setProfile(data);
       setEditing(false);
-    } catch {
+    } catch (caught) {
+      if (caught instanceof ApiClientError && caught.status === 401) {
+        router.push('/login');
+        return;
+      }
       setError('Não foi possível salvar as configurações do perfil.');
     } finally {
       setSavingSettings(false);
     }
   }
 
-  if (error) {
+  if (error && !profile) {
     return (
-      <p role="alert" className="mt-10 rounded-[var(--radius-md)] border border-[var(--danger-border)] bg-[var(--danger-soft)] px-4 py-3 text-sm font-medium text-[var(--danger-text)]">
-        {error}
-      </p>
+      <div
+        role="alert"
+        className="mt-10 rounded-[var(--radius-md)] border border-[var(--danger-border)] bg-[var(--danger-soft)] px-4 py-3 text-sm font-medium text-[var(--danger-text)]"
+      >
+        <p>{error}</p>
+        <Button variant="secondary" size="sm" className="mt-3" onClick={() => { setError(null); void load(); }}>
+          Tentar novamente
+        </Button>
+      </div>
     );
   }
   if (!profile) {
@@ -153,6 +172,15 @@ export function ProfileView({ endpoint }: { endpoint: string }) {
         )}
       </div>
 
+      {error && profile && (
+        <p
+          role="alert"
+          className="mt-6 rounded-[var(--radius-md)] border border-[var(--danger-border)] bg-[var(--danger-soft)] px-4 py-3 text-sm font-medium text-[var(--danger-text)]"
+        >
+          {error}
+        </p>
+      )}
+
       {profile.isSelf && editing && (
         <section
           aria-label="Configurações do perfil"
@@ -174,7 +202,7 @@ export function ProfileView({ endpoint }: { endpoint: string }) {
                 value={nameInput}
                 maxLength={60}
                 onChange={(event) => setNameInput(event.target.value)}
-                placeholder="Seu nome"
+                placeholder="Como você quer ser chamado? Ex.: Pedro Luna"
               />
             </label>
             <label className="block">

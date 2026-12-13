@@ -9,10 +9,16 @@ export function displayNameFromEmail(email: string): string {
   );
 }
 
+export function storedDisplayName(
+  stored: string | null | undefined,
+): string | null {
+  const trimmed = stored?.trim();
+  return trimmed ? trimmed : null;
+}
+
 export function resolveDisplayName(
   stored: string | null | undefined,
   email: string,
 ): string {
-  const trimmed = stored?.trim();
-  return trimmed ? trimmed : displayNameFromEmail(email);
+  return storedDisplayName(stored) ?? displayNameFromEmail(email);
 }

@@ -4,7 +4,7 @@ import {
   evaluateAchievements,
   type AchievementProgress,
 } from '@/engine/achievements';
-import { resolveDisplayName } from '@/shared/display-name';
+import { resolveDisplayName, storedDisplayName } from '@/shared/display-name';
 import { toLogicalDay } from '@/shared/logical-clock';
 
 import type { AchievementsRepository } from './achievements.repository';
@@ -52,6 +52,7 @@ export interface ProfileEmblem {
 export interface ProfileView {
   userId: string;
   displayName: string;
+  storedDisplayName: string | null;
   isSelf: boolean;
   restricted: boolean;
   school: string | null;
@@ -228,6 +229,7 @@ export function createAchievementsService(
         return {
           userId: profileUserId,
           displayName,
+          storedDisplayName: null,
           isSelf,
           restricted: true,
           school: settings?.school ?? null,
@@ -263,6 +265,7 @@ export function createAchievementsService(
       return {
         userId: profileUserId,
         displayName,
+        storedDisplayName: isSelf ? storedDisplayName(settings?.displayName) : null,
         isSelf,
         restricted: false,
         school: settings?.school ?? null,

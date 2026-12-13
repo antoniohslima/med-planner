@@ -18,7 +18,7 @@ export const GET = withAuth(async (_request, user) => {
   return createSuccessResponse({
     user: {
       ...(profile?.user ?? { id: user.userId, email: user.email, timezone: null }),
-      displayName: profileSettings.displayName,
+      displayName: profileSettings.storedDisplayName,
     },
     preferences: profile?.preferences ?? null,
     streak,

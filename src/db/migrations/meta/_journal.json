@@ -99,6 +99,13 @@
       "when": 1797170248869,
       "tag": "0013_conquistas_social",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797171195759,
+      "tag": "0014_conquistas_social_idempotente",
+      "breakpoints": true
     }
   ]
 }

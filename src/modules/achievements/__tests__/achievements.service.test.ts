@@ -145,7 +145,12 @@ describe('achievements service', () => {
     const service = createAchievementsService(fakeRepository({ privacy: 'private' }));
     expect(await service.getProfile('viewer', 'owner')).toBeNull();
     const own = await service.getProfile('owner', 'owner');
-    expect(own).toMatchObject({ isSelf: true, restricted: false, privacy: 'private' });
+    expect(own).toMatchObject({
+      isSelf: true,
+      restricted: false,
+      privacy: 'private',
+      storedDisplayName: null,
+    });
   });
 
   it('shows the full profile to friends with specialty and member since', async () => {
