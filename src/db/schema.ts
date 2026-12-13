@@ -378,6 +378,80 @@ export const questionAttempt = pgTable(
   ],
 );
 
+export const achievementUnlock = pgTable(
+  'achievement_unlock',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    achievementId: text('achievement_id').notNull(),
+    unlockedAt: timestamp('unlocked_at').defaultNow().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.achievementId] })],
+);
+
+export const achievementHighlight = pgTable(
+  'achievement_highlight',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    achievementId: text('achievement_id').notNull(),
+    position: integer('position').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.achievementId] }),
+    unique('achievement_highlight_user_position_unique').on(table.userId, table.position),
+    check(
+      'achievement_highlight_position_range',
+      sql`${table.position} between 0 and 7`,
+    ),
+  ],
+);
+
+export const userProfile = pgTable(
+  'user_profile',
+  {
+    userId: uuid('user_id')
+      .primaryKey()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    displayName: text('display_name'),
+    school: text('school'),
+    privacy: text('privacy')
+      .$type<'public' | 'friends' | 'private'>()
+      .notNull()
+      .default('friends'),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => [
+    check(
+      'user_profile_privacy_values',
+      sql`${table.privacy} in ('public', 'friends', 'private')`,
+    ),
+  ],
+);
+
+export const friendship = pgTable(
+  'friendship',
+  {
+    requesterId: uuid('requester_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    addresseeId: uuid('addressee_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    status: text('status').$type<'pending' | 'accepted'>().notNull().default('pending'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    respondedAt: timestamp('responded_at'),
+  },
+  (table) => [
+    primaryKey({ columns: [table.requesterId, table.addresseeId] }),
+    index('friendship_addressee_idx').on(table.addresseeId),
+    check('friendship_not_self', sql`${table.requesterId} <> ${table.addresseeId}`),
+    check('friendship_status_values', sql`${table.status} in ('pending', 'accepted')`),
+  ],
+);
+
 export const questionNote = pgTable(
   'question_note',
   {

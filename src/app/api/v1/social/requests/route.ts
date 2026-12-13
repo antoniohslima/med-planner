@@ -13,7 +13,7 @@ export const runtime = 'nodejs';
 
 const actionSchema = z.object({
   action: z.enum(['request', 'accept', 'decline', 'cancel', 'remove']),
-  userId: z.string().trim().min(1),
+  userId: z.string().trim().uuid(),
 });
 
 export const POST = withAuth(async (request, user) => {

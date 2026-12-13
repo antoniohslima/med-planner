@@ -377,3 +377,23 @@ export const ScissorsIcon = (p: IconProps) => (
     <path d="M8.1 7.9 20 19M8.1 16.1 20 5" />
   </Icon>
 );
+
+export const TrophyIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M7 4h10v5a5 5 0 0 1-10 0Z" />
+    <path d="M7 5H4a3 3 0 0 0 3.2 4" />
+    <path d="M17 5h3a3 3 0 0 1-3.2 4" />
+    <path d="M12 14v3" />
+    <path d="M8.5 20h7" />
+    <path d="M12 17c-1.6 0-2.5 1.2-2.8 3h5.6c-.3-1.8-1.2-3-2.8-3Z" />
+  </Icon>
+);
+
+export const UsersIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5" />
+    <path d="M16 5.2a3.5 3.5 0 0 1 0 5.9" />
+    <path d="M17.8 15.3c2 .7 3.4 2.3 3.9 4.7" />
+  </Icon>
+);
