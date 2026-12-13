@@ -1,4 +1,5 @@
 import { BLOCK_SIZE } from '@/engine/compose-plan';
+import { addDays, enumerateDays } from '@/shared/logical-clock';
 
 import type { DayPlanService } from '@/modules/day-plan/day-plan.service';
 import type { StreakService } from '@/modules/streak/streak.service';
@@ -197,4 +198,24 @@ export async function undoLastReview(
   }
 
   return { undone: true, review: last };
+}
+
+export const REVIEW_HISTORY_DAYS = 7;
+
+export interface ReviewHistoryDay {
+  date: string;
+  blocksReviewed: number;
+}
+
+export async function getReviewHistory(
+  deps: { reviewLog: Pick<ReviewLogRepository, 'countByDaySince'> },
+  params: { userId: string; logicalDay: string },
+): Promise<ReviewHistoryDay[]> {
+  const oldest = addDays(params.logicalDay, -(REVIEW_HISTORY_DAYS - 1));
+  const rows = await deps.reviewLog.countByDaySince(params.userId, oldest);
+  const byDay = new Map(rows.map((row) => [row.logicalDay, row.count]));
+  return enumerateDays(oldest, params.logicalDay).map((date) => ({
+    date,
+    blocksReviewed: byDay.get(date) ?? 0,
+  }));
 }

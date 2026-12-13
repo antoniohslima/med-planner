@@ -104,6 +104,14 @@ export function makeFakeReviewLogRepository(): FakeReviewLogRepository {
     async existsForDay(userId, day) {
       return rows.some((row) => row.userId === userId && row.logicalDay === day);
     },
+    async countByDaySince(userId, fromDay) {
+      const counts = new Map<string, number>();
+      for (const row of rows) {
+        if (row.userId !== userId || row.logicalDay < fromDay) continue;
+        counts.set(row.logicalDay, (counts.get(row.logicalDay) ?? 0) + 1);
+      }
+      return [...counts].map(([logicalDay, count]) => ({ logicalDay, count }));
+    },
     async listBySubject(userId, subjectId) {
       return rows
         .filter((row) => row.userId === userId && row.subjectId === subjectId)

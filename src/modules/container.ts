@@ -53,9 +53,11 @@ import {
 } from './settings/settings.service';
 import { createReviewLogRepository, type ReviewLogRepository } from './review-log/review-log.repository';
 import {
+  getReviewHistory as performGetReviewHistory,
   registerBlock as performRegisterBlock,
   undoLastReview as performUndoLastReview,
   type RegisterBlockResult,
+  type ReviewHistoryDay,
   type ReviewLogDeps,
   type UndoLastReviewResult,
 } from './review-log/review-log.service';
@@ -224,6 +226,14 @@ export async function undoLastReview(userId: string): Promise<UndoLastReviewResu
   const logicalDay = await resolveLogicalDay(userId);
   return getDatabase().transaction((tx) =>
     performUndoLastReview(reviewLogDeps(buildServices(tx)), { userId, logicalDay }),
+  );
+}
+
+export async function getReviewHistory(userId: string): Promise<ReviewHistoryDay[]> {
+  const logicalDay = await resolveLogicalDay(userId);
+  return performGetReviewHistory(
+    { reviewLog: getServices().reviewLogRepository },
+    { userId, logicalDay },
   );
 }
 

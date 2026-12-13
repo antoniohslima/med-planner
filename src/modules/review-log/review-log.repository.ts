@@ -1,4 +1,4 @@
-import { and, asc, desc, eq } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte } from 'drizzle-orm';
 
 import type { Executor } from '@/db/client';
 import { reviewLog } from '@/db/schema';
@@ -30,6 +30,7 @@ export interface ReviewLogRepository {
   /** Append-only insert; idempotent on (user_id, idempotency_key). Returns the row. */
   insert(review: NewReview): Promise<{ row: ReviewLogRow; created: boolean }>;
   existsForDay(userId: string, logicalDay: string): Promise<boolean>;
+  countByDaySince(userId: string, fromDay: string): Promise<{ logicalDay: string; count: number }[]>;
   listBySubject(userId: string, subjectId: string): Promise<ReviewLogRow[]>;
   findLastOfDay(userId: string, logicalDay: string): Promise<ReviewLogRow | null>;
   deleteById(id: string): Promise<void>;
@@ -88,6 +89,15 @@ export function createReviewLogRepository(exec: Executor): ReviewLogRepository {
         .where(and(eq(reviewLog.userId, userId), eq(reviewLog.logicalDay, logicalDay)))
         .limit(1);
       return rows.length > 0;
+    },
+
+    async countByDaySince(userId, fromDay) {
+      const rows = await exec
+        .select({ logicalDay: reviewLog.logicalDay, count: count() })
+        .from(reviewLog)
+        .where(and(eq(reviewLog.userId, userId), gte(reviewLog.logicalDay, fromDay)))
+        .groupBy(reviewLog.logicalDay);
+      return rows.map((row) => ({ logicalDay: row.logicalDay, count: Number(row.count) }));
     },
 
     async listBySubject(userId, subjectId) {
