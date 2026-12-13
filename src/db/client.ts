@@ -1,5 +1,8 @@
+import type { Logger as DrizzleLogger } from 'drizzle-orm/logger';
 import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
+
+import { getLogger } from '@/lib/logger';
 
 import * as schema from './schema';
 
@@ -28,12 +31,25 @@ function readDatabaseUrl(): string {
 // an env lookup. postgres-js only opens a socket on the first query.
 let database: Database | undefined;
 
+const MAX_LOGGED_QUERY_LENGTH = 500;
+
+const queryLogger: DrizzleLogger = {
+  logQuery(query, params) {
+    const logger = getLogger();
+    if (!logger.isLevelEnabled('debug')) return;
+    logger.debug(
+      { query: query.slice(0, MAX_LOGGED_QUERY_LENGTH), paramCount: params.length },
+      'db.query',
+    );
+  },
+};
+
 export function getDatabase(): Database {
   if (!database) {
     // `prepare: false` keeps the client compatible with transaction-mode
     // poolers (Supabase pooler / PgBouncer), which reject prepared statements.
     const client = postgres(readDatabaseUrl(), { prepare: false });
-    database = drizzle(client, { schema });
+    database = drizzle(client, { schema, logger: queryLogger });
   }
   return database;
 }
