@@ -222,7 +222,10 @@ export function createSocialService(repository: SocialRepository): SocialService
       if (relationship !== 'friends' || !row) {
         throw new SocialValidationError('friendship_not_found');
       }
-      await repository.deleteFriendship(row.requesterId, row.addresseeId);
+      // Two requests sent at the same moment can leave a pending row in the
+      // other direction; deleting only the accepted one would let the removed
+      // student accept that leftover row and restore the friendship alone.
+      await repository.deleteFriendshipPair(viewerId, otherId);
       return socialView(viewerId);
     },
 

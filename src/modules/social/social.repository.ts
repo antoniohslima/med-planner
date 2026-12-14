@@ -43,6 +43,8 @@ export interface SocialRepository {
   insertFriendship(requesterId: string, addresseeId: string): Promise<void>;
   acceptFriendship(requesterId: string, addresseeId: string): Promise<void>;
   deleteFriendship(requesterId: string, addresseeId: string): Promise<void>;
+  /** Deletes the rows of the pair in both directions. */
+  deleteFriendshipPair(userA: string, userB: string): Promise<void>;
 }
 
 export function createSocialRepository(exec: Executor): SocialRepository {
@@ -179,6 +181,17 @@ export function createSocialRepository(exec: Executor): SocialRepository {
           and(
             eq(friendship.requesterId, requesterId),
             eq(friendship.addresseeId, addresseeId),
+          ),
+        );
+    },
+
+    async deleteFriendshipPair(userA, userB) {
+      await exec
+        .delete(friendship)
+        .where(
+          or(
+            and(eq(friendship.requesterId, userA), eq(friendship.addresseeId, userB)),
+            and(eq(friendship.requesterId, userB), eq(friendship.addresseeId, userA)),
           ),
         );
     },

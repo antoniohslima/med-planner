@@ -83,6 +83,17 @@ function fakeRepository(): SocialRepository & {
       );
       if (index >= 0) friendships.splice(index, 1);
     },
+    async deleteFriendshipPair(userA, userB) {
+      for (let index = friendships.length - 1; index >= 0; index -= 1) {
+        const entry = friendships[index];
+        if (
+          (entry.requesterId === userA && entry.addresseeId === userB) ||
+          (entry.requesterId === userB && entry.addresseeId === userA)
+        ) {
+          friendships.splice(index, 1);
+        }
+      }
+    },
   };
 }
 
@@ -137,6 +148,22 @@ describe('social service', () => {
 
     const removed = await service.removeFriend('pedro', 'marina');
     expect(removed.friends).toEqual([]);
+  });
+
+  it('removing a friend also deletes a leftover reverse request from a simultaneous send', async () => {
+    const repository = fakeRepository();
+    const service = createSocialService(repository);
+    // Simulates two requests that raced past the relationship check.
+    await repository.insertFriendship('pedro', 'marina');
+    await repository.insertFriendship('marina', 'pedro');
+    await service.respondToRequest('marina', 'pedro', true);
+
+    await service.removeFriend('marina', 'pedro');
+
+    expect(repository.friendships).toEqual([]);
+    const pedroView = await service.getSocial('pedro');
+    expect(pedroView.received).toEqual([]);
+    expect(pedroView.friends).toEqual([]);
   });
 
   it('decline and cancel free the pair for a future request', async () => {
