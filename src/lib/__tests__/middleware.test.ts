@@ -1,6 +1,14 @@
+import { NextRequest } from 'next/server';
 import { describe, it, expect } from 'vitest';
 
-import { requiresAuthentication } from '../middleware';
+import { handleApiAuthentication, isCrossOriginMutation, requiresAuthentication } from '../middleware';
+
+function apiRequest(method: string, headers: Record<string, string> = {}): NextRequest {
+  return new NextRequest('https://app.example/api/v1/me/reset-progress', {
+    method,
+    headers: { host: 'app.example', ...headers },
+  });
+}
 
 describe('requiresAuthentication', () => {
   const protectedPaths = [
@@ -30,5 +38,41 @@ describe('requiresAuthentication', () => {
 
   it.each(nonApiPaths)('ignores non-v1-api path %s', (pathname) => {
     expect(requiresAuthentication(pathname)).toBe(false);
+  });
+});
+
+describe('isCrossOriginMutation', () => {
+  it.each(['GET', 'HEAD', 'OPTIONS'])('lets safe method %s through from any origin', (method) => {
+    expect(isCrossOriginMutation(apiRequest(method, { origin: 'https://evil.example', 'sec-fetch-site': 'cross-site' }))).toBe(false);
+  });
+
+  it('accepts a same-origin POST', () => {
+    expect(isCrossOriginMutation(apiRequest('POST', { origin: 'https://app.example', 'sec-fetch-site': 'same-origin' }))).toBe(false);
+  });
+
+  it('accepts a POST without Origin or Sec-Fetch-Site (non-browser client)', () => {
+    expect(isCrossOriginMutation(apiRequest('POST'))).toBe(false);
+  });
+
+  it.each(['cross-site', 'same-site'])('rejects a POST whose Sec-Fetch-Site is %s', (site) => {
+    expect(isCrossOriginMutation(apiRequest('POST', { 'sec-fetch-site': site }))).toBe(true);
+  });
+
+  it('rejects a POST from a sibling subdomain Origin', () => {
+    expect(isCrossOriginMutation(apiRequest('DELETE', { origin: 'https://user.app.example' }))).toBe(true);
+  });
+
+  it('rejects Origin: null', () => {
+    expect(isCrossOriginMutation(apiRequest('POST', { origin: 'null' }))).toBe(true);
+  });
+});
+
+describe('handleApiAuthentication', () => {
+  it('returns 403 for a cross-site login post even though login is public', () => {
+    const request = new NextRequest('https://app.example/api/v1/auth/login', {
+      method: 'POST',
+      headers: { host: 'app.example', origin: 'https://evil.example' },
+    });
+    expect(handleApiAuthentication(request).status).toBe(403);
   });
 });
