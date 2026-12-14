@@ -21,6 +21,7 @@ import {
 import { Toggle } from '@/components/ui/Toggle';
 import { QuestionNotes, type PersonalNote } from '@/components/ui/QuestionNotes';
 import { ApiClientError, apiGet, apiSend } from '@/lib/api-client';
+import { isUuid } from '@/shared/uuid';
 import {
   nextSelectableAlternative,
   toggleCutAlternative,
@@ -556,7 +557,7 @@ export default function QuestionsPage() {
     setError(null);
     try {
       const data = await apiSend<{ session: SessionView }>(
-        `/api/v1/questions/sessions/${sessionId}/resume`,
+        `/api/v1/questions/sessions/${encodeURIComponent(sessionId)}/resume`,
         'POST',
       );
       const view = data.session;
@@ -593,7 +594,9 @@ export default function QuestionsPage() {
   useEffect(() => {
     if (deepLinkHandledRef.current) return;
     const sessionId = new URLSearchParams(window.location.search).get('session_id');
-    if (!sessionId) return;
+    // The id comes from the URL, so a crafted link could otherwise point the
+    // authenticated POST below at any other API route.
+    if (!sessionId || !isUuid(sessionId)) return;
     deepLinkHandledRef.current = true;
     const guidedSessionId = sessionId;
     async function run() {
