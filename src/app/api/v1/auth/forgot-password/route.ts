@@ -2,6 +2,7 @@ import { NextResponse, after, type NextRequest } from 'next/server';
 import { z } from 'zod';
 
 import { ApiError, validateRequestBody } from '@/lib/api-helpers';
+import { resolveAppOrigin } from '@/lib/app-url';
 import { sendPasswordResetEmail } from '@/lib/mailer';
 import { emailSchema } from '@/lib/validation';
 import { emailDomain, getLogger } from '@/lib/logger';
@@ -17,7 +18,7 @@ const schema = z.object({
 export const POST = withRequestLogging(async (request: NextRequest): Promise<Response> => {
   try {
     const body = validateRequestBody(schema, await request.json().catch(() => null));
-    const origin = process.env.APP_URL ?? request.nextUrl.origin;
+    const origin = resolveAppOrigin(request.nextUrl.origin);
 
     const logger = getLogger({ emailDomain: emailDomain(body.email) });
     logger.info('auth.password_reset.requested');
