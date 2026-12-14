@@ -9,10 +9,14 @@ export const timezoneSchema = z
   .max(64)
   .refine(isValidTimezone, { message: 'invalid timezone' });
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export function isUuid(value: string): boolean {
-  return UUID_PATTERN.test(value);
-}
+export { isUuid } from '@/shared/uuid';
 
 export const emailSchema = z.string().trim().email().max(320);
+
+// Upper bounds for free-form request fields. Catalog subject ids reach ~120
+// characters and custom ones are `custom:<uuid>`; the rest are short labels.
+// Without them one request could store megabytes that every plan load reads back.
+export const MAX_SUBJECT_ID_LENGTH = 200;
+export const MAX_FOCUS_AREAS = 50;
+export const MAX_FOCUS_AREA_LENGTH = 120;
+export const MAX_JOURNEY_STAGE_LENGTH = 64;

@@ -8,15 +8,15 @@ import { GoalValidationError } from '@/modules/goal/goal.service';
 export const runtime = 'nodejs';
 
 const institutionSchema = z.object({
-  state: z.string().trim().min(1),
-  name: z.string().trim().min(1),
-  sigla: z.string().trim().min(1),
-  board: z.string().nullable(),
-  process: z.string().nullable(),
+  state: z.string().trim().min(1).max(60),
+  name: z.string().trim().min(1).max(200),
+  sigla: z.string().trim().min(1).max(40),
+  board: z.string().max(120).nullable(),
+  process: z.string().max(120).nullable(),
 });
 
 const saveGoalSchema = z.object({
-  specialty: z.string().trim().min(1),
+  specialty: z.string().trim().min(1).max(120),
   institutions: z.array(institutionSchema).min(1).max(5),
   exam_date: z
     .string()

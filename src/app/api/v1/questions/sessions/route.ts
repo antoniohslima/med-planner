@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { createErrorResponse, createSuccessResponse, validateRequestBody } from '@/lib/api-helpers';
 import { withAuth } from '@/lib/auth';
+import { MAX_SUBJECT_ID_LENGTH } from '@/lib/validation';
 import { getServices } from '@/modules/container';
 import { NoQuestionsMatchError } from '@/modules/question-bank/question-bank.service';
 
@@ -13,7 +14,7 @@ export const GET = withAuth(async (_request, user) => {
 });
 
 const createSessionSchema = z.object({
-  subject_ids: z.array(z.string().min(1)).max(200).default([]),
+  subject_ids: z.array(z.string().min(1).max(MAX_SUBJECT_ID_LENGTH)).max(200).default([]),
   name: z.string().max(80).nullable().optional(),
   order: z.enum(['random', 'sequential']).default('random'),
   process: z.string().min(1).nullable().optional(),
