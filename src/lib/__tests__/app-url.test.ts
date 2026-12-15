@@ -24,4 +24,9 @@ describe('resolveAppOrigin', () => {
     const env = { NODE_ENV: 'development' } as NodeJS.ProcessEnv;
     expect(resolveAppOrigin('http://localhost:3000', env)).toBe('http://localhost:3000');
   });
+
+  it('reports a malformed APP_URL as a configuration error', () => {
+    const env = { NODE_ENV: 'production', APP_URL: 'https://exa mple.com:99999' } as NodeJS.ProcessEnv;
+    expect(() => resolveAppOrigin(REQUEST_ORIGIN, env)).toThrow(AppUrlNotConfiguredError);
+  });
 });

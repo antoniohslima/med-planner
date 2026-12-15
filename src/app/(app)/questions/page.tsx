@@ -594,8 +594,6 @@ export default function QuestionsPage() {
   useEffect(() => {
     if (deepLinkHandledRef.current) return;
     const sessionId = new URLSearchParams(window.location.search).get('session_id');
-    // The id comes from the URL, so a crafted link could otherwise point the
-    // authenticated POST below at any other API route.
     if (!sessionId || !isUuid(sessionId)) return;
     deepLinkHandledRef.current = true;
     const guidedSessionId = sessionId;
