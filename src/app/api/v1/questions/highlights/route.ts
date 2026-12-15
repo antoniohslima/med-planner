@@ -6,6 +6,7 @@ import {
   validateRequestBody,
 } from '@/lib/api-helpers';
 import { withAuth } from '@/lib/auth';
+import { MAX_QUESTION_ID_LENGTH } from '@/lib/validation';
 import { getServices } from '@/modules/container';
 
 export const runtime = 'nodejs';
@@ -20,7 +21,7 @@ export const GET = withAuth(async (request, user) => {
 });
 
 const createHighlightSchema = z.object({
-  question_id: z.string().min(1),
+  question_id: z.string().min(1).max(MAX_QUESTION_ID_LENGTH),
   field: z.enum(['statement', 'alternative']),
   alternative_index: z.number().int().min(0).max(4).nullable().optional(),
   start_offset: z.number().int().min(0),

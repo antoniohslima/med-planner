@@ -10,11 +10,14 @@ export class ApiError extends Error {
   }
 }
 
+const MAX_REPORTED_ISSUES = 10;
+
 export function validateRequestBody<T>(schema: ZodType<T>, body: unknown): T {
   const result = schema.safeParse(body);
 
   if (!result.success) {
     const message = result.error.issues
+      .slice(0, MAX_REPORTED_ISSUES)
       .map((issue) => {
         const path = issue.path.join('.');
         return path ? `${path}: ${issue.message}` : issue.message;

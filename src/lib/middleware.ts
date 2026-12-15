@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
+import { FORBIDDEN_ERROR, isCrossOriginMutation } from '@/lib/request-origin';
 import { SESSION_COOKIE } from '@/lib/session-cookie';
 
 const PUBLIC_API_PATHS = [
@@ -22,6 +23,10 @@ export function requiresAuthentication(pathname: string): boolean {
 }
 
 export function handleApiAuthentication(request: NextRequest): NextResponse {
+  if (request.nextUrl.pathname.startsWith('/api/v1/') && isCrossOriginMutation(request)) {
+    return NextResponse.json({ error: FORBIDDEN_ERROR }, { status: 403 });
+  }
+
   const gated = requiresAuthentication(request.nextUrl.pathname);
   const hasToken = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
 

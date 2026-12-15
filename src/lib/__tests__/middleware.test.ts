@@ -1,6 +1,7 @@
+import { NextRequest } from 'next/server';
 import { describe, it, expect } from 'vitest';
 
-import { requiresAuthentication } from '../middleware';
+import { handleApiAuthentication, requiresAuthentication } from '../middleware';
 
 describe('requiresAuthentication', () => {
   const protectedPaths = [
@@ -30,5 +31,15 @@ describe('requiresAuthentication', () => {
 
   it.each(nonApiPaths)('ignores non-v1-api path %s', (pathname) => {
     expect(requiresAuthentication(pathname)).toBe(false);
+  });
+});
+
+describe('handleApiAuthentication', () => {
+  it('returns 403 for a cross-site login post even though login is public', () => {
+    const request = new NextRequest('https://app.example/api/v1/auth/login', {
+      method: 'POST',
+      headers: { host: 'app.example', origin: 'https://evil.example' },
+    });
+    expect(handleApiAuthentication(request).status).toBe(403);
   });
 });

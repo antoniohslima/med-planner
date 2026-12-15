@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { ApiError, validateRequestBody } from '@/lib/api-helpers';
 import { setSessionCookie } from '@/lib/session-cookie';
-import { emailSchema } from '@/lib/validation';
+import { emailSchema, MAX_LOGIN_PASSWORD_LENGTH } from '@/lib/validation';
 import { emailDomain, getLogger } from '@/lib/logger';
 import { withRequestLogging } from '@/lib/request-logging';
 import { getServices } from '@/modules/container';
@@ -12,7 +12,7 @@ export const runtime = 'nodejs';
 
 const schema = z.object({
   email: emailSchema,
-  password: z.string().min(1),
+  password: z.string().min(1).max(MAX_LOGIN_PASSWORD_LENGTH),
 });
 
 export const POST = withRequestLogging(async (request: NextRequest): Promise<Response> => {

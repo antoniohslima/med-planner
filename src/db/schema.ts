@@ -447,6 +447,10 @@ export const friendship = pgTable(
   (table) => [
     primaryKey({ columns: [table.requesterId, table.addresseeId] }),
     index('friendship_addressee_idx').on(table.addresseeId),
+    uniqueIndex('friendship_pair_unique').on(
+      sql`least(${table.requesterId}, ${table.addresseeId})`,
+      sql`greatest(${table.requesterId}, ${table.addresseeId})`,
+    ),
     check('friendship_not_self', sql`${table.requesterId} <> ${table.addresseeId}`),
     check('friendship_status_values', sql`${table.status} in ('pending', 'accepted')`),
   ],

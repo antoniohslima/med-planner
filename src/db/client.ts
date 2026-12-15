@@ -4,6 +4,7 @@ import postgres from 'postgres';
 
 import { getLogger } from '@/lib/logger';
 
+import { withDefaultSslMode } from './connection-url';
 import * as schema from './schema';
 
 /**
@@ -48,7 +49,7 @@ export function getDatabase(): Database {
   if (!database) {
     // `prepare: false` keeps the client compatible with transaction-mode
     // poolers (Supabase pooler / PgBouncer), which reject prepared statements.
-    const client = postgres(readDatabaseUrl(), { prepare: false });
+    const client = postgres(withDefaultSslMode(readDatabaseUrl()), { prepare: false });
     database = drizzle(client, { schema, logger: queryLogger });
   }
   return database;

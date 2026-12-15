@@ -6,6 +6,7 @@ import {
   validateRequestBody,
 } from '@/lib/api-helpers';
 import { withAuth } from '@/lib/auth';
+import { MAX_CONFIRM_TEXT_LENGTH, MAX_SUBJECT_ID_LENGTH } from '@/lib/validation';
 import { resetProgress } from '@/modules/container';
 import { SettingsValidationError } from '@/modules/settings/settings.service';
 
@@ -13,9 +14,9 @@ export const runtime = 'nodejs';
 
 const resetSchema = z.object({
   scope: z.enum(['all', 'area']),
-  area_id: z.string().min(1).nullable().optional(),
+  area_id: z.string().min(1).max(MAX_SUBJECT_ID_LENGTH).nullable().optional(),
   include_notes: z.boolean().default(false),
-  confirm_text: z.string().min(1),
+  confirm_text: z.string().min(1).max(MAX_CONFIRM_TEXT_LENGTH),
 });
 
 export const POST = withAuth(async (request, user) => {

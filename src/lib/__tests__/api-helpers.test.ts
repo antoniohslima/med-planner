@@ -14,6 +14,16 @@ const schema = z.object({
 });
 
 describe('validateRequestBody', () => {
+  it('reports at most 10 issues for a body with many invalid elements', () => {
+    const list = z.object({ items: z.array(z.string()) });
+    try {
+      validateRequestBody(list, { items: Array.from({ length: 1000 }, () => 1) });
+      expect.unreachable();
+    } catch (error) {
+      expect((error as ApiError).message.split('; ')).toHaveLength(10);
+    }
+  });
+
   it('returns the parsed data for a valid body', () => {
     const body = { subjectId: 'im-cardio-af', correctCount: 3 };
     expect(validateRequestBody(schema, body)).toEqual(body);

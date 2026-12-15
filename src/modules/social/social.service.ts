@@ -67,12 +67,12 @@ function relationshipWith(
   otherId: string,
   friendships: FriendshipRow[],
 ): { relationship: Relationship; row: FriendshipRow | null } {
-  const row =
-    friendships.find(
-      (entry) =>
-        (entry.requesterId === viewerId && entry.addresseeId === otherId) ||
-        (entry.requesterId === otherId && entry.addresseeId === viewerId),
-    ) ?? null;
+  const pair = friendships.filter(
+    (entry) =>
+      (entry.requesterId === viewerId && entry.addresseeId === otherId) ||
+      (entry.requesterId === otherId && entry.addresseeId === viewerId),
+  );
+  const row = pair.find((entry) => entry.status === 'accepted') ?? pair[0] ?? null;
   if (!row) return { relationship: 'none', row: null };
   if (row.status === 'accepted') return { relationship: 'friends', row };
   return {
@@ -222,7 +222,7 @@ export function createSocialService(repository: SocialRepository): SocialService
       if (relationship !== 'friends' || !row) {
         throw new SocialValidationError('friendship_not_found');
       }
-      await repository.deleteFriendship(row.requesterId, row.addresseeId);
+      await repository.deleteFriendshipPair(viewerId, otherId);
       return socialView(viewerId);
     },
 

@@ -6,6 +6,7 @@ import {
   validateRequestBody,
 } from '@/lib/api-helpers';
 import { withAuth } from '@/lib/auth';
+import { MAX_QUESTION_ID_LENGTH } from '@/lib/validation';
 import { getServices } from '@/modules/container';
 
 export const runtime = 'nodejs';
@@ -20,7 +21,7 @@ export const GET = withAuth(async (request, user) => {
 });
 
 const createNoteSchema = z.object({
-  question_id: z.string().min(1),
+  question_id: z.string().min(1).max(MAX_QUESTION_ID_LENGTH),
   body: z.string().min(1).max(5000),
 });
 
