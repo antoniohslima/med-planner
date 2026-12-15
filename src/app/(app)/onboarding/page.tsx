@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { cn } from '@/components/ui/cn';
 import { ActivityIcon, ArrowLeftIcon, CheckIcon, ClockIcon } from '@/components/ui/icons';
 import { apiGet, apiSend } from '@/lib/api-client';
+import { describeApiError } from '@/lib/api-error-messages';
 import {
   DAILY_GOAL_MAX,
   DAILY_GOAL_MIN,
@@ -68,7 +69,7 @@ export default function OnboardingPage() {
       router.push('/');
       router.refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Não foi possível concluir a configuração');
+      setError(describeApiError(e, 'Não foi possível concluir a configuração'));
       setBusy(false);
     }
   }

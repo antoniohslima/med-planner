@@ -4,6 +4,7 @@ import type { NextRequest } from 'next/server';
 
 import { createErrorResponse } from '@/lib/api-helpers';
 import { getLogger, runWithRequestContext } from '@/lib/logger';
+import { FORBIDDEN_ERROR, isCrossOriginMutation } from '@/lib/request-origin';
 
 export const REQUEST_ID_HEADER = 'x-request-id';
 
@@ -52,7 +53,9 @@ export function withRequestLogging<Context>(handler: RouteHandler<Context>): Rou
 
       let response: Response;
       try {
-        response = await handler(request, context);
+        response = isCrossOriginMutation(request)
+          ? createErrorResponse(403, FORBIDDEN_ERROR)
+          : await handler(request, context);
       } catch (error) {
         getLogger().error({ err: error }, 'api.request.unhandled_error');
         response = createErrorResponse(500, 'internal_error');

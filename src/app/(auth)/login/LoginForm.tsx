@@ -15,6 +15,7 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   email_taken: 'Já existe uma conta com esse e-mail.',
   weak_password: 'A senha é muito fraca. Use pelo menos 8 caracteres.',
   validation: 'Verifique os dados e tente novamente.',
+  forbidden: 'Não foi possível confirmar a origem do pedido. Atualize a página e tente de novo.',
 };
 
 function messageForCode(code: string | undefined): string {
