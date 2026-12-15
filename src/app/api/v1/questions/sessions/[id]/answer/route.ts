@@ -6,12 +6,13 @@ import {
   validateRequestBody,
 } from '@/lib/api-helpers';
 import { withAuth } from '@/lib/auth';
+import { MAX_QUESTION_ID_LENGTH } from '@/lib/validation';
 import { getServices } from '@/modules/container';
 
 export const runtime = 'nodejs';
 
 const answerSchema = z.object({
-  question_id: z.string().min(1),
+  question_id: z.string().min(1).max(MAX_QUESTION_ID_LENGTH),
   chosen_alternative: z.number().int().min(0).max(4),
   duration_seconds: z.number().int().min(0).max(7200).nullable().optional(),
 });

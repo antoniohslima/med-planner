@@ -2,13 +2,14 @@ import { z } from 'zod';
 
 import { createSuccessResponse, validateRequestBody } from '@/lib/api-helpers';
 import { withAuth } from '@/lib/auth';
+import { MAX_EXAM_LABEL_LENGTH } from '@/lib/validation';
 import { getServices } from '@/modules/container';
 
 export const runtime = 'nodejs';
 
 const filtersQuerySchema = z.object({
-  process: z.string().min(1).nullable().optional(),
-  institution: z.string().min(1).nullable().optional(),
+  process: z.string().min(1).max(MAX_EXAM_LABEL_LENGTH).nullable().optional(),
+  institution: z.string().min(1).max(MAX_EXAM_LABEL_LENGTH).nullable().optional(),
   year: z.coerce.number().int().nullable().optional(),
   include_annulled: z
     .enum(['true', 'false'])

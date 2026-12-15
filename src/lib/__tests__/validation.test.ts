@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { emailSchema, isUuid, timezoneSchema } from '../validation';
+import { INSTITUTIONS } from '../institutions';
+import { emailSchema, institutionSchema, isUuid, timezoneSchema } from '../validation';
 
 describe('timezoneSchema', () => {
   it('accepts IANA timezones', () => {
@@ -29,5 +30,12 @@ describe('emailSchema', () => {
 
   it('rejects malformed emails', () => {
     expect(emailSchema.safeParse('nope').success).toBe(false);
+  });
+});
+
+describe('institutionSchema', () => {
+  it('accepts every institution the goal page offers', () => {
+    const rejected = INSTITUTIONS.filter((entry) => !institutionSchema.safeParse(entry).success);
+    expect(rejected).toEqual([]);
   });
 });

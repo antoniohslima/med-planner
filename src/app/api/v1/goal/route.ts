@@ -2,18 +2,11 @@ import { z } from 'zod';
 
 import { createErrorResponse, createSuccessResponse, validateRequestBody } from '@/lib/api-helpers';
 import { withAuth } from '@/lib/auth';
+import { institutionSchema } from '@/lib/validation';
 import { getServices } from '@/modules/container';
 import { GoalValidationError } from '@/modules/goal/goal.service';
 
 export const runtime = 'nodejs';
-
-const institutionSchema = z.object({
-  state: z.string().trim().min(1).max(60),
-  name: z.string().trim().min(1).max(200),
-  sigla: z.string().trim().min(1).max(40),
-  board: z.string().max(120).nullable(),
-  process: z.string().max(120).nullable(),
-});
 
 const saveGoalSchema = z.object({
   specialty: z.string().trim().min(1).max(120),

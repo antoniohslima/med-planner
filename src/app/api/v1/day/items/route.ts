@@ -2,12 +2,13 @@ import { z } from 'zod';
 
 import { createErrorResponse, createSuccessResponse, validateRequestBody } from '@/lib/api-helpers';
 import { withAuth } from '@/lib/auth';
+import { MAX_SUBJECT_ID_LENGTH } from '@/lib/validation';
 import { addSubjectToDay } from '@/modules/container';
 
 export const runtime = 'nodejs';
 
 const addItemSchema = z.object({
-  subject_id: z.string().min(1),
+  subject_id: z.string().min(1).max(MAX_SUBJECT_ID_LENGTH),
 });
 
 // POST /api/v1/day/items — manually append a subject to today's plan.
