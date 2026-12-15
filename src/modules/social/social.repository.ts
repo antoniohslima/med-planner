@@ -43,7 +43,6 @@ export interface SocialRepository {
   insertFriendship(requesterId: string, addresseeId: string): Promise<void>;
   acceptFriendship(requesterId: string, addresseeId: string): Promise<void>;
   deleteFriendship(requesterId: string, addresseeId: string): Promise<void>;
-  /** Deletes the rows of the pair in both directions. */
   deleteFriendshipPair(userA: string, userB: string): Promise<void>;
 }
 

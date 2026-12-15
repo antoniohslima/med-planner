@@ -150,13 +150,12 @@ describe('social service', () => {
     expect(removed.friends).toEqual([]);
   });
 
-  it('removing a friend also deletes a leftover reverse request from a simultaneous send', async () => {
+  it('removing a friend deletes both directions even when the pending reverse row is listed first', async () => {
     const repository = fakeRepository();
     const service = createSocialService(repository);
-    // Simulates two requests that raced past the relationship check.
-    await repository.insertFriendship('pedro', 'marina');
     await repository.insertFriendship('marina', 'pedro');
-    await service.respondToRequest('marina', 'pedro', true);
+    await repository.insertFriendship('pedro', 'marina');
+    await repository.acceptFriendship('pedro', 'marina');
 
     await service.removeFriend('marina', 'pedro');
 
