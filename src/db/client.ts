@@ -4,6 +4,7 @@ import postgres from 'postgres';
 
 import { getLogger } from '@/lib/logger';
 
+import { withDefaultSslMode } from './connection-url';
 import * as schema from './schema';
 
 /**
@@ -44,35 +45,11 @@ const queryLogger: DrizzleLogger = {
   },
 };
 
-const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
-
-/**
- * TLS for the database connection when DATABASE_URL does not choose one.
- *
- * postgres-js defaults to a plaintext connection, so a URL without `sslmode`
- * (the documented Supabase form) sent every query, password hash and session
- * hash in clear text. An explicit `sslmode` in the URL, or PGSSLMODE, still
- * wins. Local databases stay plaintext so the local stack works unchanged.
- */
-export function defaultSslFor(url: string): 'require' | false | undefined {
-  if (/[?&]sslmode=/i.test(url) || process.env.PGSSLMODE || process.env.PGSSL) {
-    return undefined;
-  }
-  try {
-    const { hostname } = new URL(url);
-    return LOCAL_HOSTS.has(hostname) ? false : 'require';
-  } catch {
-    return 'require';
-  }
-}
-
 export function getDatabase(): Database {
   if (!database) {
-    const url = readDatabaseUrl();
-    const ssl = defaultSslFor(url);
     // `prepare: false` keeps the client compatible with transaction-mode
     // poolers (Supabase pooler / PgBouncer), which reject prepared statements.
-    const client = postgres(url, { prepare: false, ...(ssl === undefined ? {} : { ssl }) });
+    const client = postgres(withDefaultSslMode(readDatabaseUrl()), { prepare: false });
     database = drizzle(client, { schema, logger: queryLogger });
   }
   return database;
