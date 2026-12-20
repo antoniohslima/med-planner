@@ -1,0 +1,5922 @@
+{
+ "enare-2023-q001": {
+  "subject_id": "cc-principios-de-cirurgia-complicacoes-pos-operatorias-infeccao-de-sitio-cirurgico-e-antibioticoprofilaxia",
+  "depends_on_image": false
+ },
+ "enare-2023-q002": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-colon-cancer-colorretal",
+  "depends_on_image": false
+ },
+ "enare-2023-q003": {
+  "subject_id": "cc-principios-de-cirurgia-complicacoes-pos-operatorias-infeccao-de-sitio-cirurgico-e-antibioticoprofilaxia",
+  "depends_on_image": false
+ },
+ "enare-2023-q004": {
+  "subject_id": "cm-gastroenterologia-doenca-inflamatoria-intestinal",
+  "depends_on_image": false
+ },
+ "enare-2023-q005": {
+  "subject_id": "cc-cabeca-e-pescoco-tireoide-tireoidectomia",
+  "depends_on_image": false
+ },
+ "enare-2023-q006": {
+  "subject_id": "cc-ortopedia-fraturas-e-luxacoes",
+  "depends_on_image": false
+ },
+ "enare-2023-q007": {
+  "subject_id": "cm-hematologia-oncohematologia-principios-da-oncologia",
+  "depends_on_image": false
+ },
+ "enare-2023-q008": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-cirurgia-bariatrica",
+  "depends_on_image": false
+ },
+ "enare-2023-q009": {
+  "subject_id": "cm-dermatologia-cancer-de-pele-melanoma",
+  "depends_on_image": false
+ },
+ "enare-2023-q010": {
+  "subject_id": "ps-medicina-legal-etica-e-bioetica-medica",
+  "depends_on_image": false
+ },
+ "enare-2023-q011": {
+  "subject_id": "cc-cirurgia-toracica-cancer-de-pulmao",
+  "depends_on_image": false
+ },
+ "enare-2023-q012": {
+  "subject_id": "cc-cirurgia-plastica-enxertos-e-retalhos",
+  "depends_on_image": false
+ },
+ "enare-2023-q013": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-coledocolitiase",
+  "depends_on_image": false
+ },
+ "enare-2023-q014": {
+  "subject_id": "cc-cirurgia-geral-hernias-hernias-inguinocrurais",
+  "depends_on_image": false
+ },
+ "enare-2023-q015": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-esofago-cancer-de-esofago",
+  "depends_on_image": false
+ },
+ "enare-2023-q016": {
+  "subject_id": "cc-urologia-hiperplasia-prostatica-benigna",
+  "depends_on_image": false
+ },
+ "enare-2023-q017": {
+  "subject_id": "cc-principios-de-cirurgia-tecnica-operatoria-anatomia-cirurgica",
+  "depends_on_image": false
+ },
+ "enare-2023-q018": {
+  "subject_id": "cc-urologia-nefrolitiase",
+  "depends_on_image": false
+ },
+ "enare-2023-q019": {
+  "subject_id": "cc-trauma-traumatismo-cranioencefalico",
+  "depends_on_image": false
+ },
+ "enare-2023-q020": {
+  "subject_id": "cc-anestesiologia-anestesia-regional",
+  "depends_on_image": false
+ },
+ "enare-2023-q021": {
+  "subject_id": "cm-cardiologia-disturbios-do-ritmo-taquiarritmias",
+  "depends_on_image": true
+ },
+ "enare-2023-q022": {
+  "subject_id": "cm-cardiologia-sindrome-coronariana-aguda",
+  "depends_on_image": true
+ },
+ "enare-2023-q023": {
+  "subject_id": "cm-pneumologia-hipertensao-pulmonar",
+  "depends_on_image": false
+ },
+ "enare-2023-q024": {
+  "subject_id": "cm-cardiologia-insuficiencia-cardiaca-insuficiencia-cardiaca-ambulatorial",
+  "depends_on_image": false
+ },
+ "enare-2023-q025": {
+  "subject_id": "cm-cardiologia-valvopatias-doencas-valvares",
+  "depends_on_image": false
+ },
+ "enare-2023-q026": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-cetoacidose-diabetica-e-estado-hiperglicemico-hiperosmolar",
+  "depends_on_image": false
+ },
+ "enare-2023-q027": {
+  "subject_id": "cm-endocrinologia-tireoide-hipotireoidismo",
+  "depends_on_image": false
+ },
+ "enare-2023-q028": {
+  "subject_id": "cc-trauma-traumatismo-cranioencefalico",
+  "depends_on_image": false
+ },
+ "enare-2023-q029": {
+  "subject_id": "cm-cardiologia-disturbios-do-ritmo-advanced-cardiac-life-support-acls",
+  "depends_on_image": false
+ },
+ "enare-2023-q030": {
+  "subject_id": "cc-anestesiologia-manejo-da-dor",
+  "depends_on_image": false
+ },
+ "enare-2023-q031": {
+  "subject_id": "cm-neurologia-avc-avc-isquemico",
+  "depends_on_image": false
+ },
+ "enare-2023-q032": {
+  "subject_id": "cm-nefrologia-disturbios-do-equilibrio-acido-basico-acidose-respiratoria",
+  "depends_on_image": false
+ },
+ "enare-2023-q033": {
+  "subject_id": "cm-neurologia-doencas-desmielinizantes",
+  "depends_on_image": false
+ },
+ "enare-2023-q034": {
+  "subject_id": "cm-reumatologia-artropatias-gota",
+  "depends_on_image": false
+ },
+ "enare-2023-q035": {
+  "subject_id": "cm-hematologia-disturbios-da-hemostasia-anticoagulacao-e-sua-reversao",
+  "depends_on_image": false
+ },
+ "enare-2023-q036": {
+  "subject_id": "ped-reumatologia-febre-reumatica",
+  "depends_on_image": false
+ },
+ "enare-2023-q037": {
+  "subject_id": "cm-infectologia-fundamentos-da-antibioticoterapia-betalactamicos",
+  "depends_on_image": false
+ },
+ "enare-2023-q038": {
+  "subject_id": "cm-hematologia-oncohematologia-principios-da-oncologia",
+  "depends_on_image": false
+ },
+ "enare-2023-q039": {
+  "subject_id": "cm-reumatologia-artropatias-artrite-reumatoide",
+  "depends_on_image": false
+ },
+ "enare-2023-q040": {
+  "subject_id": "cm-cardiologia-insuficiencia-cardiaca-insuficiencia-cardiaca-ambulatorial",
+  "depends_on_image": false
+ },
+ "enare-2023-q041": {
+  "subject_id": "ped-oncologia-neoplasias-pediatricas",
+  "depends_on_image": false
+ },
+ "enare-2023-q042": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-apendicite",
+  "depends_on_image": false
+ },
+ "enare-2023-q043": {
+  "subject_id": "cm-dermatologia-dermatoses-infecciosas-dermatoses-parasitarias",
+  "depends_on_image": false
+ },
+ "enare-2023-q044": {
+  "subject_id": "ped-puericultura-vacinacao-triplice-viral-e-tetra-viral",
+  "depends_on_image": false
+ },
+ "enare-2023-q045": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-pneumonia-na-pediatria",
+  "depends_on_image": false
+ },
+ "enare-2023-q046": {
+  "subject_id": "cm-infectologia-infeccoes-sexualmente-transmissiveis-abordagem-geral-das-infeccoes-sexualmente-transmissiveis",
+  "depends_on_image": false
+ },
+ "enare-2023-q047": {
+  "subject_id": "ped-reumatologia-doenca-de-kawasaki",
+  "depends_on_image": false
+ },
+ "enare-2023-q048": {
+  "subject_id": "ped-oncologia-neoplasias-pediatricas",
+  "depends_on_image": false
+ },
+ "enare-2023-q049": {
+  "subject_id": "ped-neonatologia-infeccoes-congenitas-rubeola-congenita",
+  "depends_on_image": false
+ },
+ "enare-2023-q050": {
+  "subject_id": "cm-nefrologia-glomerulopatias-glomerulonefrite-pos-estreptococica",
+  "depends_on_image": false
+ },
+ "enare-2023-q051": {
+  "subject_id": "cc-trauma-acidentes-ambientais-afogamento",
+  "depends_on_image": false
+ },
+ "enare-2023-q052": {
+  "subject_id": "ped-reumatologia-vasculite-por-iga",
+  "depends_on_image": false
+ },
+ "enare-2023-q053": {
+  "subject_id": "cm-psiquiatria-transtornos-alimentares",
+  "depends_on_image": false
+ },
+ "enare-2023-q054": {
+  "subject_id": "ped-infectologia-infeccoes-de-vias-aereas-superiores-otite",
+  "depends_on_image": false
+ },
+ "enare-2023-q055": {
+  "subject_id": "ped-neurologia",
+  "depends_on_image": false
+ },
+ "enare-2023-q056": {
+  "subject_id": "ped-neonatologia-disturbios-metabolicos-hiperplasia-adrenal-congenita",
+  "depends_on_image": false
+ },
+ "enare-2023-q057": {
+  "subject_id": "cc-oftalmologia-catarata",
+  "depends_on_image": false
+ },
+ "enare-2023-q058": {
+  "subject_id": "ped-neonatologia-complicacoes-da-prematuridade",
+  "depends_on_image": false
+ },
+ "enare-2023-q059": {
+  "subject_id": "ped-cardiologia-cardiopatias-congenitas",
+  "depends_on_image": false
+ },
+ "enare-2023-q060": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-bronquiolite",
+  "depends_on_image": false
+ },
+ "enare-2023-q061": {
+  "subject_id": "go-ginecologia-doenca-inflamatoria-pelvica",
+  "depends_on_image": false
+ },
+ "enare-2023-q062": {
+  "subject_id": "go-ginecologia-uroginecologia-incontinencia-urinaria",
+  "depends_on_image": false
+ },
+ "enare-2023-q063": {
+  "subject_id": "go-ginecologia-vulvovaginites-vaginose-bacteriana",
+  "depends_on_image": false
+ },
+ "enare-2023-q064": {
+  "subject_id": "go-ginecologia-vulvovaginites-vaginose-citolitica",
+  "depends_on_image": false
+ },
+ "enare-2023-q065": {
+  "subject_id": "go-ginecologia-mastologia-cancer-de-mama",
+  "depends_on_image": false
+ },
+ "enare-2023-q066": {
+  "subject_id": "go-ginecologia-uroginecologia-incontinencia-urinaria",
+  "depends_on_image": false
+ },
+ "enare-2023-q067": {
+  "subject_id": "go-ginecologia-hiperplasia-cancer-de-endometrio",
+  "depends_on_image": false
+ },
+ "enare-2023-q068": {
+  "subject_id": "go-ginecologia-patologias-anexiais-tumores-de-ovario",
+  "depends_on_image": false
+ },
+ "enare-2023-q069": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-amenorreia-secundaria",
+  "depends_on_image": false
+ },
+ "enare-2023-q070": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-amenorreia-primaria",
+  "depends_on_image": false
+ },
+ "enare-2023-q071": {
+  "subject_id": "go-obstetricia-infeccoes-na-gestacao-hiv-na-gestacao",
+  "depends_on_image": false
+ },
+ "enare-2023-q072": {
+  "subject_id": "go-obstetricia-doenca-hipertensiva-especifica-da-gravidez-dheg-sindrome-hellp",
+  "depends_on_image": false
+ },
+ "enare-2023-q073": {
+  "subject_id": "go-obstetricia-pre-natal-assistencia-pre-natal",
+  "depends_on_image": false
+ },
+ "enare-2023-q074": {
+  "subject_id": "go-obstetricia-diabetes-mellitus-gestacional",
+  "depends_on_image": false
+ },
+ "enare-2023-q075": {
+  "subject_id": "go-obstetricia-o-parto-inducao-do-trabalho-de-parto",
+  "depends_on_image": false
+ },
+ "enare-2023-q076": {
+  "subject_id": "go-obstetricia-puerperio-amamentacao-e-complicacoes-mamarias",
+  "depends_on_image": false
+ },
+ "enare-2023-q077": {
+  "subject_id": "go-obstetricia-infeccoes-na-gestacao-infeccao-do-trato-urinario",
+  "depends_on_image": false
+ },
+ "enare-2023-q078": {
+  "subject_id": "go-obstetricia-o-parto-inducao-do-trabalho-de-parto",
+  "depends_on_image": false
+ },
+ "enare-2023-q079": {
+  "subject_id": "go-obstetricia-doenca-hipertensiva-especifica-da-gravidez-dheg-pre-eclampsia",
+  "depends_on_image": false
+ },
+ "enare-2023-q080": {
+  "subject_id": "go-obstetricia-sangramentos-da-1-metade-da-gestacao-doenca-neoplasia-trofoblastica-gestacional",
+  "depends_on_image": false
+ },
+ "enare-2023-q081": {
+  "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+  "depends_on_image": false
+ },
+ "enare-2023-q082": {
+  "subject_id": "ps-epidemiologia-desenhos-de-estudo",
+  "depends_on_image": false
+ },
+ "enare-2023-q083": {
+  "subject_id": "cm-hematologia-anemias-anemia-da-doenca-cronica",
+  "depends_on_image": false
+ },
+ "enare-2023-q084": {
+  "subject_id": "cm-cardiologia-hipertensao-arterial-sistemica-tratamento-has",
+  "depends_on_image": false
+ },
+ "enare-2023-q085": {
+  "subject_id": "cm-psiquiatria-psicofarmacologia",
+  "depends_on_image": false
+ },
+ "enare-2023-q086": {
+  "subject_id": "cm-reumatologia-lupus-eritematoso-sistemico",
+  "depends_on_image": false
+ },
+ "enare-2023-q087": {
+  "subject_id": "cm-infectologia-arboviroses-dengue",
+  "depends_on_image": false
+ },
+ "enare-2023-q088": {
+  "subject_id": "cm-pneumologia-apneia-obstrutiva-do-sono",
+  "depends_on_image": false
+ },
+ "enare-2023-q089": {
+  "subject_id": "ps-atencao-primaria-clinica-na-atencao-primaria",
+  "depends_on_image": false
+ },
+ "enare-2023-q090": {
+  "subject_id": "cm-dermatologia-cancer-de-pele-carcinoma-basocelular",
+  "depends_on_image": false
+ },
+ "enare-2023-q091": {
+  "subject_id": "ps-atencao-primaria-atencao-primaria-a-saude-e-estrategia-saude-da-familia",
+  "depends_on_image": false
+ },
+ "enare-2023-q092": {
+  "subject_id": "ps-atencao-primaria-saude-do-trabalhador",
+  "depends_on_image": false
+ },
+ "enare-2023-q093": {
+  "subject_id": "ps-epidemiologia-doencas-de-notificacao-compulsoria",
+  "depends_on_image": false
+ },
+ "enare-2023-q094": {
+  "subject_id": "ps-atencao-primaria-saude-do-trabalhador",
+  "depends_on_image": false
+ },
+ "enare-2023-q095": {
+  "subject_id": "cm-exposicoes-ambientais-intoxicacoes-exogenas-intoxicacoes-por-metais-pesados",
+  "depends_on_image": false
+ },
+ "enare-2023-q096": {
+  "subject_id": "ps-epidemiologia-testes-diagnosticos",
+  "depends_on_image": false
+ },
+ "enare-2023-q097": {
+  "subject_id": "ps-medicina-legal-etica-e-bioetica-medica",
+  "depends_on_image": false
+ },
+ "enare-2023-q098": {
+  "subject_id": "ps-atencao-primaria-rastreamento-e-niveis-de-prevencao",
+  "depends_on_image": false
+ },
+ "enare-2023-q099": {
+  "subject_id": "cm-exposicoes-ambientais-intoxicacoes-exogenas-sindrome-colinergica-intoxicacao-por-carbamatos-e-organofosforados",
+  "depends_on_image": false
+ },
+ "enare-2023-q100": {
+  "subject_id": "ps-epidemiologia-indicadores-de-saude",
+  "depends_on_image": false
+ },
+ "enare-2024-q001": {
+  "subject_id": "cm-infectologia-ulceras-genitais-sifilis",
+  "depends_on_image": false
+ },
+ "enare-2024-q002": {
+  "subject_id": "cm-endocrinologia-paratireoide-e-metabolismo-osseo-osteoporose",
+  "depends_on_image": false
+ },
+ "enare-2024-q003": {
+  "subject_id": "ps-medicina-legal-etica-e-bioetica-medica",
+  "depends_on_image": false
+ },
+ "enare-2024-q004": {
+  "subject_id": "cc-cirurgia-toracica-cancer-de-pulmao",
+  "depends_on_image": false
+ },
+ "enare-2024-q005": {
+  "subject_id": "cm-infectologia-hanseniase",
+  "depends_on_image": false
+ },
+ "enare-2024-q006": {
+  "subject_id": "cm-geriatria-cuidados-paliativos",
+  "depends_on_image": false
+ },
+ "enare-2024-q007": {
+  "subject_id": "cm-neurologia-paralisia-de-bell",
+  "depends_on_image": false
+ },
+ "enare-2024-q008": {
+  "subject_id": "cm-reumatologia-artropatias-artrite-psoriasica",
+  "depends_on_image": false
+ },
+ "enare-2024-q009": {
+  "subject_id": "cm-infectologia-pneumonia-pneumonia-adquirida-na-comunidade",
+  "depends_on_image": false
+ },
+ "enare-2024-q010": {
+  "subject_id": "cm-endocrinologia-paratireoide-e-metabolismo-osseo-hipoparatireoidismo",
+  "depends_on_image": false
+ },
+ "enare-2024-q011": {
+  "subject_id": "cm-cardiologia-disturbios-do-ritmo-fibrilacao-atrial",
+  "depends_on_image": true
+ },
+ "enare-2024-q012": {
+  "subject_id": "ps-medicina-legal-etica-e-bioetica-medica",
+  "depends_on_image": false
+ },
+ "enare-2024-q013": {
+  "subject_id": "cm-pneumologia-derrame-pleural",
+  "depends_on_image": false
+ },
+ "enare-2024-q014": {
+  "subject_id": "cm-cardiologia-disturbios-do-ritmo-advanced-cardiac-life-support-acls",
+  "depends_on_image": false
+ },
+ "enare-2024-q015": {
+  "subject_id": "cm-cardiologia-sindrome-coronariana-aguda",
+  "depends_on_image": false
+ },
+ "enare-2024-q016": {
+  "subject_id": "cm-hepatologia-cirrose",
+  "depends_on_image": false
+ },
+ "enare-2024-q017": {
+  "subject_id": "cm-psiquiatria-transtorno-por-abuso-de-substancias-alcool",
+  "depends_on_image": false
+ },
+ "enare-2024-q018": {
+  "subject_id": "cm-infectologia-pneumonia-pneumonia-adquirida-na-comunidade",
+  "depends_on_image": false
+ },
+ "enare-2024-q019": {
+  "subject_id": "cm-nefrologia-insuficiencia-renal-doenca-renal-cronica",
+  "depends_on_image": false
+ },
+ "enare-2024-q020": {
+  "subject_id": "cm-neurologia-transtornos-do-movimento-doenca-de-parkinson",
+  "depends_on_image": false
+ },
+ "enare-2024-q021": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-obstrutivo",
+  "depends_on_image": false
+ },
+ "enare-2024-q022": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-obstrutivo",
+  "depends_on_image": false
+ },
+ "enare-2024-q023": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-diverticulite",
+  "depends_on_image": false
+ },
+ "enare-2024-q024": {
+  "subject_id": "ps-medicina-legal-etica-e-bioetica-medica",
+  "depends_on_image": false
+ },
+ "enare-2024-q025": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-colangite-aguda",
+  "depends_on_image": false
+ },
+ "enare-2024-q026": {
+  "subject_id": "cm-gastroenterologia-doenca-inflamatoria-intestinal",
+  "depends_on_image": false
+ },
+ "enare-2024-q027": {
+  "subject_id": "cm-hepatologia-cirrose",
+  "depends_on_image": false
+ },
+ "enare-2024-q028": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-pancreatite-aguda",
+  "depends_on_image": false
+ },
+ "enare-2024-q029": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-apendicite",
+  "depends_on_image": false
+ },
+ "enare-2024-q030": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-estomago",
+  "depends_on_image": false
+ },
+ "enare-2024-q031": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-colon-cancer-colorretal",
+  "depends_on_image": false
+ },
+ "enare-2024-q032": {
+  "subject_id": "ps-medicina-legal-etica-e-bioetica-medica",
+  "depends_on_image": false
+ },
+ "enare-2024-q033": {
+  "subject_id": "cm-dermatologia-cancer-de-pele-melanoma",
+  "depends_on_image": false
+ },
+ "enare-2024-q034": {
+  "subject_id": "ps-medicina-legal-etica-e-bioetica-medica",
+  "depends_on_image": false
+ },
+ "enare-2024-q035": {
+  "subject_id": "ps-medicina-legal-etica-e-bioetica-medica",
+  "depends_on_image": false
+ },
+ "enare-2024-q036": {
+  "subject_id": "cc-cirurgia-plastica-cicatrizacao-e-avaliacao-de-feridas",
+  "depends_on_image": false
+ },
+ "enare-2024-q037": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-apendicite",
+  "depends_on_image": false
+ },
+ "enare-2024-q038": {
+  "subject_id": "cc-anestesiologia-anestesia-geral",
+  "depends_on_image": false
+ },
+ "enare-2024-q039": {
+  "subject_id": "cc-cabeca-e-pescoco-tireoide-tireoidectomia",
+  "depends_on_image": false
+ },
+ "enare-2024-q040": {
+  "subject_id": "cc-principios-de-cirurgia-complicacoes-pos-operatorias-profilaxia-de-tromboembolismo-venoso",
+  "depends_on_image": false
+ },
+ "enare-2024-q041": {
+  "subject_id": "ped-neurologia-epilepsia-sindromes-epilepticas",
+  "depends_on_image": false
+ },
+ "enare-2024-q042": {
+  "subject_id": "ped-gastroenterologia-diarreia-aguda",
+  "depends_on_image": false
+ },
+ "enare-2024-q043": {
+  "subject_id": "ped-pediatria-geral-terapia-intensiva-pediatrica",
+  "depends_on_image": false
+ },
+ "enare-2024-q044": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-dm-1",
+  "depends_on_image": false
+ },
+ "enare-2024-q045": {
+  "subject_id": "ped-puericultura-obesidade-infantil",
+  "depends_on_image": false
+ },
+ "enare-2024-q046": {
+  "subject_id": "ped-alergia-e-imunologia-alergia-alimentar",
+  "depends_on_image": false
+ },
+ "enare-2024-q047": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-pneumonia-na-pediatria",
+  "depends_on_image": false
+ },
+ "enare-2024-q048": {
+  "subject_id": "cm-hematologia-hemoglobinopatias-doenca-falciforme",
+  "depends_on_image": false
+ },
+ "enare-2024-q049": {
+  "subject_id": "cc-ortopedia-ortopedia-pediatrica-doencas-do-quadril",
+  "depends_on_image": false
+ },
+ "enare-2024-q050": {
+  "subject_id": "ped-hematologia-sindrome-hemolitico-uremica",
+  "depends_on_image": false
+ },
+ "enare-2024-q051": {
+  "subject_id": "cm-infectologia-tuberculose-tuberculose-miliar-e-extrapulmonar",
+  "depends_on_image": false
+ },
+ "enare-2024-q052": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-bronquiolite",
+  "depends_on_image": false
+ },
+ "enare-2024-q053": {
+  "subject_id": "ped-puericultura-aleitamento-materno",
+  "depends_on_image": false
+ },
+ "enare-2024-q054": {
+  "subject_id": "ped-infectologia-doencas-exantematicas-exantema-subito",
+  "depends_on_image": false
+ },
+ "enare-2024-q055": {
+  "subject_id": "ped-hematologia",
+  "depends_on_image": false
+ },
+ "enare-2024-q056": {
+  "subject_id": "ped-puericultura-avaliacao-pondero-estatural",
+  "depends_on_image": false
+ },
+ "enare-2024-q057": {
+  "subject_id": "ped-cardiologia-cardiopatias-congenitas",
+  "depends_on_image": false
+ },
+ "enare-2024-q058": {
+  "subject_id": "cc-cirurgia-pediatrica-abdome-agudo-pediatrico",
+  "depends_on_image": false
+ },
+ "enare-2024-q059": {
+  "subject_id": "ped-alergia-e-imunologia-anafilaxia",
+  "depends_on_image": false
+ },
+ "enare-2024-q060": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-cetoacidose-diabetica-e-estado-hiperglicemico-hiperosmolar",
+  "depends_on_image": false
+ },
+ "enare-2024-q061": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-contracepcao",
+  "depends_on_image": false
+ },
+ "enare-2024-q062": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-fisiologia-menstrual",
+  "depends_on_image": false
+ },
+ "enare-2024-q063": {
+  "subject_id": "go-ginecologia-hiperplasia-cancer-de-endometrio",
+  "depends_on_image": false
+ },
+ "enare-2024-q064": {
+  "subject_id": "cm-infectologia-ulceras-genitais-sifilis",
+  "depends_on_image": false
+ },
+ "enare-2024-q065": {
+  "subject_id": "go-ginecologia-mastologia-rastreio-do-cancer-de-mama",
+  "depends_on_image": false
+ },
+ "enare-2024-q066": {
+  "subject_id": "go-obstetricia-sangramentos-da-1-metade-da-gestacao-doenca-neoplasia-trofoblastica-gestacional",
+  "depends_on_image": false
+ },
+ "enare-2024-q067": {
+  "subject_id": "go-obstetricia-infeccoes-na-gestacao-toxoplasmose-na-gestacao",
+  "depends_on_image": false
+ },
+ "enare-2024-q068": {
+  "subject_id": "go-obstetricia-doenca-hipertensiva-especifica-da-gravidez-dheg-pre-eclampsia",
+  "depends_on_image": false
+ },
+ "enare-2024-q069": {
+  "subject_id": "go-obstetricia-infeccoes-na-gestacao-herpes-genital-na-gestacao",
+  "depends_on_image": false
+ },
+ "enare-2024-q070": {
+  "subject_id": "go-obstetricia-puerperio-planejamento-familiar",
+  "depends_on_image": false
+ },
+ "enare-2024-q071": {
+  "subject_id": "go-obstetricia-vitalidade-fetal-e-restricao-de-crescimento-intrauterino-restricao-de-crescimento-intrauterino",
+  "depends_on_image": false
+ },
+ "enare-2024-q072": {
+  "subject_id": "go-obstetricia-doencas-intercorrentes-na-gestacao-trombofilias",
+  "depends_on_image": false
+ },
+ "enare-2024-q073": {
+  "subject_id": "go-obstetricia-o-parto-forceps",
+  "depends_on_image": false
+ },
+ "enare-2024-q074": {
+  "subject_id": "go-obstetricia-puerperio-hemorragia-pos-parto",
+  "depends_on_image": false
+ },
+ "enare-2024-q075": {
+  "subject_id": "go-obstetricia-embriologia-e-fisiologia-da-gestacao",
+  "depends_on_image": false
+ },
+ "enare-2024-q076": {
+  "subject_id": "go-ginecologia-patologias-anexiais-tumores-de-ovario",
+  "depends_on_image": false
+ },
+ "enare-2024-q077": {
+  "subject_id": "go-ginecologia-doenca-inflamatoria-pelvica",
+  "depends_on_image": false
+ },
+ "enare-2024-q078": {
+  "subject_id": "go-ginecologia-afeccoes-da-vulva-cisto-abscesso-da-glandula-de-bartholin",
+  "depends_on_image": false
+ },
+ "enare-2024-q079": {
+  "subject_id": "go-ginecologia-afeccoes-da-vulva-dermatoses-da-vulva",
+  "depends_on_image": false
+ },
+ "enare-2024-q080": {
+  "subject_id": "go-ginecologia-vulvovaginites-candidiase-vulvovaginal",
+  "depends_on_image": false
+ },
+ "enare-2024-q081": {
+  "subject_id": "ps-epidemiologia-doencas-de-notificacao-compulsoria",
+  "depends_on_image": false
+ },
+ "enare-2024-q082": {
+  "subject_id": "go-obstetricia-pre-natal-assistencia-pre-natal",
+  "depends_on_image": false
+ },
+ "enare-2024-q083": {
+  "subject_id": "ps-atencao-primaria-promocao-da-saude",
+  "depends_on_image": true
+ },
+ "enare-2024-q084": {
+  "subject_id": "cm-geriatria-avaliacao-multidimensional-do-idoso",
+  "depends_on_image": false
+ },
+ "enare-2024-q085": {
+  "subject_id": "ped-infectologia-infeccoes-de-vias-aereas-superiores-faringite-aguda-em-criancas",
+  "depends_on_image": false
+ },
+ "enare-2024-q086": {
+  "subject_id": "ps-atencao-primaria-metodo-clinico-centrado-na-pessoa",
+  "depends_on_image": false
+ },
+ "enare-2024-q087": {
+  "subject_id": "ps-atencao-primaria-clinica-na-atencao-primaria",
+  "depends_on_image": false
+ },
+ "enare-2024-q088": {
+  "subject_id": "ps-atencao-primaria-metodo-clinico-centrado-na-pessoa",
+  "depends_on_image": false
+ },
+ "enare-2024-q089": {
+  "subject_id": "ps-atencao-primaria-clinica-na-atencao-primaria",
+  "depends_on_image": false
+ },
+ "enare-2024-q090": {
+  "subject_id": "ps-atencao-primaria-rastreamento-e-niveis-de-prevencao",
+  "depends_on_image": false
+ },
+ "enare-2024-q091": {
+  "subject_id": "cc-principios-de-cirurgia-fios-suturas",
+  "depends_on_image": false
+ },
+ "enare-2024-q092": {
+  "subject_id": "ps-atencao-primaria-promocao-da-saude",
+  "depends_on_image": false
+ },
+ "enare-2024-q093": {
+  "subject_id": "ps-epidemiologia-imunizacao-e-calendario-vacinal",
+  "depends_on_image": false
+ },
+ "enare-2024-q094": {
+  "subject_id": "cm-infectologia-infeccoes-fungicas-pneumocistose",
+  "depends_on_image": false
+ },
+ "enare-2024-q095": {
+  "subject_id": "ps-atencao-primaria-atencao-primaria-a-saude-e-estrategia-saude-da-familia",
+  "depends_on_image": false
+ },
+ "enare-2024-q096": {
+  "subject_id": "ps-epidemiologia-imunizacao-e-calendario-vacinal",
+  "depends_on_image": true
+ },
+ "enare-2024-q097": {
+  "subject_id": "ps-epidemiologia-desenhos-de-estudo",
+  "depends_on_image": false
+ },
+ "enare-2024-q098": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-dm-2-clinica-e-diagnostico",
+  "depends_on_image": false
+ },
+ "enare-2024-q099": {
+  "subject_id": "ps-epidemiologia-vigilancia-em-saude",
+  "depends_on_image": false
+ },
+ "enare-2024-q100": {
+  "subject_id": "ped-puericultura-vacinacao-pentavalente-e-dtp",
+  "depends_on_image": false
+ },
+ "enare-2025-q001": {
+  "subject_id": "cm-hematologia-anemias-anemia-megaloblastica",
+  "depends_on_image": false
+ },
+ "enare-2025-q002": {
+  "subject_id": "cm-infectologia-hiv-e-aids-hiv-manejo",
+  "depends_on_image": false
+ },
+ "enare-2025-q003": {
+  "subject_id": "cc-ortopedia-coluna-vertebral-lombalgia",
+  "depends_on_image": false
+ },
+ "enare-2025-q004": {
+  "subject_id": "cm-infectologia-herpes-herpes-zoster",
+  "depends_on_image": false
+ },
+ "enare-2025-q005": {
+  "subject_id": "cm-hematologia-oncohematologia-outras-gamopatias-monoclonais",
+  "depends_on_image": false
+ },
+ "enare-2025-q006": {
+  "subject_id": "cm-hematologia-anemias-anemias-autoimunes",
+  "depends_on_image": false
+ },
+ "enare-2025-q007": {
+  "subject_id": "cm-pneumologia-doencas-pulmonares-intersticiais",
+  "depends_on_image": false
+ },
+ "enare-2025-q008": {
+  "subject_id": "cm-gastroenterologia-esofagites",
+  "depends_on_image": false
+ },
+ "enare-2025-q009": {
+  "subject_id": "cm-cardiologia-disturbios-do-ritmo-fibrilacao-atrial",
+  "depends_on_image": false
+ },
+ "enare-2025-q010": {
+  "subject_id": "cm-psiquiatria-psicofarmacologia",
+  "depends_on_image": false
+ },
+ "enare-2025-q011": {
+  "subject_id": "cm-dermatologia-farmacodermias",
+  "depends_on_image": false
+ },
+ "enare-2025-q012": {
+  "subject_id": "cm-hepatologia-outras-hepatopatias-doenca-de-wilson",
+  "depends_on_image": false
+ },
+ "enare-2025-q013": {
+  "subject_id": "cm-reumatologia-artropatias-espondiloartrites",
+  "depends_on_image": false
+ },
+ "enare-2025-q014": {
+  "subject_id": "cm-cardiologia-hipertensao-arterial-sistemica-hipertensao-arterial-sistemica-secundaria",
+  "depends_on_image": false
+ },
+ "enare-2025-q015": {
+  "subject_id": "cm-hematologia-porfirias",
+  "depends_on_image": false
+ },
+ "enare-2025-q016": {
+  "subject_id": "cm-infectologia-sindromes-febris-leptospirose",
+  "depends_on_image": false
+ },
+ "enare-2025-q017": {
+  "subject_id": "cm-infectologia-botulismo",
+  "depends_on_image": false
+ },
+ "enare-2025-q018": {
+  "subject_id": "cm-infectologia-sindromes-febris-leptospirose",
+  "depends_on_image": false
+ },
+ "enare-2025-q019": {
+  "subject_id": "cm-hepatologia-hepatites-virais-hepatite-c",
+  "depends_on_image": false
+ },
+ "enare-2025-q020": {
+  "subject_id": "cm-hepatologia-outras-hepatopatias-colangite-biliar-primaria",
+  "depends_on_image": false
+ },
+ "enare-2025-q021": {
+  "subject_id": "cm-dermatologia-cancer-de-pele-melanoma",
+  "depends_on_image": false
+ },
+ "enare-2025-q022": {
+  "subject_id": "cc-cabeca-e-pescoco-cancer-de-cabeca-e-pescoco",
+  "depends_on_image": false
+ },
+ "enare-2025-q023": {
+  "subject_id": "cc-trauma-trauma-abdominal-e-pelvico-trauma-esplenico",
+  "depends_on_image": false
+ },
+ "enare-2025-q024": {
+  "subject_id": "cc-trauma-queimaduras",
+  "depends_on_image": false
+ },
+ "enare-2025-q025": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-obstrutivo",
+  "depends_on_image": false
+ },
+ "enare-2025-q026": {
+  "subject_id": "cc-ortopedia-umero",
+  "depends_on_image": false
+ },
+ "enare-2025-q027": {
+  "subject_id": "cc-trauma-trauma-toracico",
+  "depends_on_image": false
+ },
+ "enare-2025-q028": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-estomago",
+  "depends_on_image": false
+ },
+ "enare-2025-q029": {
+  "subject_id": "cm-gastroenterologia-doenca-inflamatoria-intestinal",
+  "depends_on_image": false
+ },
+ "enare-2025-q030": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-apendicite",
+  "depends_on_image": false
+ },
+ "enare-2025-q031": {
+  "subject_id": "go-obstetricia-sangramentos-da-1-metade-da-gestacao-gestacao-ectopica",
+  "depends_on_image": false
+ },
+ "enare-2025-q032": {
+  "subject_id": "cm-hepatologia-tumores-hepaticos-tumores-hepaticos-benignos",
+  "depends_on_image": false
+ },
+ "enare-2025-q033": {
+  "subject_id": "cc-coloproctologia-doencas-anorificiais-benignas-doenca-hemorroidaria",
+  "depends_on_image": false
+ },
+ "enare-2025-q034": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-pancreatite-aguda",
+  "depends_on_image": false
+ },
+ "enare-2025-q035": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-diverticulite",
+  "depends_on_image": false
+ },
+ "enare-2025-q036": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-colangite-aguda",
+  "depends_on_image": false
+ },
+ "enare-2025-q037": {
+  "subject_id": "cc-trauma-avaliacao-inicial-choque-hemorragico",
+  "depends_on_image": false
+ },
+ "enare-2025-q038": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-obstrutivo",
+  "depends_on_image": false
+ },
+ "enare-2025-q039": {
+  "subject_id": "cc-cirurgia-geral-hernias-hernias-inguinocrurais",
+  "depends_on_image": false
+ },
+ "enare-2025-q040": {
+  "subject_id": "cc-principios-de-cirurgia-cirurgia-minimamente-invasiva",
+  "depends_on_image": false
+ },
+ "enare-2025-q041": {
+  "subject_id": "ped-puericultura-hebiatria-puberdade-fisiologica",
+  "depends_on_image": false
+ },
+ "enare-2025-q042": {
+  "subject_id": "ped-puericultura-vacinacao-conceitos-basicos-de-imunizacao",
+  "depends_on_image": false
+ },
+ "enare-2025-q043": {
+  "subject_id": "ped-infectologia-doencas-exantematicas-exantema-subito",
+  "depends_on_image": false
+ },
+ "enare-2025-q044": {
+  "subject_id": "ped-puericultura-vacinacao-conceitos-basicos-de-imunizacao",
+  "depends_on_image": false
+ },
+ "enare-2025-q045": {
+  "subject_id": "ped-neonatologia-ictericia-neonatal",
+  "depends_on_image": false
+ },
+ "enare-2025-q046": {
+  "subject_id": "cm-gastroenterologia-sindrome-do-intestino-irritavel",
+  "depends_on_image": false
+ },
+ "enare-2025-q047": {
+  "subject_id": "ped-neurologia-transtornos-da-infancia-transtorno-do-espectro-autista-tea",
+  "depends_on_image": false
+ },
+ "enare-2025-q048": {
+  "subject_id": "ped-puericultura-aleitamento-materno",
+  "depends_on_image": false
+ },
+ "enare-2025-q049": {
+  "subject_id": "ped-puericultura-abuso-infantil",
+  "depends_on_image": false
+ },
+ "enare-2025-q050": {
+  "subject_id": "ped-puericultura-vacinacao-calendario-vacinal-crianca-adulto-idoso",
+  "depends_on_image": false
+ },
+ "enare-2025-q051": {
+  "subject_id": "ped-gastroenterologia-diarreia-aguda",
+  "depends_on_image": false
+ },
+ "enare-2025-q052": {
+  "subject_id": "cc-cirurgia-pediatrica-malformacoes-gastrointestinais-doenca-de-hirschsprung",
+  "depends_on_image": false
+ },
+ "enare-2025-q053": {
+  "subject_id": "cc-ortopedia-ortopedia-pediatrica-doencas-do-joelho",
+  "depends_on_image": false
+ },
+ "enare-2025-q054": {
+  "subject_id": "cm-infectologia-parasitoses-esquistossomose",
+  "depends_on_image": false
+ },
+ "enare-2025-q055": {
+  "subject_id": "cm-infectologia-infeccoes-por-clamidia-e-gonorreia-cervicite-uretrite-epididimite-proctite",
+  "depends_on_image": false
+ },
+ "enare-2025-q056": {
+  "subject_id": "cm-infectologia-infeccoes-gastrointestinais-colera",
+  "depends_on_image": false
+ },
+ "enare-2025-q057": {
+  "subject_id": "ped-hematologia-sindrome-hemolitico-uremica",
+  "depends_on_image": false
+ },
+ "enare-2025-q058": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-coqueluche",
+  "depends_on_image": false
+ },
+ "enare-2025-q059": {
+  "subject_id": "ped-cardiologia-cardiopatias-congenitas",
+  "depends_on_image": false
+ },
+ "enare-2025-q060": {
+  "subject_id": "ped-oncologia-neoplasias-pediatricas",
+  "depends_on_image": false
+ },
+ "enare-2025-q061": {
+  "subject_id": "go-ginecologia-patologias-anexiais-torcao-anexial",
+  "depends_on_image": false
+ },
+ "enare-2025-q062": {
+  "subject_id": "go-ginecologia-violencia-sexual",
+  "depends_on_image": false
+ },
+ "enare-2025-q063": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-sindrome-dos-ovarios-policisticos",
+  "depends_on_image": false
+ },
+ "enare-2025-q064": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-climaterio-e-menopausa",
+  "depends_on_image": false
+ },
+ "enare-2025-q065": {
+  "subject_id": "go-ginecologia-abordagem-das-neoplasias-ginecologicas",
+  "depends_on_image": false
+ },
+ "enare-2025-q066": {
+  "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-citologia-cervicovaginal",
+  "depends_on_image": false
+ },
+ "enare-2025-q067": {
+  "subject_id": "go-ginecologia-mastologia-anatomia-da-mama",
+  "depends_on_image": false
+ },
+ "enare-2025-q068": {
+  "subject_id": "ped-puericultura-hebiatria-alteracoes-da-puberdade",
+  "depends_on_image": false
+ },
+ "enare-2025-q069": {
+  "subject_id": "cm-infectologia-ulceras-genitais-herpes-genital",
+  "depends_on_image": false
+ },
+ "enare-2025-q070": {
+  "subject_id": "go-ginecologia-sangramento-uterino-anormal-polipo-endometrial",
+  "depends_on_image": false
+ },
+ "enare-2025-q071": {
+  "subject_id": "go-ginecologia-patologias-anexiais-tumores-de-ovario",
+  "depends_on_image": false
+ },
+ "enare-2025-q072": {
+  "subject_id": "go-ginecologia-vulvovaginites-vaginose-bacteriana",
+  "depends_on_image": false
+ },
+ "enare-2025-q073": {
+  "subject_id": "go-obstetricia-sangramentos-da-2-metade-da-gestacao-descolamento-prematuro-de-placenta",
+  "depends_on_image": false
+ },
+ "enare-2025-q074": {
+  "subject_id": "go-obstetricia-doenca-hipertensiva-especifica-da-gravidez-dheg-sindrome-hellp",
+  "depends_on_image": false
+ },
+ "enare-2025-q075": {
+  "subject_id": "go-obstetricia-infeccoes-na-gestacao-parvovirose",
+  "depends_on_image": false
+ },
+ "enare-2025-q076": {
+  "subject_id": "go-obstetricia-gestacao-multipla",
+  "depends_on_image": false
+ },
+ "enare-2025-q077": {
+  "subject_id": "go-obstetricia-vitalidade-fetal-e-restricao-de-crescimento-intrauterino-alteracoes-do-liquido-amniotico",
+  "depends_on_image": false
+ },
+ "enare-2025-q078": {
+  "subject_id": "go-obstetricia-pre-natal-diagnostico-datacao-da-gestacao",
+  "depends_on_image": false
+ },
+ "enare-2025-q079": {
+  "subject_id": "go-obstetricia-sangramentos-da-1-metade-da-gestacao-abortamento",
+  "depends_on_image": false
+ },
+ "enare-2025-q080": {
+  "subject_id": "go-obstetricia-infeccoes-na-gestacao-dengue-na-gestacao",
+  "depends_on_image": false
+ },
+ "enare-2025-q081": {
+  "subject_id": "cm-pneumologia-asma-asma-ambulatorial-no-adulto-e-na-crianca",
+  "depends_on_image": false
+ },
+ "enare-2025-q082": {
+  "subject_id": "ps-epidemiologia-doencas-de-notificacao-compulsoria",
+  "depends_on_image": false
+ },
+ "enare-2025-q083": {
+  "subject_id": "go-obstetricia-pre-natal-vacinas-da-gestante",
+  "depends_on_image": false
+ },
+ "enare-2025-q084": {
+  "subject_id": "ps-sus-redes-de-atencao-a-saude",
+  "depends_on_image": false
+ },
+ "enare-2025-q085": {
+  "subject_id": "ps-epidemiologia-vigilancia-em-saude",
+  "depends_on_image": false
+ },
+ "enare-2025-q086": {
+  "subject_id": "ps-atencao-primaria-saude-mental-na-atencao-primaria",
+  "depends_on_image": false
+ },
+ "enare-2025-q087": {
+  "subject_id": "cm-geriatria-cuidados-paliativos",
+  "depends_on_image": false
+ },
+ "enare-2025-q088": {
+  "subject_id": "cm-pneumologia-tabagismo",
+  "depends_on_image": false
+ },
+ "enare-2025-q089": {
+  "subject_id": "cm-cardiologia-hipertensao-arterial-sistemica-hipertensao-no-adulto",
+  "depends_on_image": false
+ },
+ "enare-2025-q090": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-dm-2-clinica-e-diagnostico",
+  "depends_on_image": false
+ },
+ "enare-2025-q091": {
+  "subject_id": "cm-cardiologia-hipertensao-arterial-sistemica-tratamento-has",
+  "depends_on_image": false
+ },
+ "enare-2025-q092": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-pe-diabetico",
+  "depends_on_image": false
+ },
+ "enare-2025-q093": {
+  "subject_id": "ps-atencao-primaria-abordagem-familiar-e-comunitaria",
+  "depends_on_image": false
+ },
+ "enare-2025-q094": {
+  "subject_id": "ps-atencao-primaria-abordagem-familiar-e-comunitaria",
+  "depends_on_image": false
+ },
+ "enare-2025-q095": {
+  "subject_id": "ps-atencao-primaria-abordagem-familiar-e-comunitaria",
+  "depends_on_image": true
+ },
+ "enare-2025-q096": {
+  "subject_id": "ps-atencao-primaria-clinica-na-atencao-primaria",
+  "depends_on_image": false
+ },
+ "enare-2025-q097": {
+  "subject_id": "cm-reumatologia-vasculites-grandes-vasos",
+  "depends_on_image": false
+ },
+ "enare-2025-q098": {
+  "subject_id": "cm-infectologia-tuberculose-acoes-de-controle-da-tuberculose",
+  "depends_on_image": false
+ },
+ "enare-2025-q099": {
+  "subject_id": "ps-epidemiologia-vigilancia-em-saude",
+  "depends_on_image": false
+ },
+ "enare-2025-q100": {
+  "subject_id": "cm-infectologia-infeccoes-respiratorias-difteria",
+  "depends_on_image": false
+ },
+ "enare-2026-q001": {
+  "subject_id": "cm-cardiologia-insuficiencia-cardiaca-insuficiencia-cardiaca-ambulatorial",
+  "depends_on_image": false
+ },
+ "enare-2026-q002": {
+  "subject_id": "cm-nefrologia-doencas-tubulo-intersticiais-tubulopatias",
+  "depends_on_image": false
+ },
+ "enare-2026-q003": {
+  "subject_id": "cc-trauma-traumatismo-cranioencefalico",
+  "depends_on_image": false
+ },
+ "enare-2026-q004": {
+  "subject_id": "go-ginecologia-patologias-anexiais-endometriose",
+  "depends_on_image": false
+ },
+ "enare-2026-q005": {
+  "subject_id": "cm-infectologia-infeccoes-fungicas-esporotricose",
+  "depends_on_image": false
+ },
+ "enare-2026-q006": {
+  "subject_id": "ps-atencao-primaria-rastreamento-e-niveis-de-prevencao",
+  "depends_on_image": false
+ },
+ "enare-2026-q007": {
+  "subject_id": "cm-psiquiatria-psicofarmacologia",
+  "depends_on_image": false
+ },
+ "enare-2026-q008": {
+  "subject_id": "cm-reumatologia-artropatias-artrite-reumatoide",
+  "depends_on_image": false
+ },
+ "enare-2026-q009": {
+  "subject_id": "ped-infectologia-sepse-pediatrica",
+  "depends_on_image": false
+ },
+ "enare-2026-q010": {
+  "subject_id": "cc-cirurgia-geral-hernias-hernias-inguinocrurais",
+  "depends_on_image": false
+ },
+ "enare-2026-q011": {
+  "subject_id": "go-obstetricia-infeccoes-na-gestacao-sifilis-na-gestacao",
+  "depends_on_image": false
+ },
+ "enare-2026-q012": {
+  "subject_id": "ps-atencao-primaria-rastreamento-e-niveis-de-prevencao",
+  "depends_on_image": false
+ },
+ "enare-2026-q013": {
+  "subject_id": "ps-atencao-primaria-saude-do-trabalhador",
+  "depends_on_image": false
+ },
+ "enare-2026-q014": {
+  "subject_id": "ped-neurologia-transtornos-da-infancia-transtorno-opositor-desafiante-tod",
+  "depends_on_image": false
+ },
+ "enare-2026-q015": {
+  "subject_id": "cm-nefrologia-glomerulopatias-sindrome-nefrotica",
+  "depends_on_image": false
+ },
+ "enare-2026-q016": {
+  "subject_id": "ped-neurologia-sindromes-geneticas-sindrome-de-down",
+  "depends_on_image": false
+ },
+ "enare-2026-q017": {
+  "subject_id": "cc-trauma-trauma-toracico",
+  "depends_on_image": false
+ },
+ "enare-2026-q018": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-amenorreia-primaria",
+  "depends_on_image": false
+ },
+ "enare-2026-q019": {
+  "subject_id": "cm-cardiologia-hipertensao-arterial-sistemica-tratamento-has",
+  "depends_on_image": false
+ },
+ "enare-2026-q020": {
+  "subject_id": "cm-infectologia-hiv-e-aids-hiv-pep-e-prep",
+  "depends_on_image": false
+ },
+ "enare-2026-q021": {
+  "subject_id": "cm-psiquiatria-transtornos-alimentares",
+  "depends_on_image": false
+ },
+ "enare-2026-q022": {
+  "subject_id": "cm-neurologia-transtornos-do-movimento-doenca-de-parkinson",
+  "depends_on_image": false
+ },
+ "enare-2026-q023": {
+  "subject_id": "ped-puericultura-abuso-infantil",
+  "depends_on_image": false
+ },
+ "enare-2026-q024": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-apendicite",
+  "depends_on_image": false
+ },
+ "enare-2026-q025": {
+  "subject_id": "go-obstetricia-diabetes-mellitus-gestacional",
+  "depends_on_image": false
+ },
+ "enare-2026-q026": {
+  "subject_id": "cm-infectologia-arboviroses-dengue",
+  "depends_on_image": false
+ },
+ "enare-2026-q027": {
+  "subject_id": "cc-ortopedia-coluna-vertebral-lombalgia",
+  "depends_on_image": false
+ },
+ "enare-2026-q028": {
+  "subject_id": "ps-atencao-primaria-saude-mental-na-atencao-primaria",
+  "depends_on_image": false
+ },
+ "enare-2026-q029": {
+  "subject_id": "cm-neurologia-avc-avc-isquemico",
+  "depends_on_image": false
+ },
+ "enare-2026-q030": {
+  "subject_id": "cc-cirurgia-pediatrica-malformacoes-genitourinarias-hipospadia-e-fimose",
+  "depends_on_image": false
+ },
+ "enare-2026-q031": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-pancreas-cancer-de-pancreas-exocrino",
+  "depends_on_image": false
+ },
+ "enare-2026-q032": {
+  "subject_id": "go-obstetricia-doenca-hipertensiva-especifica-da-gravidez-dheg-pre-eclampsia",
+  "depends_on_image": false
+ },
+ "enare-2026-q033": {
+  "subject_id": "cm-infectologia-tuberculose-tratamento-da-tuberculose",
+  "depends_on_image": false
+ },
+ "enare-2026-q034": {
+  "subject_id": "ps-epidemiologia-testes-diagnosticos",
+  "depends_on_image": false
+ },
+ "enare-2026-q035": {
+  "subject_id": "cm-psiquiatria-transtornos-do-humor-luto",
+  "depends_on_image": false
+ },
+ "enare-2026-q036": {
+  "subject_id": "cm-geriatria-idoso-fragil-polifarmacia",
+  "depends_on_image": false
+ },
+ "enare-2026-q037": {
+  "subject_id": "ped-reumatologia-febre-reumatica",
+  "depends_on_image": false
+ },
+ "enare-2026-q038": {
+  "subject_id": "cm-gastroenterologia-pancreatite-cronica",
+  "depends_on_image": false
+ },
+ "enare-2026-q039": {
+  "subject_id": "go-obstetricia-o-parto-pos-datismo",
+  "depends_on_image": false
+ },
+ "enare-2026-q040": {
+  "subject_id": "cm-infectologia-arboviroses-malaria",
+  "depends_on_image": false
+ },
+ "enare-2026-q041": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-cetoacidose-diabetica-e-estado-hiperglicemico-hiperosmolar",
+  "depends_on_image": false
+ },
+ "enare-2026-q042": {
+  "subject_id": "ped-neonatologia-sepse-neonatal",
+  "depends_on_image": false
+ },
+ "enare-2026-q043": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-diverticulite",
+  "depends_on_image": false
+ },
+ "enare-2026-q044": {
+  "subject_id": "go-obstetricia-o-parto-assistencia-ao-trabalho-de-parto",
+  "depends_on_image": false
+ },
+ "enare-2026-q045": {
+  "subject_id": "cm-infectologia-tuberculose-acoes-de-controle-da-tuberculose",
+  "depends_on_image": false
+ },
+ "enare-2026-q046": {
+  "subject_id": "cm-reumatologia-artropatias-espondiloartrites",
+  "depends_on_image": false
+ },
+ "enare-2026-q047": {
+  "subject_id": "ped-puericultura-vacinacao-calendario-vacinal-crianca-adulto-idoso",
+  "depends_on_image": false
+ },
+ "enare-2026-q048": {
+  "subject_id": "cm-pneumologia-derrame-pleural",
+  "depends_on_image": false
+ },
+ "enare-2026-q049": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-contracepcao",
+  "depends_on_image": false
+ },
+ "enare-2026-q050": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-dm-2-insulina",
+  "depends_on_image": false
+ },
+ "enare-2026-q051": {
+  "subject_id": "cm-hepatologia-outras-hepatopatias-colangite-esclerosante-primaria",
+  "depends_on_image": false
+ },
+ "enare-2026-q052": {
+  "subject_id": "ped-puericultura-avaliacao-do-dnpm",
+  "depends_on_image": false
+ },
+ "enare-2026-q053": {
+  "subject_id": "cc-trauma-traumatismo-cranioencefalico",
+  "depends_on_image": true
+ },
+ "enare-2026-q054": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-contracepcao",
+  "depends_on_image": false
+ },
+ "enare-2026-q055": {
+  "subject_id": "ps-epidemiologia-imunizacao-e-calendario-vacinal",
+  "depends_on_image": false
+ },
+ "enare-2026-q056": {
+  "subject_id": "ps-epidemiologia-vigilancia-em-saude",
+  "depends_on_image": false
+ },
+ "enare-2026-q057": {
+  "subject_id": "ped-neurologia-transtornos-da-infancia-transtorno-do-deficit-de-atencao-e-hiperatividade-tdah",
+  "depends_on_image": false
+ },
+ "enare-2026-q058": {
+  "subject_id": "cm-endocrinologia-tireoide-tireoidite-subaguda",
+  "depends_on_image": false
+ },
+ "enare-2026-q059": {
+  "subject_id": "ped-neurologia-sindromes-geneticas-esclerose-tuberosa",
+  "depends_on_image": false
+ },
+ "enare-2026-q060": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-diverticulite",
+  "depends_on_image": false
+ },
+ "enare-2026-q061": {
+  "subject_id": "go-ginecologia-vulvovaginites-candidiase-vulvovaginal",
+  "depends_on_image": false
+ },
+ "enare-2026-q062": {
+  "subject_id": "ps-medicina-legal-documentos-medicos",
+  "depends_on_image": false
+ },
+ "enare-2026-q063": {
+  "subject_id": "ps-epidemiologia-desenhos-de-estudo",
+  "depends_on_image": false
+ },
+ "enare-2026-q064": {
+  "subject_id": "cm-psiquiatria-transtornos-do-humor-suicidio",
+  "depends_on_image": false
+ },
+ "enare-2026-q065": {
+  "subject_id": "cm-hematologia-disturbios-da-hemostasia-trombofilias",
+  "depends_on_image": false
+ },
+ "enare-2026-q066": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-cetoacidose-diabetica-e-estado-hiperglicemico-hiperosmolar",
+  "depends_on_image": false
+ },
+ "enare-2026-q067": {
+  "subject_id": "cc-trauma-avaliacao-inicial-atendimento-pre-hospitalar",
+  "depends_on_image": false
+ },
+ "enare-2026-q068": {
+  "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-citologia-cervicovaginal",
+  "depends_on_image": false
+ },
+ "enare-2026-q069": {
+  "subject_id": "cm-psiquiatria-transtorno-por-abuso-de-substancias-alcool",
+  "depends_on_image": false
+ },
+ "enare-2026-q070": {
+  "subject_id": "ps-epidemiologia-vigilancia-em-saude",
+  "depends_on_image": false
+ },
+ "enare-2026-q071": {
+  "subject_id": "cm-psiquiatria-transtorno-obsessivo-compulsivo",
+  "depends_on_image": false
+ },
+ "enare-2026-q072": {
+  "subject_id": "cm-gastroenterologia-supercrescimento-bacteriano-do-intestino-delgado-sibo",
+  "depends_on_image": false
+ },
+ "enare-2026-q073": {
+  "subject_id": "ped-neurologia-convulsao-febril",
+  "depends_on_image": false
+ },
+ "enare-2026-q074": {
+  "subject_id": "cc-cabeca-e-pescoco-tireoide-tireoidectomia",
+  "depends_on_image": false
+ },
+ "enare-2026-q075": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-contracepcao",
+  "depends_on_image": false
+ },
+ "enare-2026-q076": {
+  "subject_id": "cm-infectologia-hiv-e-aids-hiv-pep-e-prep",
+  "depends_on_image": false
+ },
+ "enare-2026-q077": {
+  "subject_id": "ps-sus-politicas-e-programas-de-saude",
+  "depends_on_image": false
+ },
+ "enare-2026-q078": {
+  "subject_id": "ps-sus-politicas-e-programas-de-saude",
+  "depends_on_image": false
+ },
+ "enare-2026-q079": {
+  "subject_id": "cm-infectologia-sepse-e-choque-septico",
+  "depends_on_image": false
+ },
+ "enare-2026-q080": {
+  "subject_id": "cc-cirurgia-pediatrica-malformacoes-intratoracicas-hernia-diafragmatica-congenita",
+  "depends_on_image": false
+ },
+ "enare-2026-q081": {
+  "subject_id": "cc-coloproctologia-doencas-anorificiais-benignas-fissura-anal",
+  "depends_on_image": false
+ },
+ "enare-2026-q082": {
+  "subject_id": "go-obstetricia-trabalho-de-parto-prematuro",
+  "depends_on_image": false
+ },
+ "enare-2026-q083": {
+  "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-hpv-rastreio-do-cancer-de-colo",
+  "depends_on_image": false
+ },
+ "enare-2026-q084": {
+  "subject_id": "cm-geriatria-atendimento-ao-idoso-vitima-de-violencia",
+  "depends_on_image": false
+ },
+ "enare-2026-q085": {
+  "subject_id": "cm-exposicoes-ambientais-intoxicacoes-exogenas-intoxicacao-por-benzodiazepinicos",
+  "depends_on_image": false
+ },
+ "enare-2026-q086": {
+  "subject_id": "cm-reumatologia-vasculites-grandes-vasos",
+  "depends_on_image": false
+ },
+ "enare-2026-q087": {
+  "subject_id": "ped-puericultura-obesidade-infantil",
+  "depends_on_image": false
+ },
+ "enare-2026-q088": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-pancreas-cancer-de-pancreas-exocrino",
+  "depends_on_image": false
+ },
+ "enare-2026-q089": {
+  "subject_id": "go-obstetricia-sangramentos-da-2-metade-da-gestacao-descolamento-prematuro-de-placenta",
+  "depends_on_image": false
+ },
+ "enare-2026-q090": {
+  "subject_id": "cm-infectologia-infeccoes-do-sistema-nervoso-central-raiva-humana",
+  "depends_on_image": false
+ },
+ "enare-2026-q091": {
+  "subject_id": "cm-cardiologia-sindrome-coronariana-aguda",
+  "depends_on_image": false
+ },
+ "enare-2026-q092": {
+  "subject_id": "cm-pneumologia-asma-exacerbacao-da-asma-no-adulto-e-na-crianca",
+  "depends_on_image": false
+ },
+ "enare-2026-q093": {
+  "subject_id": "cc-oftalmologia-trauma-ocular",
+  "depends_on_image": false
+ },
+ "enare-2026-q094": {
+  "subject_id": "go-ginecologia-hiperplasia-cancer-de-endometrio",
+  "depends_on_image": false
+ },
+ "enare-2026-q095": {
+  "subject_id": "ped-puericultura-deficiencia-e-reposicao-de-vitaminas-ferro",
+  "depends_on_image": false
+ },
+ "enare-2026-q096": {
+  "subject_id": "cm-infectologia-ulceras-genitais-cancro-mole",
+  "depends_on_image": false
+ },
+ "enare-2026-q097": {
+  "subject_id": "ped-puericultura-avaliacao-pondero-estatural",
+  "depends_on_image": false
+ },
+ "enare-2026-q098": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-coledocolitiase",
+  "depends_on_image": false
+ },
+ "enare-2026-q099": {
+  "subject_id": "go-obstetricia-rotura-prematura-de-membranas-ovulares",
+  "depends_on_image": false
+ },
+ "enare-2026-q100": {
+  "subject_id": "go-obstetricia-pre-natal-assistencia-pre-natal",
+  "depends_on_image": false
+ },
+ "enare-2027-q001": {
+  "subject_id": "cm-infectologia-pneumonia-pneumonia-adquirida-na-comunidade",
+  "depends_on_image": false
+ },
+ "enare-2027-q002": {
+  "subject_id": "ped-infectologia-infeccoes-de-vias-aereas-superiores",
+  "depends_on_image": false
+ },
+ "enare-2027-q003": {
+  "subject_id": "cc-trauma-trauma-na-gestante",
+  "depends_on_image": false
+ },
+ "enare-2027-q004": {
+  "subject_id": "go-ginecologia-patologias-anexiais-endometriose",
+  "depends_on_image": false
+ },
+ "enare-2027-q005": {
+  "subject_id": "cm-infectologia-arboviroses-dengue",
+  "depends_on_image": false
+ },
+ "enare-2027-q006": {
+  "subject_id": "ps-epidemiologia-vigilancia-em-saude",
+  "depends_on_image": false
+ },
+ "enare-2027-q007": {
+  "subject_id": "cm-psiquiatria-transtornos-do-humor-suicidio",
+  "depends_on_image": false
+ },
+ "enare-2027-q008": {
+  "subject_id": "cm-cardiologia-sindrome-coronariana-aguda",
+  "depends_on_image": false
+ },
+ "enare-2027-q009": {
+  "subject_id": "cm-pneumologia-asma-exacerbacao-da-asma-no-adulto-e-na-crianca",
+  "depends_on_image": false
+ },
+ "enare-2027-q010": {
+  "subject_id": "cc-principios-de-cirurgia-complicacoes-pos-operatorias-infeccao-de-sitio-cirurgico-e-antibioticoprofilaxia",
+  "depends_on_image": false
+ },
+ "enare-2027-q011": {
+  "subject_id": "go-obstetricia-sangramentos-da-2-metade-da-gestacao-descolamento-prematuro-de-placenta",
+  "depends_on_image": false
+ },
+ "enare-2027-q012": {
+  "subject_id": "ps-atencao-primaria-atencao-primaria-a-saude-e-estrategia-saude-da-familia",
+  "depends_on_image": false
+ },
+ "enare-2027-q013": {
+  "subject_id": "ps-atencao-primaria-atencao-primaria-a-saude-e-estrategia-saude-da-familia",
+  "depends_on_image": false
+ },
+ "enare-2027-q014": {
+  "subject_id": "cm-psiquiatria-transtornos-alimentares",
+  "depends_on_image": false
+ },
+ "enare-2027-q015": {
+  "subject_id": "cm-infectologia-infeccoes-transmitidas-por-artropodes-doenca-de-chagas",
+  "depends_on_image": false
+ },
+ "enare-2027-q016": {
+  "subject_id": "ped-infectologia-doencas-exantematicas-exantema-subito",
+  "depends_on_image": false
+ },
+ "enare-2027-q017": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-colecistite",
+  "depends_on_image": false
+ },
+ "enare-2027-q018": {
+  "subject_id": "go-obstetricia-sangramentos-da-1-metade-da-gestacao-gestacao-ectopica",
+  "depends_on_image": false
+ },
+ "enare-2027-q019": {
+  "subject_id": "ps-atencao-primaria-promocao-da-saude",
+  "depends_on_image": false
+ },
+ "enare-2027-q020": {
+  "subject_id": "ps-atencao-primaria-saude-do-trabalhador",
+  "depends_on_image": false
+ },
+ "enare-2027-q021": {
+  "subject_id": "cm-psiquiatria-psicopatologia",
+  "depends_on_image": false
+ },
+ "enare-2027-q022": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-cetoacidose-diabetica-e-estado-hiperglicemico-hiperosmolar",
+  "depends_on_image": false
+ },
+ "enare-2027-q023": {
+  "subject_id": "ped-puericultura-deficiencia-e-reposicao-de-vitaminas-ferro",
+  "depends_on_image": false
+ },
+ "enare-2027-q024": {
+  "subject_id": "cc-principios-de-cirurgia-complicacoes-pos-operatorias",
+  "depends_on_image": false
+ },
+ "enare-2027-q025": {
+  "subject_id": "go-ginecologia-doenca-inflamatoria-pelvica",
+  "depends_on_image": false
+ },
+ "enare-2027-q026": {
+  "subject_id": "cm-infectologia-hiv-e-aids-hiv-pep-e-prep",
+  "depends_on_image": false
+ },
+ "enare-2027-q027": {
+  "subject_id": "ps-epidemiologia-testes-diagnosticos",
+  "depends_on_image": false
+ },
+ "enare-2027-q028": {
+  "subject_id": "cm-psiquiatria-transtornos-de-personalidade",
+  "depends_on_image": false
+ },
+ "enare-2027-q029": {
+  "subject_id": "cm-cardiologia-disturbios-do-ritmo-fibrilacao-atrial",
+  "depends_on_image": true
+ },
+ "enare-2027-q030": {
+  "subject_id": "ped-cardiologia",
+  "depends_on_image": false
+ },
+ "enare-2027-q031": {
+  "subject_id": "cc-anestesiologia-anestesia-local",
+  "depends_on_image": false
+ },
+ "enare-2027-q032": {
+  "subject_id": "go-obstetricia-diabetes-mellitus-gestacional",
+  "depends_on_image": false
+ },
+ "enare-2027-q033": {
+  "subject_id": "cm-cardiologia-dislipidemia",
+  "depends_on_image": false
+ },
+ "enare-2027-q034": {
+  "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+  "depends_on_image": false
+ },
+ "enare-2027-q035": {
+  "subject_id": "ps-atencao-primaria-saude-mental-na-atencao-primaria",
+  "depends_on_image": false
+ },
+ "enare-2027-q036": {
+  "subject_id": "cm-hematologia-hemoglobinopatias-doenca-falciforme",
+  "depends_on_image": false
+ },
+ "enare-2027-q037": {
+  "subject_id": "cc-trauma-queimaduras",
+  "depends_on_image": false
+ },
+ "enare-2027-q038": {
+  "subject_id": "cc-trauma-trauma-toracico",
+  "depends_on_image": false
+ },
+ "enare-2027-q039": {
+  "subject_id": "go-obstetricia-infeccoes-na-gestacao-hiv-na-gestacao",
+  "depends_on_image": false
+ },
+ "enare-2027-q040": {
+  "subject_id": "cm-cardiologia-sindrome-coronariana-aguda",
+  "depends_on_image": false
+ },
+ "enare-2027-q041": {
+  "subject_id": "cm-alergia-e-imunologia-anafilaxia",
+  "depends_on_image": false
+ },
+ "enare-2027-q042": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-bronquiolite",
+  "depends_on_image": false
+ },
+ "enare-2027-q043": {
+  "subject_id": "cc-ortopedia-coluna-vertebral-lombalgia",
+  "depends_on_image": false
+ },
+ "enare-2027-q044": {
+  "subject_id": "go-obstetricia-infeccoes-na-gestacao-toxoplasmose-na-gestacao",
+  "depends_on_image": false
+ },
+ "enare-2027-q045": {
+  "subject_id": "ped-puericultura-vacinacao-triplice-viral-e-tetra-viral",
+  "depends_on_image": false
+ },
+ "enare-2027-q046": {
+  "subject_id": "cm-cardiologia-sindrome-coronariana-aguda",
+  "depends_on_image": false
+ },
+ "enare-2027-q047": {
+  "subject_id": "cm-psiquiatria-transtornos-alimentares",
+  "depends_on_image": false
+ },
+ "enare-2027-q048": {
+  "subject_id": "cc-trauma-trauma-de-extremidades",
+  "depends_on_image": false
+ },
+ "enare-2027-q049": {
+  "subject_id": "go-obstetricia-puerperio-planejamento-familiar",
+  "depends_on_image": false
+ },
+ "enare-2027-q050": {
+  "subject_id": "ps-atencao-primaria-rastreamento-e-niveis-de-prevencao",
+  "depends_on_image": false
+ },
+ "enare-2027-q051": {
+  "subject_id": "cm-exposicoes-ambientais-intoxicacoes-exogenas-sindrome-colinergica-intoxicacao-por-carbamatos-e-organofosforados",
+  "depends_on_image": false
+ },
+ "enare-2027-q052": {
+  "subject_id": "cm-dermatologia-dermatoses-infecciosas-dermatoses-bacterianas",
+  "depends_on_image": false
+ },
+ "enare-2027-q053": {
+  "subject_id": "cc-cirurgia-pediatrica-malformacoes-gastrointestinais-atresia-de-esofago",
+  "depends_on_image": true
+ },
+ "enare-2027-q054": {
+  "subject_id": "go-obstetricia-trabalho-de-parto-prematuro",
+  "depends_on_image": false
+ },
+ "enare-2027-q055": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-complicacoes-cronicas-do-dm",
+  "depends_on_image": false
+ },
+ "enare-2027-q056": {
+  "subject_id": "ps-epidemiologia-desenhos-de-estudo",
+  "depends_on_image": false
+ },
+ "enare-2027-q057": {
+  "subject_id": "ps-atencao-primaria-saude-mental-na-atencao-primaria",
+  "depends_on_image": false
+ },
+ "enare-2027-q058": {
+  "subject_id": "cm-hepatologia-insuficiencia-hepatica-complicacoes-peritonite-bacteriana-espontanea",
+  "depends_on_image": false
+ },
+ "enare-2027-q059": {
+  "subject_id": "ped-oncologia-neoplasias-pediatricas",
+  "depends_on_image": false
+ },
+ "enare-2027-q060": {
+  "subject_id": "cc-trauma-trauma-na-crianca",
+  "depends_on_image": false
+ },
+ "enare-2027-q061": {
+  "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-hpv-rastreio-do-cancer-de-colo",
+  "depends_on_image": false
+ },
+ "enare-2027-q062": {
+  "subject_id": "ps-sus-financiamento-do-sus",
+  "depends_on_image": false
+ },
+ "enare-2027-q063": {
+  "subject_id": "ps-epidemiologia-testes-diagnosticos",
+  "depends_on_image": false
+ },
+ "enare-2027-q064": {
+  "subject_id": "ps-atencao-primaria-saude-mental-na-atencao-primaria",
+  "depends_on_image": false
+ },
+ "enare-2027-q065": {
+  "subject_id": "cm-dermatologia-dermatoses-infecciosas-dermatoses-fungicas",
+  "depends_on_image": false
+ },
+ "enare-2027-q066": {
+  "subject_id": "ped-neurologia-convulsao-febril",
+  "depends_on_image": false
+ },
+ "enare-2027-q067": {
+  "subject_id": "cc-trauma-trauma-abdominal-e-pelvico-trauma-pelvico",
+  "depends_on_image": true
+ },
+ "enare-2027-q068": {
+  "subject_id": "cm-endocrinologia-paratireoide-e-metabolismo-osseo-osteoporose",
+  "depends_on_image": false
+ },
+ "enare-2027-q069": {
+  "subject_id": "ps-atencao-primaria-clinica-na-atencao-primaria",
+  "depends_on_image": false
+ },
+ "enare-2027-q070": {
+  "subject_id": "ps-atencao-primaria-abordagem-familiar-e-comunitaria",
+  "depends_on_image": false
+ },
+ "enare-2027-q071": {
+  "subject_id": "cm-psiquiatria-transtorno-por-abuso-de-substancias-cocaina-e-crack",
+  "depends_on_image": false
+ },
+ "enare-2027-q072": {
+  "subject_id": "cm-infectologia-infeccoes-de-vias-aereas-superiores-mononucleose-epstein-barr",
+  "depends_on_image": false
+ },
+ "enare-2027-q073": {
+  "subject_id": "ped-puericultura-vacinacao-vacinacao-em-imunodeprimidos",
+  "depends_on_image": false
+ },
+ "enare-2027-q074": {
+  "subject_id": "cc-urologia-neoplasias-urologicas-cancer-de-prostata",
+  "depends_on_image": false
+ },
+ "enare-2027-q075": {
+  "subject_id": "go-ginecologia-patologias-anexiais-cistos-ovarianos-funcionais",
+  "depends_on_image": false
+ },
+ "enare-2027-q076": {
+  "subject_id": "ped-neurologia-transtornos-da-infancia-transtorno-do-deficit-de-atencao-e-hiperatividade-tdah",
+  "depends_on_image": false
+ },
+ "enare-2027-q077": {
+  "subject_id": "ps-epidemiologia-vigilancia-em-saude",
+  "depends_on_image": false
+ },
+ "enare-2027-q078": {
+  "subject_id": "cm-nefrologia-disturbios-hidroeletroliticos-disturbios-do-sodio-hiponatremia",
+  "depends_on_image": false
+ },
+ "enare-2027-q079": {
+  "subject_id": "cm-infectologia-tuberculose-tratamento-da-tuberculose",
+  "depends_on_image": false
+ },
+ "enare-2027-q080": {
+  "subject_id": "ps-epidemiologia-vigilancia-em-saude",
+  "depends_on_image": false
+ },
+ "enare-2027-q081": {
+  "subject_id": "cm-hepatologia-tumores-hepaticos-abscessos-hepaticos",
+  "depends_on_image": true
+ },
+ "enare-2027-q082": {
+  "subject_id": "go-obstetricia-doencas-intercorrentes-na-gestacao-anemias",
+  "depends_on_image": false
+ },
+ "enare-2027-q083": {
+  "subject_id": "cm-reumatologia-fibromialgia",
+  "depends_on_image": false
+ },
+ "enare-2027-q084": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-contracepcao",
+  "depends_on_image": false
+ },
+ "enare-2027-q085": {
+  "subject_id": "ps-atencao-primaria-saude-mental-na-atencao-primaria",
+  "depends_on_image": false
+ },
+ "enare-2027-q086": {
+  "subject_id": "cm-infectologia-parasitoses-esquistossomose",
+  "depends_on_image": false
+ },
+ "enare-2027-q087": {
+  "subject_id": "ps-medicina-legal-etica-e-bioetica-medica",
+  "depends_on_image": false
+ },
+ "enare-2027-q088": {
+  "subject_id": "ps-medicina-legal-documentos-medicos",
+  "depends_on_image": false
+ },
+ "enare-2027-q089": {
+  "subject_id": "go-ginecologia-afeccoes-da-vulva-neoplasias-da-vulva",
+  "depends_on_image": false
+ },
+ "enare-2027-q090": {
+  "subject_id": "cm-infectologia-pneumonia-pneumonia-adquirida-na-comunidade",
+  "depends_on_image": false
+ },
+ "enare-2027-q091": {
+  "subject_id": "ped-neurologia-transtornos-da-infancia-transtorno-do-espectro-autista-tea",
+  "depends_on_image": false
+ },
+ "enare-2027-q092": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-coqueluche",
+  "depends_on_image": false
+ },
+ "enare-2027-q093": {
+  "subject_id": "ps-medicina-legal-responsabilidade-civil-e-penal-do-medico",
+  "depends_on_image": false
+ },
+ "enare-2027-q094": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-amenorreia-primaria",
+  "depends_on_image": false
+ },
+ "enare-2027-q095": {
+  "subject_id": "cm-psiquiatria-transtorno-por-abuso-de-substancias-alcool",
+  "depends_on_image": false
+ },
+ "enare-2027-q096": {
+  "subject_id": "cm-endocrinologia-tireoide-hipertireoidismo",
+  "depends_on_image": false
+ },
+ "enare-2027-q097": {
+  "subject_id": "ped-oncologia-neoplasias-pediatricas",
+  "depends_on_image": false
+ },
+ "enare-2027-q098": {
+  "subject_id": "cc-cirurgia-pediatrica-hernias-na-infancia",
+  "depends_on_image": false
+ },
+ "enare-2027-q099": {
+  "subject_id": "go-obstetricia-pre-natal-aloimunizacao-rh",
+  "depends_on_image": false
+ },
+ "enare-2027-q100": {
+  "subject_id": "ps-epidemiologia-vigilancia-em-saude",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q001": {
+  "subject_id": "cm-cardiologia-doencas-do-pericardio-tamponamento-cardiaco",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q002": {
+  "subject_id": "ps-medicina-legal-etica-e-bioetica-medica",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q003": {
+  "subject_id": "cm-cardiologia-insuficiencia-cardiaca-insuficiencia-cardiaca-ambulatorial",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q004": {
+  "subject_id": "cm-hepatologia-hepatites-virais-hepatite-b",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q005": {
+  "subject_id": "cm-reumatologia-polimialgia-reumatica",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q006": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-dm-2-tratamento-sem-insulina",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q007": {
+  "subject_id": "cm-neurologia-cefaleias",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q008": {
+  "subject_id": "cm-hematologia-anemias-anemia-ferropriva-no-adulto-e-na-crianca",
+  "depends_on_image": true
+ },
+ "ses-pe-2023-q009": {
+  "subject_id": "cm-neurologia-coma",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q010": {
+  "subject_id": "cm-hematologia-reacoes-transfusionais",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q011": {
+  "subject_id": "cm-infectologia-arboviroses-chikungunya",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q012": {
+  "subject_id": "cm-gastroenterologia-esofagites",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q013": {
+  "subject_id": "cm-exposicoes-ambientais-intoxicacoes-exogenas-intoxicacao-por-paracetamol",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q014": {
+  "subject_id": "cm-alergia-e-imunologia-angioedema",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q015": {
+  "subject_id": "cm-pneumologia-tabagismo",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q016": {
+  "subject_id": "cm-endocrinologia-tireoide-hipertireoidismo",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q017": {
+  "subject_id": "cm-infectologia-sindromes-febris-leptospirose",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q018": {
+  "subject_id": "cm-nefrologia-glomerulopatias-nefrite-lupica",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q019": {
+  "subject_id": "cm-pneumologia-semiologia-respiratoria",
+  "depends_on_image": true
+ },
+ "ses-pe-2023-q020": {
+  "subject_id": "go-obstetricia-infeccoes-na-gestacao-infeccao-do-trato-urinario",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q021": {
+  "subject_id": "cc-principios-de-cirurgia-nutricao-perioperatoria",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q022": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-estomago-cancer-de-estomago",
+  "depends_on_image": true
+ },
+ "ses-pe-2023-q023": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-coledocolitiase",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q024": {
+  "subject_id": "cc-trauma-trauma-cervical",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q025": {
+  "subject_id": "cc-cirurgia-geral-hernias-outras-hernias",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q026": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-esofago-cancer-de-esofago",
+  "depends_on_image": true
+ },
+ "ses-pe-2023-q027": {
+  "subject_id": "cc-cirurgia-geral-hernias-hernias-inguinocrurais",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q028": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-pancreatite-aguda",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q029": {
+  "subject_id": "cc-principios-de-cirurgia-hemoterapia-perioperatoria",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q030": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares",
+  "depends_on_image": true
+ },
+ "ses-pe-2023-q031": {
+  "subject_id": "cc-coloproctologia-doencas-anorificiais-benignas-fissura-anal",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q032": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-colon-cancer-colorretal",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q033": {
+  "subject_id": "ps-epidemiologia-desenhos-de-estudo",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q034": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-cirurgia-bariatrica",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q035": {
+  "subject_id": "cc-urologia-urgencias-urologicas-gangrena-de-fournier",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q036": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-megaesofago-megacolon-chagasico",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q037": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-colecistite",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q038": {
+  "subject_id": "cc-trauma-trauma-cervical",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q039": {
+  "subject_id": "cc-principios-de-cirurgia-complicacoes-pos-operatorias-sindrome-compartimental-abdominal",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q040": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-apendicite",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q041": {
+  "subject_id": "go-obstetricia-o-parto-estatica-fetal",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q042": {
+  "subject_id": "go-obstetricia-pre-natal-diagnostico-datacao-da-gestacao",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q043": {
+  "subject_id": "go-obstetricia-doenca-hipertensiva-especifica-da-gravidez-dheg-hipertensao-gestacional",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q044": {
+  "subject_id": "go-obstetricia-sangramentos-da-1-metade-da-gestacao-abortamento",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q045": {
+  "subject_id": "go-obstetricia-diabetes-mellitus-gestacional",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q046": {
+  "subject_id": "go-obstetricia-doenca-hipertensiva-especifica-da-gravidez-dheg-pre-eclampsia",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q047": {
+  "subject_id": "go-obstetricia-trabalho-de-parto-prematuro",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q048": {
+  "subject_id": "go-obstetricia-infeccoes-na-gestacao-sifilis-na-gestacao",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q049": {
+  "subject_id": "go-obstetricia-o-parto-distocias",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q050": {
+  "subject_id": "go-obstetricia-o-parto-assistencia-ao-trabalho-de-parto",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q051": {
+  "subject_id": "go-obstetricia-sangramentos-da-1-metade-da-gestacao-doenca-neoplasia-trofoblastica-gestacional",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q052": {
+  "subject_id": "go-ginecologia-uroginecologia-prolapso-de-orgaos-pelvicos",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q053": {
+  "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-cancer-de-colo-de-utero-tratamento",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q054": {
+  "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-citologia-cervicovaginal",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q055": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-amenorreia-secundaria",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q056": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-contracepcao",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q057": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-sindrome-dos-ovarios-policisticos",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q058": {
+  "subject_id": "cm-infectologia-ulceras-genitais-diagnostico-diferencial-das-ulceras-genitais",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q059": {
+  "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-citologia-cervicovaginal",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q060": {
+  "subject_id": "go-ginecologia-mastologia-cancer-de-mama",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q061": {
+  "subject_id": "ped-neonatologia-desconforto-respiratorio-do-rn-sindrome-do-desconforto-respiratorio-do-rn",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q062": {
+  "subject_id": "ped-neonatologia-ictericia-neonatal",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q063": {
+  "subject_id": "ped-neonatologia-infeccoes-congenitas-sifilis-congenita",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q064": {
+  "subject_id": "ped-neonatologia-disturbios-metabolicos-hiperplasia-adrenal-congenita",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q065": {
+  "subject_id": "ped-puericultura-aleitamento-materno",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q066": {
+  "subject_id": "cc-cirurgia-pediatrica-abdome-agudo-pediatrico-estenose-hipertrofica-do-piloro",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q067": {
+  "subject_id": "ped-puericultura-avaliacao-pondero-estatural",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q068": {
+  "subject_id": "ped-puericultura-alimentacao-complementar",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q069": {
+  "subject_id": "ped-puericultura-vacinacao-vacina-da-covid-19",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q070": {
+  "subject_id": "ped-puericultura-vacinacao-vacinas-da-poliomielite",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q071": {
+  "subject_id": "ped-neurologia-brue",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q072": {
+  "subject_id": "ped-alergia-e-imunologia-alergia-alimentar",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q073": {
+  "subject_id": "cm-infectologia-parasitoses-ascaridiase",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q074": {
+  "subject_id": "ped-pediatria-geral",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q075": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-bronquiolite",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q076": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-pneumonia-na-pediatria",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q077": {
+  "subject_id": "cm-pneumologia-asma-exacerbacao-da-asma-no-adulto-e-na-crianca",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q078": {
+  "subject_id": "cm-infectologia-infeccoes-transmitidas-por-artropodes-leishmaniose",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q079": {
+  "subject_id": "ped-hematologia-sindrome-hemolitico-uremica",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q080": {
+  "subject_id": "ped-cardiologia-suporte-avancado-de-vida-em-pediatria-pals",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q081": {
+  "subject_id": "ps-epidemiologia-vigilancia-em-saude",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q082": {
+  "subject_id": "ps-epidemiologia-testes-diagnosticos",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q083": {
+  "subject_id": "ps-epidemiologia-testes-diagnosticos",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q084": {
+  "subject_id": "ps-medicina-legal-etica-e-bioetica-medica",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q085": {
+  "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q086": {
+  "subject_id": "ps-sus-legislacao-do-sus",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q087": {
+  "subject_id": "ps-epidemiologia-imunizacao-e-calendario-vacinal",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q088": {
+  "subject_id": "ped-puericultura-vacinacao-vacinas-da-poliomielite",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q089": {
+  "subject_id": "ps-epidemiologia-imunizacao-e-calendario-vacinal",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q090": {
+  "subject_id": "ps-epidemiologia-doencas-de-notificacao-compulsoria",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q091": {
+  "subject_id": "ps-epidemiologia-testes-diagnosticos",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q092": {
+  "subject_id": "cm-infectologia-infeccoes-transmitidas-por-artropodes-leishmaniose",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q093": {
+  "subject_id": "ps-epidemiologia-desenhos-de-estudo",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q094": {
+  "subject_id": "ps-atencao-primaria-atencao-primaria-a-saude-e-estrategia-saude-da-familia",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q095": {
+  "subject_id": "ps-epidemiologia-indicadores-de-saude",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q096": {
+  "subject_id": "ps-epidemiologia-doencas-de-notificacao-compulsoria",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q097": {
+  "subject_id": "ps-sus-politicas-e-programas-de-saude",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q098": {
+  "subject_id": "ps-sus-politicas-e-programas-de-saude",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q099": {
+  "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+  "depends_on_image": false
+ },
+ "ses-pe-2023-q100": {
+  "subject_id": "ps-atencao-primaria-abordagem-familiar-e-comunitaria",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q001": {
+  "subject_id": "cm-endocrinologia-paratireoide-e-metabolismo-osseo-osteoporose",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q002": {
+  "subject_id": "cm-hepatologia-tumores-hepaticos-carcinoma-hepatocelular",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q003": {
+  "subject_id": "cm-nefrologia-glomerulopatias-glomerulonefrite-pos-estreptococica",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q004": {
+  "subject_id": "cm-cardiologia-valvopatias-doencas-valvares",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q005": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-dm-2-tratamento-sem-insulina",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q006": {
+  "subject_id": "cm-infectologia-infeccoes-nosocomiais-infeccao-de-corrente-sanguinea-associada-a-cateter",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q007": {
+  "subject_id": "cm-psiquiatria-transtornos-do-humor-transtornos-depressivos",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q008": {
+  "subject_id": "cm-infectologia-sindromes-febris-infeccao-pelo-cmv",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q009": {
+  "subject_id": "cm-gastroenterologia-doenca-inflamatoria-intestinal",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q010": {
+  "subject_id": "cm-infectologia-arboviroses-chikungunya",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q011": {
+  "subject_id": "cm-geriatria-cuidados-paliativos",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q012": {
+  "subject_id": "ps-atencao-primaria-rastreamento-e-niveis-de-prevencao",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q013": {
+  "subject_id": "cm-reumatologia-lupus-eritematoso-sistemico",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q014": {
+  "subject_id": "cm-pneumologia-tosse-subaguda-e-cronica",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q015": {
+  "subject_id": "cm-neurologia-doencas-neuromusculares-doencas-da-juncao-neuromuscular",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q016": {
+  "subject_id": "cm-infectologia-infeccoes-fungicas-candidiase",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q017": {
+  "subject_id": "ps-medicina-legal-documentos-medicos",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q018": {
+  "subject_id": "go-obstetricia-doencas-intercorrentes-na-gestacao-colestase-intra-hepatica-da-gestacao",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q019": {
+  "subject_id": "cm-endocrinologia-paratireoide-e-metabolismo-osseo-disturbios-da-vitamina-d",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q020": {
+  "subject_id": "cm-pneumologia-hipoxemia",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q021": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-colecistectomia",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q022": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q023": {
+  "subject_id": "cc-cirurgia-geral-hernias-hernias-inguinocrurais",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q024": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-pancreatite-aguda",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q025": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-estomago-cancer-de-estomago",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q026": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-obstrutivo",
+  "depends_on_image": true
+ },
+ "ses-pe-2024-q027": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-perfurativo",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q028": {
+  "subject_id": "cc-principios-de-cirurgia-historia-da-cirurgia",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q029": {
+  "subject_id": "cc-principios-de-cirurgia-protocolo-de-cirurgia-segura",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q030": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-tumores-neuroendocrinos",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q031": {
+  "subject_id": "cc-cirurgia-geral-hernias-outras-hernias",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q032": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-hemorragia-digestiva-hemorragia-digestiva-alta",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q033": {
+  "subject_id": "cc-principios-de-cirurgia-cirurgia-minimamente-invasiva",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q034": {
+  "subject_id": "cc-principios-de-cirurgia-nutricao-perioperatoria",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q035": {
+  "subject_id": "ps-epidemiologia-testes-diagnosticos",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q036": {
+  "subject_id": "cc-trauma-avaliacao-inicial-avaliacao-primaria-e-secundaria",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q037": {
+  "subject_id": "cc-trauma-trauma-abdominal-e-pelvico-trauma-diafragmatico",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q038": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-esofago-cancer-de-esofago",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q039": {
+  "subject_id": "cm-hepatologia-tumores-hepaticos-tumores-hepaticos-benignos",
+  "depends_on_image": true
+ },
+ "ses-pe-2024-q040": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-coledocolitiase",
+  "depends_on_image": true
+ },
+ "ses-pe-2024-q041": {
+  "subject_id": "go-obstetricia-o-parto-estatica-fetal",
+  "depends_on_image": true
+ },
+ "ses-pe-2024-q042": {
+  "subject_id": "go-obstetricia-sangramentos-da-1-metade-da-gestacao-gestacao-ectopica",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q043": {
+  "subject_id": "go-obstetricia-rotura-prematura-de-membranas-ovulares",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q044": {
+  "subject_id": "go-obstetricia-rotura-prematura-de-membranas-ovulares",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q045": {
+  "subject_id": "go-obstetricia-pre-natal-diagnostico-datacao-da-gestacao",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q046": {
+  "subject_id": "go-obstetricia-sangramentos-da-1-metade-da-gestacao-abortamento",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q047": {
+  "subject_id": "go-obstetricia-pre-natal-aloimunizacao-rh",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q048": {
+  "subject_id": "go-obstetricia-infeccoes-na-gestacao-toxoplasmose-na-gestacao",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q049": {
+  "subject_id": "go-obstetricia-vitalidade-fetal-e-restricao-de-crescimento-intrauterino-restricao-de-crescimento-intrauterino",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q050": {
+  "subject_id": "go-obstetricia-trabalho-de-parto-prematuro",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q051": {
+  "subject_id": "go-ginecologia-uroginecologia-prolapso-de-orgaos-pelvicos",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q052": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-insuficiencia-ovariana-prematura",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q053": {
+  "subject_id": "go-ginecologia-malformacoes-do-trato-genital-feminino",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q054": {
+  "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-citologia-cervicovaginal",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q055": {
+  "subject_id": "cm-infectologia-ulceras-genitais-herpes-genital",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q056": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-fisiologia-menstrual",
+  "depends_on_image": true
+ },
+ "ses-pe-2024-q057": {
+  "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-citologia-cervicovaginal",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q058": {
+  "subject_id": "go-ginecologia-mastologia-lesoes-benignas-da-mama",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q059": {
+  "subject_id": "go-ginecologia-malformacoes-do-trato-genital-feminino",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q060": {
+  "subject_id": "go-ginecologia-sangramento-uterino-anormal-leiomiomas",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q061": {
+  "subject_id": "ped-neurologia-transtornos-da-infancia-transtorno-do-espectro-autista-tea",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q062": {
+  "subject_id": "ped-puericultura-vacinacao-vacina-da-dengue",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q063": {
+  "subject_id": "ped-puericultura-aleitamento-materno",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q064": {
+  "subject_id": "ped-puericultura-alimentacao-complementar",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q065": {
+  "subject_id": "cm-infectologia-sindromes-febris-febre-maculosa",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q066": {
+  "subject_id": "ped-gastroenterologia-diarreia-aguda",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q067": {
+  "subject_id": "ped-gastroenterologia-doenca-celiaca",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q068": {
+  "subject_id": "ped-reumatologia-doenca-de-kawasaki",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q069": {
+  "subject_id": "ped-infectologia-infeccoes-de-vias-aereas-superiores",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q070": {
+  "subject_id": "cm-infectologia-infeccoes-transmitidas-por-artropodes-leishmaniose",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q071": {
+  "subject_id": "ped-puericultura-deficiencia-e-reposicao-de-vitaminas-ferro",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q072": {
+  "subject_id": "ped-cardiologia-suporte-avancado-de-vida-em-pediatria-pals",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q073": {
+  "subject_id": "ped-neonatologia-infeccoes-congenitas-sifilis-congenita",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q074": {
+  "subject_id": "ped-puericultura-obesidade-infantil",
+  "depends_on_image": true
+ },
+ "ses-pe-2024-q075": {
+  "subject_id": "ped-infectologia-sepse-pediatrica",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q076": {
+  "subject_id": "ped-gastroenterologia-diarreia-aguda",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q077": {
+  "subject_id": "ped-neonatologia-ictericia-neonatal",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q078": {
+  "subject_id": "ped-neonatologia-desconforto-respiratorio-do-rn",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q079": {
+  "subject_id": "ped-neonatologia-infeccoes-congenitas-citomegalovirus-congenito",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q080": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-pneumonia-na-pediatria",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q081": {
+  "subject_id": "ps-atencao-primaria-atencao-primaria-a-saude-e-estrategia-saude-da-familia",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q082": {
+  "subject_id": "cm-exposicoes-ambientais-acidentes-com-animais-peconhentos-acidentes-ofidicos",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q083": {
+  "subject_id": "cm-exposicoes-ambientais-acidentes-com-animais-peconhentos-acidentes-ofidicos",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q084": {
+  "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q085": {
+  "subject_id": "go-obstetricia-puerperio-planejamento-familiar",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q086": {
+  "subject_id": "cm-infectologia-tuberculose-tuberculose-miliar-e-extrapulmonar",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q087": {
+  "subject_id": "ps-epidemiologia-desenhos-de-estudo",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q088": {
+  "subject_id": "go-obstetricia-mortalidade-materna",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q089": {
+  "subject_id": "cm-infectologia-tuberculose-infeccao-latente-por-tuberculose-iltb",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q090": {
+  "subject_id": "ps-medicina-legal-documentos-medicos",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q091": {
+  "subject_id": "ps-medicina-legal-documentos-medicos",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q092": {
+  "subject_id": "ps-atencao-primaria-saude-mental-na-atencao-primaria",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q093": {
+  "subject_id": "ps-atencao-primaria-promocao-da-saude",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q094": {
+  "subject_id": "ps-epidemiologia-epidemiologia-clinica",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q095": {
+  "subject_id": "ps-sus-politicas-e-programas-de-saude",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q096": {
+  "subject_id": "ps",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q097": {
+  "subject_id": "ps-atencao-primaria-rastreamento-e-niveis-de-prevencao",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q098": {
+  "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q099": {
+  "subject_id": "ps-medicina-legal-etica-e-bioetica-medica",
+  "depends_on_image": false
+ },
+ "ses-pe-2024-q100": {
+  "subject_id": "cm-infectologia-infeccoes-fungicas-esporotricose",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q001": {
+  "subject_id": "cm-hematologia-anemias-anemia-ferropriva-no-adulto-e-na-crianca",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q002": {
+  "subject_id": "cc-cabeca-e-pescoco-tireoide-nodulos-tireoidianos",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q003": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-dm-2-tratamento-sem-insulina",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q004": {
+  "subject_id": "cm-pneumologia-derrame-pleural",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q005": {
+  "subject_id": "cm-reumatologia-lupus-eritematoso-sistemico",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q006": {
+  "subject_id": "cm-hematologia-trombose-venosa-profunda",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q007": {
+  "subject_id": "cm-hematologia-oncohematologia-emergencias-oncologicas",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q008": {
+  "subject_id": "cm-endocrinologia-paratireoide-e-metabolismo-osseo-disturbios-do-calcio",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q009": {
+  "subject_id": "cm-reumatologia-artropatias-artrite-reumatoide",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q010": {
+  "subject_id": "cm-cardiologia-hipertensao-arterial-sistemica-tratamento-has",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q011": {
+  "subject_id": "cm-cardiologia-insuficiencia-cardiaca-insuficiencia-cardiaca-ambulatorial",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q012": {
+  "subject_id": "cm-pneumologia-tromboembolismo-pulmonar",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q013": {
+  "subject_id": "cm-nefrologia-insuficiencia-renal-injuria-renal-aguda",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q014": {
+  "subject_id": "cm-infectologia-infeccao-do-trato-urinario",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q015": {
+  "subject_id": "cm-infectologia-tuberculose-tratamento-da-tuberculose",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q016": {
+  "subject_id": "cm-cardiologia-sindrome-coronariana-cronica",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q017": {
+  "subject_id": "cm-infectologia-infeccoes-do-sistema-nervoso-central-meningites-em-adultos",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q018": {
+  "subject_id": "cm-nefrologia-disturbios-hidroeletroliticos-disturbios-do-sodio-hiponatremia",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q019": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-esofago-doenca-do-refluxo-gastroesofagico",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q020": {
+  "subject_id": "cm-pneumologia-doenca-pulmonar-obstrutiva-cronica-dpoc-exacerbacoes",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q021": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-apendicite",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q022": {
+  "subject_id": "cc-principios-de-cirurgia-avaliacao-pre-operatoria",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q023": {
+  "subject_id": "cc-trauma-avaliacao-inicial-vias-aereas",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q024": {
+  "subject_id": "cc-trauma-trauma-vertebral-e-raquimedular",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q025": {
+  "subject_id": "cm-hepatologia-tumores-hepaticos-metastases-hepaticas",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q026": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-obstrutivo",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q027": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-cancer-de-vesicula-biliar",
+  "depends_on_image": true
+ },
+ "ses-pe-2025-q028": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-estomago",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q029": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-estomago-hernia-de-hiato",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q030": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-pancreas-cancer-de-pancreas-exocrino",
+  "depends_on_image": true
+ },
+ "ses-pe-2025-q031": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-sindrome-de-mirizzi",
+  "depends_on_image": true
+ },
+ "ses-pe-2025-q032": {
+  "subject_id": "cc-cirurgia-geral-hernias-hernias-inguinocrurais",
+  "depends_on_image": true
+ },
+ "ses-pe-2025-q033": {
+  "subject_id": "cc-cirurgia-geral-hernias-hernias-inguinocrurais",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q034": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-estomago",
+  "depends_on_image": true
+ },
+ "ses-pe-2025-q035": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-colon-cancer-colorretal",
+  "depends_on_image": true
+ },
+ "ses-pe-2025-q036": {
+  "subject_id": "cm-hepatologia-transplante-hepatico",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q037": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-colon-cancer-colorretal",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q038": {
+  "subject_id": "cc-trauma-avaliacao-inicial-avaliacao-primaria-e-secundaria",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q039": {
+  "subject_id": "cc-cirurgia-toracica-drenagem-toracica",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q040": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-colecistectomia",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q041": {
+  "subject_id": "go-obstetricia-pre-natal-diagnostico-datacao-da-gestacao",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q042": {
+  "subject_id": "go-obstetricia-pre-natal-diagnostico-datacao-da-gestacao",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q043": {
+  "subject_id": "go-obstetricia-puerperio-hemorragia-pos-parto",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q044": {
+  "subject_id": "go-obstetricia-pre-natal-malformacoes-fetais",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q045": {
+  "subject_id": "go-obstetricia-gestacao-multipla",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q046": {
+  "subject_id": "go-obstetricia-sangramentos-da-2-metade-da-gestacao-placenta-previa-e-acretismo-placentario",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q047": {
+  "subject_id": "go-obstetricia-diabetes-mellitus-gestacional",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q048": {
+  "subject_id": "go-obstetricia-pre-natal-ultrassonografia-obstetrica",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q049": {
+  "subject_id": "go-obstetricia-pre-natal-aloimunizacao-rh",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q050": {
+  "subject_id": "go-obstetricia-doenca-hipertensiva-especifica-da-gravidez-dheg-pre-eclampsia",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q051": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-sindrome-dos-ovarios-policisticos",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q052": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-amenorreia-secundaria",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q053": {
+  "subject_id": "go-ginecologia-vulvovaginites-abordagem-do-corrimento-vaginal",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q054": {
+  "subject_id": "go-ginecologia-hiperplasia-cancer-de-endometrio",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q055": {
+  "subject_id": "go-ginecologia-vulvovaginites-candidiase-vulvovaginal",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q056": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-infertilidade",
+  "depends_on_image": true
+ },
+ "ses-pe-2025-q057": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-infertilidade",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q058": {
+  "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-colposcopia-cervical",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q059": {
+  "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-cancer-de-colo-uterino",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q060": {
+  "subject_id": "go-ginecologia-hiperplasia-cancer-de-endometrio",
+  "depends_on_image": true
+ },
+ "ses-pe-2025-q061": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-pneumonia-na-pediatria",
+  "depends_on_image": true
+ },
+ "ses-pe-2025-q062": {
+  "subject_id": "ped-hematologia-sindrome-hemolitico-uremica",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q063": {
+  "subject_id": "ped-puericultura-alimentacao-complementar",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q064": {
+  "subject_id": "ped-cardiologia-suporte-avancado-de-vida-em-pediatria-pals",
+  "depends_on_image": true
+ },
+ "ses-pe-2025-q065": {
+  "subject_id": "ped-puericultura-vacinacao-vacinas-da-poliomielite",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q066": {
+  "subject_id": "cm-infectologia-arboviroses-febre-oropouche",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q067": {
+  "subject_id": "ped-gastroenterologia-diarreia-aguda",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q068": {
+  "subject_id": "ped-puericultura-aleitamento-materno",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q069": {
+  "subject_id": "ped-gastroenterologia-constipacao",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q070": {
+  "subject_id": "ped-infectologia-doencas-exantematicas",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q071": {
+  "subject_id": "ped-neonatologia-cuidados-pos-natais-testes-de-triagem-neonatal",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q072": {
+  "subject_id": "ped-puericultura-avaliacao-do-dnpm",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q073": {
+  "subject_id": "cm-hematologia-disturbios-da-hemostasia-purpura-trombocitopenica-imune-pti",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q074": {
+  "subject_id": "cc-cirurgia-pediatrica-abdome-agudo-pediatrico-estenose-hipertrofica-do-piloro",
+  "depends_on_image": true
+ },
+ "ses-pe-2025-q075": {
+  "subject_id": "ped-neurologia-transtornos-da-infancia-transtorno-do-deficit-de-atencao-e-hiperatividade-tdah",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q076": {
+  "subject_id": "cm-nefrologia-glomerulopatias-glomerulonefrite-pos-estreptococica",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q077": {
+  "subject_id": "cm-infectologia-tuberculose-infeccao-latente-por-tuberculose-iltb",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q078": {
+  "subject_id": "ped-neonatologia-infeccoes-congenitas",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q079": {
+  "subject_id": "ped-reumatologia-febre-reumatica",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q080": {
+  "subject_id": "ped-neurologia-epilepsia-crises-epilepticas-na-crianca",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q081": {
+  "subject_id": "ps-sus-politicas-e-programas-de-saude",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q082": {
+  "subject_id": "ps-sus-legislacao-do-sus",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q083": {
+  "subject_id": "cm-exposicoes-ambientais-acidentes-com-animais-peconhentos-acidente-escorpionico",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q084": {
+  "subject_id": "ps-atencao-primaria-rastreamento-e-niveis-de-prevencao",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q085": {
+  "subject_id": "ps-epidemiologia-doencas-de-notificacao-compulsoria",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q086": {
+  "subject_id": "ps-atencao-primaria-metodo-clinico-centrado-na-pessoa",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q087": {
+  "subject_id": "cm-infectologia-infeccoes-do-sistema-nervoso-central-raiva-humana",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q088": {
+  "subject_id": "ps-epidemiologia-testes-diagnosticos",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q089": {
+  "subject_id": "ps-atencao-primaria-atencao-primaria-a-saude-e-estrategia-saude-da-familia",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q090": {
+  "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q091": {
+  "subject_id": "ps-epidemiologia-desenhos-de-estudo",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q092": {
+  "subject_id": "ps-epidemiologia-epidemiologia-clinica",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q093": {
+  "subject_id": "ps-medicina-legal-documentos-medicos",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q094": {
+  "subject_id": "ps-epidemiologia-desenhos-de-estudo",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q095": {
+  "subject_id": "cm-infectologia-infeccoes-fungicas-criptococose",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q096": {
+  "subject_id": "ped-puericultura-vacinacao-vacina-do-hpv",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q097": {
+  "subject_id": "ps-medicina-legal-etica-e-bioetica-medica",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q098": {
+  "subject_id": "cm-infectologia-sindromes-febris-brucelose",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q099": {
+  "subject_id": "cm-exposicoes-ambientais-acidentes-com-animais-peconhentos-acidente-escorpionico",
+  "depends_on_image": false
+ },
+ "ses-pe-2025-q100": {
+  "subject_id": "ps-atencao-primaria-rastreamento-e-niveis-de-prevencao",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q001": {
+  "subject_id": "cm-nefrologia-insuficiencia-renal-doenca-renal-cronica",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q002": {
+  "subject_id": "cm-endocrinologia-obesidade-e-sindrome-metabolica",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q003": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-dm-2-tratamento-sem-insulina",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q004": {
+  "subject_id": "cm-hepatologia-insuficiencia-hepatica-complicacoes-hidrotorax-hepatico",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q005": {
+  "subject_id": "cm-reumatologia-lupus-eritematoso-sistemico",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q006": {
+  "subject_id": "cm-hematologia-trombose-venosa-profunda",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q007": {
+  "subject_id": "cm-endocrinologia-paratireoide-e-metabolismo-osseo-hiperparatireoidismo-primario",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q008": {
+  "subject_id": "cm-endocrinologia-tireoide-hipotireoidismo",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q009": {
+  "subject_id": "cm-reumatologia-artropatias-gota",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q010": {
+  "subject_id": "cm-cardiologia-hipertensao-arterial-sistemica-hipertensao-no-adulto",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q011": {
+  "subject_id": "cm-cardiologia-dislipidemia",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q012": {
+  "subject_id": "cm-pneumologia-tromboembolismo-pulmonar",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q013": {
+  "subject_id": "cm-nefrologia-rabdomiolise-e-mioglobinuria",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q014": {
+  "subject_id": "cm-geriatria-delirium",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q015": {
+  "subject_id": "cm-infectologia-sepse-e-choque-septico",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q016": {
+  "subject_id": "cm-pneumologia-ventilacao-mecanica",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q017": {
+  "subject_id": "cm-infectologia-sepse-e-choque-septico",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q018": {
+  "subject_id": "cm-neurologia-avc-hemorragia-subaracnoidea",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q019": {
+  "subject_id": "cm-nefrologia-disturbios-hidroeletroliticos-disturbios-do-potassio",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q020": {
+  "subject_id": "cm-pneumologia-doenca-pulmonar-obstrutiva-cronica-dpoc-diagnostico-e-tratamento",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q021": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-estomago-cancer-de-estomago",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q022": {
+  "subject_id": "cc-cirurgia-geral-hernias-outras-hernias",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q023": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-colelitiase-e-colecistolitiase",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q024": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-colelitiase-e-colecistolitiase",
+  "depends_on_image": true
+ },
+ "ses-pe-2026-q025": {
+  "subject_id": "cc-principios-de-cirurgia-remit",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q026": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-diverticulite",
+  "depends_on_image": true
+ },
+ "ses-pe-2026-q027": {
+  "subject_id": "cc-trauma-trauma-toracico",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q028": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-megaesofago-megacolon-chagasico",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q029": {
+  "subject_id": "cc-principios-de-cirurgia-complicacoes-pos-operatorias-infeccao-de-sitio-cirurgico-e-antibioticoprofilaxia",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q030": {
+  "subject_id": "cc-principios-de-cirurgia-avaliacao-pre-operatoria",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q031": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-pancreatite-aguda",
+  "depends_on_image": true
+ },
+ "ses-pe-2026-q032": {
+  "subject_id": "cm-hepatologia-tumores-hepaticos-carcinoma-hepatocelular",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q033": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-colon-cancer-colorretal",
+  "depends_on_image": true
+ },
+ "ses-pe-2026-q034": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-estomago",
+  "depends_on_image": true
+ },
+ "ses-pe-2026-q035": {
+  "subject_id": "cc-trauma-avaliacao-inicial-avaliacao-primaria-e-secundaria",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q036": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-coledocolitiase",
+  "depends_on_image": true
+ },
+ "ses-pe-2026-q037": {
+  "subject_id": "cc-principios-de-cirurgia-nutricao-perioperatoria",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q038": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-pancreas-neoplasias-cisticas-do-pancreas",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q039": {
+  "subject_id": "cm-hepatologia-tumores-hepaticos-tumores-hepaticos-benignos",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q040": {
+  "subject_id": "cc-coloproctologia-doencas-anorificiais-benignas-doenca-hemorroidaria",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q041": {
+  "subject_id": "go-obstetricia-o-parto-estatica-fetal",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q042": {
+  "subject_id": "go-obstetricia-pre-natal-diagnostico-datacao-da-gestacao",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q043": {
+  "subject_id": "go-obstetricia-trabalho-de-parto-prematuro",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q044": {
+  "subject_id": "go-obstetricia-vitalidade-fetal-e-restricao-de-crescimento-intrauterino-alteracoes-do-liquido-amniotico",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q045": {
+  "subject_id": "go-obstetricia-sangramentos-da-2-metade-da-gestacao-descolamento-prematuro-de-placenta",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q046": {
+  "subject_id": "go-obstetricia-doenca-hipertensiva-especifica-da-gravidez-dheg-pre-eclampsia",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q047": {
+  "subject_id": "go-obstetricia-rotura-prematura-de-membranas-ovulares",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q048": {
+  "subject_id": "go-obstetricia-trabalho-de-parto-prematuro",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q049": {
+  "subject_id": "go-obstetricia-vitalidade-fetal-e-restricao-de-crescimento-intrauterino-restricao-de-crescimento-intrauterino",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q050": {
+  "subject_id": "go-obstetricia-puerperio-transtornos-psiquiatricos-no-puerperio",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q051": {
+  "subject_id": "go-ginecologia-uroginecologia-prolapso-de-orgaos-pelvicos",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q052": {
+  "subject_id": "cm-infectologia-ulceras-genitais-diagnostico-diferencial-das-ulceras-genitais",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q053": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-fisiologia-menstrual",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q054": {
+  "subject_id": "go-ginecologia-sangramento-uterino-anormal-adenomiose",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q055": {
+  "subject_id": "go-ginecologia-uroginecologia-atrofia-urogenital",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q056": {
+  "subject_id": "go-obstetricia-puerperio-planejamento-familiar",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q057": {
+  "subject_id": "go-ginecologia-sangramento-uterino-anormal-dismenorreia",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q058": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-amenorreia-primaria",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q059": {
+  "subject_id": "go-ginecologia-mastologia-rastreio-do-cancer-de-mama",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q060": {
+  "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-citologia-cervicovaginal",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q061": {
+  "subject_id": "ped-neonatologia-desconforto-respiratorio-do-rn-sindrome-do-desconforto-respiratorio-do-rn",
+  "depends_on_image": true
+ },
+ "ses-pe-2026-q062": {
+  "subject_id": "ped-oncologia-neoplasias-pediatricas",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q063": {
+  "subject_id": "ped-neurologia-transtornos-da-infancia-transtorno-do-espectro-autista-tea",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q064": {
+  "subject_id": "ped-neurologia-sindromes-geneticas-sindrome-de-down",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q065": {
+  "subject_id": "ped-alergia-e-imunologia-alergia-alimentar",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q066": {
+  "subject_id": "cm-nefrologia-glomerulopatias-glomerulonefrite-pos-estreptococica",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q067": {
+  "subject_id": "ped-neonatologia-cuidados-pos-natais-testes-de-triagem-neonatal",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q068": {
+  "subject_id": "ped-puericultura-avaliacao-do-dnpm",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q069": {
+  "subject_id": "ped-puericultura-avaliacao-do-dnpm",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q070": {
+  "subject_id": "go-obstetricia-puerperio-amamentacao-e-complicacoes-mamarias",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q071": {
+  "subject_id": "cm-infectologia-tuberculose-tratamento-da-tuberculose",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q072": {
+  "subject_id": "ped-puericultura-avaliacao-pondero-estatural",
+  "depends_on_image": true
+ },
+ "ses-pe-2026-q073": {
+  "subject_id": "ped-neonatologia-cuidados-pos-natais-reanimacao-neonatal",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q074": {
+  "subject_id": "ped-neonatologia-sepse-neonatal",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q075": {
+  "subject_id": "cm-hematologia-anemias-hemoliticas-abordagem-diagnostica-da-anemia-hemolitica",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q076": {
+  "subject_id": "ped-infectologia-meningite-bacteriana-em-criancas",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q077": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-pneumonia-na-pediatria",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q078": {
+  "subject_id": "cm-gastroenterologia-esofagites",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q079": {
+  "subject_id": "ped-puericultura-vacinacao-pneumococica",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q080": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-bronquiolite",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q081": {
+  "subject_id": "ps-epidemiologia-imunizacao-e-calendario-vacinal",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q082": {
+  "subject_id": "ps-sus-redes-de-atencao-a-saude",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q083": {
+  "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q084": {
+  "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q085": {
+  "subject_id": "ps-epidemiologia-desenhos-de-estudo",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q086": {
+  "subject_id": "ps-sus-principios-e-diretrizes-do-sus",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q087": {
+  "subject_id": "ps-epidemiologia-vigilancia-em-saude",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q088": {
+  "subject_id": "ps-epidemiologia-testes-diagnosticos",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q089": {
+  "subject_id": "ps-sus-legislacao-do-sus",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q090": {
+  "subject_id": "ps-epidemiologia-desenhos-de-estudo",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q091": {
+  "subject_id": "ps-epidemiologia-epidemiologia-clinica",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q092": {
+  "subject_id": "ps-atencao-primaria-atencao-primaria-a-saude-e-estrategia-saude-da-familia",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q093": {
+  "subject_id": "ps-atencao-primaria-promocao-da-saude",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q094": {
+  "subject_id": "ps-sus-redes-de-atencao-a-saude",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q095": {
+  "subject_id": "ps-atencao-primaria-saude-do-trabalhador",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q096": {
+  "subject_id": "ps-epidemiologia-vigilancia-em-saude",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q097": {
+  "subject_id": "ps-medicina-legal-etica-e-bioetica-medica",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q098": {
+  "subject_id": "ps-atencao-primaria-saude-do-trabalhador",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q099": {
+  "subject_id": "ps-atencao-primaria-atencao-primaria-a-saude-e-estrategia-saude-da-familia",
+  "depends_on_image": false
+ },
+ "ses-pe-2026-q100": {
+  "subject_id": "ps-sus-financiamento-do-sus",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q001": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-diverticulite",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q002": {
+  "subject_id": "cc-principios-de-cirurgia-complicacoes-pos-operatorias-infeccao-de-sitio-cirurgico-e-antibioticoprofilaxia",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q003": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-perfurativo",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q004": {
+  "subject_id": "cc-coloproctologia-doencas-anorificiais-benignas-abscesso-e-fistula-anorretal",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q005": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-apendicite",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q006": {
+  "subject_id": "cc-principios-de-cirurgia-complicacoes-pos-operatorias-infeccao-de-sitio-cirurgico-e-antibioticoprofilaxia",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q007": {
+  "subject_id": "cc-principios-de-cirurgia-complicacoes-pos-operatorias-seroma-hematoma-deiscencia",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q008": {
+  "subject_id": "cc-principios-de-cirurgia-tecnica-operatoria-sondas-drenos-cateteres",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q009": {
+  "subject_id": "cc-trauma-trauma-toracico",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q010": {
+  "subject_id": "cc-trauma-traumatismo-cranioencefalico",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q011": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-estomago",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q012": {
+  "subject_id": "cc-cirurgia-pediatrica-malformacoes-intratoracicas-malformacoes-broncopulmonares",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q013": {
+  "subject_id": "cc-cabeca-e-pescoco-cancer-de-cabeca-e-pescoco",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q014": {
+  "subject_id": "cc-trauma-queimaduras",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q015": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-cirurgia-bariatrica",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q016": {
+  "subject_id": "cc-coloproctologia-doencas-anorificiais-benignas-doenca-hemorroidaria",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q017": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-pe-diabetico",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q018": {
+  "subject_id": "cc-trauma-trauma-urologico-trauma-renal",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q019": {
+  "subject_id": "cc-ortopedia-quadril",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q020": {
+  "subject_id": "cc-ortopedia-tumores-osseos",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q021": {
+  "subject_id": "go-ginecologia-mastologia-lesoes-benignas-da-mama",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q022": {
+  "subject_id": "cc-principios-de-cirurgia-tecnica-operatoria-fios-suturas",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q023": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-amenorreia-primaria",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q024": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-sindrome-dos-ovarios-policisticos",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q025": {
+  "subject_id": "go-ginecologia-hiperplasia-cancer-de-endometrio",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q026": {
+  "subject_id": "go-ginecologia-uroginecologia-prolapso-de-orgaos-pelvicos",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q027": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-fisiologia-menstrual",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q028": {
+  "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-citologia-cervicovaginal",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q029": {
+  "subject_id": "go-ginecologia-hiperplasia-cancer-de-endometrio",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q030": {
+  "subject_id": "cm-hematologia-disturbios-da-hemostasia-purpura-trombocitopenica-imune-pti",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q031": {
+  "subject_id": "go-obstetricia-puerperio-hemorragia-pos-parto",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q032": {
+  "subject_id": "go-obstetricia-doencas-intercorrentes-na-gestacao-cardiopatias",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q033": {
+  "subject_id": "go-obstetricia-gestacao-multipla",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q034": {
+  "subject_id": "go-obstetricia-pre-natal-rastreamento-de-cromossomopatias",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q035": {
+  "subject_id": "go-obstetricia-sangramentos-da-1-metade-da-gestacao-abortamento",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q036": {
+  "subject_id": "go-obstetricia-adaptacoes-queixas-da-gestacao",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q037": {
+  "subject_id": "go-obstetricia-vitalidade-fetal-e-restricao-de-crescimento-intrauterino-cardiotocografia",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q038": {
+  "subject_id": "go-obstetricia-trabalho-de-parto-prematuro",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q039": {
+  "subject_id": "go-obstetricia-o-parto-estatica-fetal",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q040": {
+  "subject_id": "go-obstetricia-o-parto-cesarea",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q041": {
+  "subject_id": "cm-pneumologia-apneia-obstrutiva-do-sono",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q042": {
+  "subject_id": "cm-geriatria-cuidados-paliativos",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q043": {
+  "subject_id": "cc-oftalmologia-trauma-ocular",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q044": {
+  "subject_id": "cm-infectologia-hanseniase",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q045": {
+  "subject_id": "cc-cirurgia-vascular-insuficiencia-venosa-cronica",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q046": {
+  "subject_id": "cm-pneumologia-tromboembolismo-pulmonar",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q047": {
+  "subject_id": "cm-cardiologia-doencas-do-pericardio-tamponamento-cardiaco",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q048": {
+  "subject_id": "cm-geriatria-delirium",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q049": {
+  "subject_id": "cm-exposicoes-ambientais-intoxicacoes-exogenas-sindrome-colinergica-intoxicacao-por-carbamatos-e-organofosforados",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q050": {
+  "subject_id": "cm-cardiologia-disturbios-do-ritmo-fibrilacao-atrial",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q051": {
+  "subject_id": "cm-cardiologia-disturbios-do-ritmo-bradiarritmias",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q052": {
+  "subject_id": "cm-cardiologia-hipertensao-arterial-sistemica-hipertensao-arterial-sistemica-secundaria",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q053": {
+  "subject_id": "cm-hematologia-anemias-hemoliticas-abordagem-diagnostica-da-anemia-hemolitica",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q054": {
+  "subject_id": "cm-cardiologia-insuficiencia-cardiaca-insuficiencia-cardiaca-descompensada",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q055": {
+  "subject_id": "cm-hematologia-oncohematologia-principios-da-oncologia",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q056": {
+  "subject_id": "cc-ortopedia-joelho",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q057": {
+  "subject_id": "cm-infectologia-infeccoes-do-sistema-nervoso-central-encefalite-herpetica",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q058": {
+  "subject_id": "cm-neurologia-mielopatias",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q059": {
+  "subject_id": "cm-psiquiatria-transtornos-do-humor-transtorno-afetivo-bipolar",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q060": {
+  "subject_id": "cm-neurologia-doencas-neuromusculares-doencas-da-juncao-neuromuscular",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q061": {
+  "subject_id": "cm-infectologia-hiv-e-aids-epidemiologia-do-hiv",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q062": {
+  "subject_id": "ps-epidemiologia-epidemiologia-clinica",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q063": {
+  "subject_id": "ps-sus-principios-e-diretrizes-do-sus",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q064": {
+  "subject_id": "ps-sus-financiamento-do-sus",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q065": {
+  "subject_id": "ps-epidemiologia-vigilancia-em-saude",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q066": {
+  "subject_id": "ps-sus-legislacao-do-sus",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q067": {
+  "subject_id": "cm-infectologia-infeccoes-respiratorias-variola-e-mpox",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q068": {
+  "subject_id": "ps-sus-legislacao-do-sus",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q069": {
+  "subject_id": "ps-sus-legislacao-do-sus",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q070": {
+  "subject_id": "ps-atencao-primaria-rastreamento-e-niveis-de-prevencao",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q071": {
+  "subject_id": "go-ginecologia-violencia-sexual",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q072": {
+  "subject_id": "ps-atencao-primaria-metodo-clinico-centrado-na-pessoa",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q073": {
+  "subject_id": "ps-atencao-primaria-rastreamento-e-niveis-de-prevencao",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q074": {
+  "subject_id": "ps-atencao-primaria-metodo-clinico-centrado-na-pessoa",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q075": {
+  "subject_id": "ps-atencao-primaria-rastreamento-e-niveis-de-prevencao",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q076": {
+  "subject_id": "ps-atencao-primaria-promocao-da-saude",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q077": {
+  "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q078": {
+  "subject_id": "ps-epidemiologia-epidemiologia-clinica",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q079": {
+  "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q080": {
+  "subject_id": "ps-sus-principios-e-diretrizes-do-sus",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q081": {
+  "subject_id": "ped-alergia-e-imunologia-anafilaxia",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q082": {
+  "subject_id": "ped-gastroenterologia-corpo-estranho-na-pediatria-ingestao",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q083": {
+  "subject_id": "ped-cardiologia-suporte-avancado-de-vida-em-pediatria-pals",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q084": {
+  "subject_id": "ped-puericultura-vacinacao-eventos-adversos-pos-vacinacao",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q085": {
+  "subject_id": "ped-pneumologia-fibrose-cistica",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q086": {
+  "subject_id": "cm-hematologia-oncohematologia-emergencias-oncologicas",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q087": {
+  "subject_id": "ped-nefrologia-sindrome-nefrotica-na-crianca",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q088": {
+  "subject_id": "ped-gastroenterologia-hemorragia-digestiva-na-crianca",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q089": {
+  "subject_id": "ped-neonatologia-cuidados-pos-natais-testes-de-triagem-neonatal",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q090": {
+  "subject_id": "ped-neonatologia-infeccoes-congenitas-toxoplasmose",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q091": {
+  "subject_id": "ped-neonatologia-cuidados-pos-natais-testes-de-triagem-neonatal",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q092": {
+  "subject_id": "ped-neonatologia-ictericia-neonatal",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q093": {
+  "subject_id": "ped-neurologia-convulsao-febril",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q094": {
+  "subject_id": "ped-puericultura-vacinacao-vacina-do-rotavirus",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q095": {
+  "subject_id": "ped-cardiologia-hipertensao-arterial-sistemica-na-crianca",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q096": {
+  "subject_id": "ped-puericultura-vacinacao-bcg",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q097": {
+  "subject_id": "ped-infectologia-infeccoes-de-vias-aereas-superiores-otite",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q098": {
+  "subject_id": "cm-dermatologia-dermatoses-infecciosas-dermatoses-bacterianas",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q099": {
+  "subject_id": "cm-hematologia-hemoglobinopatias-doenca-falciforme",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q100": {
+  "subject_id": "ped-neurologia-paralisia-cerebral",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q101": {
+  "subject_id": "cm-reumatologia-artropatias-osteoartrite",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q102": {
+  "subject_id": "cm-infectologia-sepse-e-choque-septico",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q103": {
+  "subject_id": "cm-pneumologia-tromboembolismo-pulmonar",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q104": {
+  "subject_id": "cm-pneumologia-ventilacao-mecanica",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q105": {
+  "subject_id": "go-ginecologia-doenca-inflamatoria-pelvica",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q106": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-infertilidade",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q107": {
+  "subject_id": "go-obstetricia-vitalidade-fetal-e-restricao-de-crescimento-intrauterino-restricao-de-crescimento-intrauterino",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q108": {
+  "subject_id": "go-obstetricia-o-parto-inducao-do-trabalho-de-parto",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q109": {
+  "subject_id": "ps-atencao-primaria-metodo-clinico-centrado-na-pessoa",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q110": {
+  "subject_id": "go-obstetricia-infeccoes-na-gestacao-sifilis-na-gestacao",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q111": {
+  "subject_id": "ps-epidemiologia-vigilancia-em-saude",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q112": {
+  "subject_id": "ps-epidemiologia-vigilancia-em-saude",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q113": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-cetoacidose-diabetica-e-estado-hiperglicemico-hiperosmolar",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q114": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-cetoacidose-diabetica-e-estado-hiperglicemico-hiperosmolar",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q115": {
+  "subject_id": "cm-pneumologia-asma-exacerbacao-da-asma-no-adulto-e-na-crianca",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q116": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-pneumonia-na-pediatria",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q117": {
+  "subject_id": "cc-principios-de-cirurgia-nutricao-perioperatoria",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q118": {
+  "subject_id": "cc-principios-de-cirurgia-avaliacao-pre-operatoria",
+  "depends_on_image": false
+ },
+ "usp-sp-2023-q119": {
+  "subject_id": "cc-trauma-fast",
+  "depends_on_image": true
+ },
+ "usp-sp-2023-q120": {
+  "subject_id": "cc-trauma-trauma-abdominal-e-pelvico-trauma-hepatico",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q001": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-bronquiolite",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q002": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-bronquiolite",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q003": {
+  "subject_id": "cm-pneumologia-asma-exacerbacao-da-asma-no-adulto-e-na-crianca",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q004": {
+  "subject_id": "cm-pneumologia-asma-asma-ambulatorial-no-adulto-e-na-crianca",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q005": {
+  "subject_id": "ped-pneumologia-aspiracao-corpo-estranho-de-vias-aereas",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q006": {
+  "subject_id": "ped-pediatria-geral-cuidados-paliativos-pediatricos",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q007": {
+  "subject_id": "cm-hematologia-anemias-anemia-fisiologica-da-infancia",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q008": {
+  "subject_id": "ped-oncologia-neoplasias-pediatricas",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q009": {
+  "subject_id": "cm-exposicoes-ambientais-intoxicacoes-exogenas-sindrome-anticolinergica",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q010": {
+  "subject_id": "ped-neurologia-malformacoes-cerebrais-cranianas-hidrocefalia",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q011": {
+  "subject_id": "ped-reumatologia-vasculite-por-iga",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q012": {
+  "subject_id": "ped-neonatologia-cuidados-pos-natais-reanimacao-neonatal",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q013": {
+  "subject_id": "cc-cirurgia-pediatrica-malformacoes-gastrointestinais-atresia-de-esofago",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q014": {
+  "subject_id": "ped-neonatologia-disturbios-metabolicos-hipocalcemia-neonatal",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q015": {
+  "subject_id": "ped-neonatologia-infeccoes-congenitas-sifilis-congenita",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q016": {
+  "subject_id": "ped-cardiologia-choque-na-pediatria",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q017": {
+  "subject_id": "cm-nefrologia-disturbios-hidroeletroliticos-disturbios-do-sodio-hipernatremia",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q018": {
+  "subject_id": "ped-neurologia-epilepsia-crises-epilepticas-na-crianca",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q019": {
+  "subject_id": "ped-infectologia-sepse-pediatrica",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q020": {
+  "subject_id": "ped-neurologia-convulsao-febril",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q021": {
+  "subject_id": "ped-puericultura-vacinacao-eventos-adversos-pos-vacinacao",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q022": {
+  "subject_id": "ped-puericultura-hebiatria-puberdade-fisiologica",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q023": {
+  "subject_id": "ped-puericultura-hebiatria-puberdade-fisiologica",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q024": {
+  "subject_id": "ped-puericultura-vacinacao-calendario-vacinal-crianca-adulto-idoso",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q025": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-colon-cancer-colorretal",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q026": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-megaesofago-megacolon-chagasico",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q027": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-pancreas-cancer-de-pancreas-exocrino",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q028": {
+  "subject_id": "cc-cirurgia-geral-hernias-hernias-inguinocrurais",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q029": {
+  "subject_id": "cc-urologia-urgencias-urologicas-gangrena-de-fournier",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q030": {
+  "subject_id": "cc-trauma-trauma-abdominal-e-pelvico-trauma-abdominal-penetrante",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q031": {
+  "subject_id": "cc-trauma-trauma-cervical",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q032": {
+  "subject_id": "cc-principios-de-cirurgia-tecnica-operatoria-anastomoses-intestinais",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q033": {
+  "subject_id": "cc-trauma-trauma-de-extremidades",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q034": {
+  "subject_id": "cc-trauma-avaliacao-inicial",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q035": {
+  "subject_id": "cc-trauma-trauma-abdominal-e-pelvico-trauma-pelvico",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q036": {
+  "subject_id": "cc-cirurgia-plastica-sarcomas",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q037": {
+  "subject_id": "cm-infectologia-infeccoes-nosocomiais-infeccao-de-corrente-sanguinea-associada-a-cateter",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q038": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-vascular",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q039": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-colecistectomia",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q040": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-colecistite",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q041": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-cirurgia-bariatrica",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q042": {
+  "subject_id": "cc-coloproctologia-doencas-anorificiais-benignas-doenca-pilonidal",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q043": {
+  "subject_id": "cm-hepatologia-tumores-hepaticos-tumores-hepaticos-benignos",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q044": {
+  "subject_id": "cm-gastroenterologia-pancreatite-cronica",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q045": {
+  "subject_id": "cm-dermatologia-cancer-de-pele-carcinoma-espinocelular",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q046": {
+  "subject_id": "cc-cabeca-e-pescoco-tireoide-cancer-de-tireoide",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q047": {
+  "subject_id": "cc-anestesiologia-anestesia-local",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q048": {
+  "subject_id": "cm-nefrologia-insuficiencia-renal-dialise",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q049": {
+  "subject_id": "cm-reumatologia-artropatias-artrite-gonococcica",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q050": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q051": {
+  "subject_id": "cm-cardiologia-insuficiencia-cardiaca-insuficiencia-cardiaca-ambulatorial",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q052": {
+  "subject_id": "cm-gastroenterologia-dispepsia",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q053": {
+  "subject_id": "cm-neurologia-vertigem",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q054": {
+  "subject_id": "cm-cardiologia-classificacao-e-hemodinamica-do-choque",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q055": {
+  "subject_id": "cm-cardiologia-disturbios-do-ritmo-fibrilacao-atrial",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q056": {
+  "subject_id": "cm-hepatologia-insuficiencia-hepatica-complicacoes-peritonite-bacteriana-espontanea",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q057": {
+  "subject_id": "cm-cardiologia-hipertensao-arterial-sistemica-hipertensao-resistente-e-refrataria",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q058": {
+  "subject_id": "cm-reumatologia-miopatias-dermatomiosite-e-polimiosite",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q059": {
+  "subject_id": "cm-infectologia-hanseniase",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q060": {
+  "subject_id": "cm-infectologia-hanseniase",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q061": {
+  "subject_id": "cm-dermatologia-dermatoses-infecciosas-dermatoses-fungicas",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q062": {
+  "subject_id": "cm-dermatologia-dermatoses-infecciosas-dermatoses-fungicas",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q063": {
+  "subject_id": "cm-pneumologia-ultrassonografia-pulmonar",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q064": {
+  "subject_id": "cm-infectologia-sepse-e-choque-septico",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q065": {
+  "subject_id": "cm-exposicoes-ambientais-intoxicacoes-exogenas-intoxicacao-por-metanol-e-etilenoglicol",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q066": {
+  "subject_id": "cc-anestesiologia-bloqueadores-neuromusculares",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q067": {
+  "subject_id": "cc-anestesiologia-capnografia",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q068": {
+  "subject_id": "cm-neurologia-coma",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q069": {
+  "subject_id": "cm-neurologia-coma",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q070": {
+  "subject_id": "cm-neurologia-coma",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q071": {
+  "subject_id": "cm-neurologia-transtornos-do-movimento-doenca-de-parkinson",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q072": {
+  "subject_id": "cm-geriatria-delirium",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q073": {
+  "subject_id": "ps-epidemiologia-indicadores-de-saude",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q074": {
+  "subject_id": "ps-atencao-primaria-promocao-da-saude",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q075": {
+  "subject_id": "ps-epidemiologia-epidemiologia-clinica",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q076": {
+  "subject_id": "ps-sus-financiamento-do-sus",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q077": {
+  "subject_id": "ps-epidemiologia-doencas-de-notificacao-compulsoria",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q078": {
+  "subject_id": "ps-epidemiologia-indicadores-de-saude",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q079": {
+  "subject_id": "ps-epidemiologia-imunizacao-e-calendario-vacinal",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q080": {
+  "subject_id": "ps-sus-legislacao-do-sus",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q081": {
+  "subject_id": "cm-infectologia-tuberculose-diagnostico-da-tuberculose",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q082": {
+  "subject_id": "cm-infectologia-tuberculose-infeccao-latente-por-tuberculose-iltb",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q083": {
+  "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q084": {
+  "subject_id": "ps-epidemiologia-desenhos-de-estudo",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q085": {
+  "subject_id": "ps-epidemiologia-epidemiologia-clinica",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q086": {
+  "subject_id": "ps-epidemiologia-transicao-epidemiologica-e-demografica",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q087": {
+  "subject_id": "ps-sus-redes-de-atencao-a-saude",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q088": {
+  "subject_id": "ps-atencao-primaria-promocao-da-saude",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q089": {
+  "subject_id": "go-obstetricia-puerperio-planejamento-familiar",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q090": {
+  "subject_id": "ps-atencao-primaria-metodo-clinico-centrado-na-pessoa",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q091": {
+  "subject_id": "ped-puericultura-hebiatria-atendimento-a-adolescentes",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q092": {
+  "subject_id": "ps-atencao-primaria-rastreamento-e-niveis-de-prevencao",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q093": {
+  "subject_id": "ps-epidemiologia-epidemiologia-clinica",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q094": {
+  "subject_id": "ps-atencao-primaria-saude-mental-na-atencao-primaria",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q095": {
+  "subject_id": "ps-atencao-primaria-clinica-na-atencao-primaria",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q096": {
+  "subject_id": "ps-epidemiologia-epidemiologia-clinica",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q097": {
+  "subject_id": "go-ginecologia-sangramento-uterino-anormal-leiomiomas",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q098": {
+  "subject_id": "go-ginecologia-sangramento-uterino-anormal-tratamento-do-sangramento-uterino-anormal",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q099": {
+  "subject_id": "go-ginecologia-mastologia-cancer-de-mama",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q100": {
+  "subject_id": "go-ginecologia-patologias-anexiais-endometriose",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q101": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-contracepcao",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q102": {
+  "subject_id": "go-ginecologia-uroginecologia-atrofia-urogenital",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q103": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-infertilidade",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q104": {
+  "subject_id": "go-ginecologia-patologias-anexiais-tumores-de-ovario",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q105": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-climaterio-e-menopausa",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q106": {
+  "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-colposcopia-cervical",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q107": {
+  "subject_id": "go-ginecologia-uroginecologia-incontinencia-urinaria",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q108": {
+  "subject_id": "go-obstetricia-adaptacoes-queixas-da-gestacao",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q109": {
+  "subject_id": "go-obstetricia-pre-natal-ultrassonografia-obstetrica",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q110": {
+  "subject_id": "go-obstetricia-o-parto-distocias",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q111": {
+  "subject_id": "go-obstetricia-o-parto-distocias",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q112": {
+  "subject_id": "go-obstetricia-diabetes-mellitus-gestacional",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q113": {
+  "subject_id": "go-ginecologia-mastologia-rastreio-do-cancer-de-mama",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q114": {
+  "subject_id": "go-ginecologia-vulvovaginites-vaginose-bacteriana",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q115": {
+  "subject_id": "go-obstetricia-pre-natal-vacinas-da-gestante",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q116": {
+  "subject_id": "go-obstetricia-gestacao-multipla",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q117": {
+  "subject_id": "go-obstetricia-doenca-hipertensiva-especifica-da-gravidez-dheg",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q118": {
+  "subject_id": "go-obstetricia-pre-natal-ultrassonografia-obstetrica",
+  "depends_on_image": false
+ },
+ "usp-sp-2024-q119": {
+  "subject_id": "go-obstetricia-pre-natal-profilaxia-de-estrepto-b",
+  "depends_on_image": true
+ },
+ "usp-sp-2024-q120": {
+  "subject_id": "go-obstetricia-o-parto-corioamnionite",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q001": {
+  "subject_id": "cm-infectologia-tuberculose-tuberculose-miliar-e-extrapulmonar",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q002": {
+  "subject_id": "cm-hepatologia-insuficiencia-hepatica-complicacoes-ascite",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q003": {
+  "subject_id": "cm-neurologia-avc-hemorragia-subaracnoidea",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q004": {
+  "subject_id": "cm-hematologia-hemoterapia",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q005": {
+  "subject_id": "cm-nefrologia-disturbios-hidroeletroliticos-disturbios-do-sodio-hiponatremia",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q006": {
+  "subject_id": "cm-infectologia-herpes-herpes-simplex",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q007": {
+  "subject_id": "cm-cardiologia-disturbios-do-ritmo-abordagem-da-sincope",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q008": {
+  "subject_id": "cm-cardiologia-insuficiencia-cardiaca-insuficiencia-cardiaca-ambulatorial",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q009": {
+  "subject_id": "cm-alergia-e-imunologia-imunodeficiencias-primarias",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q010": {
+  "subject_id": "cc-cirurgia-vascular-disseccao-de-aorta-e-outras-sindromes-aorticas",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q011": {
+  "subject_id": "cm-psiquiatria-psicofarmacologia",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q012": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-dm-2-clinica-e-diagnostico",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q013": {
+  "subject_id": "cm-gastroenterologia-dispepsia",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q014": {
+  "subject_id": "cm-neurologia-doencas-neuromusculares-sindrome-de-guillain-barre",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q015": {
+  "subject_id": "cm-neurologia-sindromes-demenciais-demencia-por-corpusculos-de-lewy",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q016": {
+  "subject_id": "cm-infectologia-pneumonia-pneumonia-adquirida-na-comunidade",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q017": {
+  "subject_id": "cm-pneumologia-derrame-pleural",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q018": {
+  "subject_id": "cm-cardiologia-doencas-do-pericardio-pericardite-aguda",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q019": {
+  "subject_id": "cm-dermatologia-farmacodermias",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q020": {
+  "subject_id": "cm-cardiologia-disturbios-do-ritmo-taquiarritmias",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q021": {
+  "subject_id": "cm-hematologia-oncohematologia-leucemias",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q022": {
+  "subject_id": "cm-pneumologia-doenca-pulmonar-obstrutiva-cronica-dpoc-diagnostico-e-tratamento",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q023": {
+  "subject_id": "cm-pneumologia-doenca-pulmonar-obstrutiva-cronica-dpoc-exacerbacoes",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q024": {
+  "subject_id": "cc-ortopedia-infeccoes-osteoarticulares-artrite-septica",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q025": {
+  "subject_id": "ps-sus-legislacao-do-sus",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q026": {
+  "subject_id": "ps-sus-financiamento-do-sus",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q027": {
+  "subject_id": "ps-epidemiologia-indicadores-de-saude",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q028": {
+  "subject_id": "cm-infectologia-ulceras-genitais-sifilis",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q029": {
+  "subject_id": "ps-sus-principios-e-diretrizes-do-sus",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q030": {
+  "subject_id": "ps-atencao-primaria-atencao-primaria-a-saude-e-estrategia-saude-da-familia",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q031": {
+  "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q032": {
+  "subject_id": "ps-epidemiologia-epidemiologia-clinica",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q033": {
+  "subject_id": "cm-hepatologia-hepatites-virais-hepatite-a",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q034": {
+  "subject_id": "cm-infectologia-hiv-e-aids-hiv-pep-e-prep",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q035": {
+  "subject_id": "ps-atencao-primaria-rastreamento-e-niveis-de-prevencao",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q036": {
+  "subject_id": "ps-atencao-primaria-atencao-primaria-a-saude-e-estrategia-saude-da-familia",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q037": {
+  "subject_id": "ps-epidemiologia-doencas-de-notificacao-compulsoria",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q038": {
+  "subject_id": "cm-pneumologia-tabagismo",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q039": {
+  "subject_id": "ps-epidemiologia-vigilancia-em-saude",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q040": {
+  "subject_id": "cm-geriatria-cuidados-paliativos",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q041": {
+  "subject_id": "ps-epidemiologia-desenhos-de-estudo",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q042": {
+  "subject_id": "ps-atencao-primaria-atencao-primaria-a-saude-e-estrategia-saude-da-familia",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q043": {
+  "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q044": {
+  "subject_id": "ps-epidemiologia-indicadores-de-saude",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q045": {
+  "subject_id": "ps-atencao-primaria-atencao-primaria-a-saude-e-estrategia-saude-da-familia",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q046": {
+  "subject_id": "ps-atencao-primaria-promocao-da-saude",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q047": {
+  "subject_id": "ps-epidemiologia-imunizacao-e-calendario-vacinal",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q048": {
+  "subject_id": "cm-infectologia-arboviroses-chikungunya",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q049": {
+  "subject_id": "cc-trauma-trauma-toracico",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q050": {
+  "subject_id": "cc-cirurgia-geral-hernias-hernias-inguinocrurais",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q051": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-esofago-doenca-do-refluxo-gastroesofagico",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q052": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-colangite-aguda",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q053": {
+  "subject_id": "cc-trauma-traumatismo-cranioencefalico",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q054": {
+  "subject_id": "cc-principios-de-cirurgia-complicacoes-pos-operatorias-disfuncoes-organicas-pos-operatorias",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q055": {
+  "subject_id": "cm-dermatologia-cancer-de-pele-melanoma",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q056": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-apendicite",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q057": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-colelitiase-e-colecistolitiase",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q058": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-pancreatite-aguda",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q059": {
+  "subject_id": "cc-trauma-avaliacao-inicial-choque-hemorragico",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q060": {
+  "subject_id": "cc-trauma-avaliacao-inicial-choque-hemorragico",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q061": {
+  "subject_id": "cc-principios-de-cirurgia-complicacoes-pos-operatorias-febre-e-atelectasia-no-pos-operatorio",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q062": {
+  "subject_id": "cc-ortopedia-tornozelo",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q063": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-colon-cancer-colorretal",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q064": {
+  "subject_id": "ped-oncologia-neoplasias-pediatricas",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q065": {
+  "subject_id": "cc-principios-de-cirurgia-avaliacao-pre-operatoria",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q066": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-colon-cancer-colorretal",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q067": {
+  "subject_id": "cm-hepatologia-tumores-hepaticos-carcinoma-hepatocelular",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q068": {
+  "subject_id": "cm-hematologia-disturbios-da-hemostasia-anticoagulacao-e-sua-reversao",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q069": {
+  "subject_id": "cm-hematologia-trombose-venosa-profunda",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q070": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-apendicite",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q071": {
+  "subject_id": "cc-cabeca-e-pescoco-tireoide-nodulos-tireoidianos",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q072": {
+  "subject_id": "ped-neonatologia-ictericia-neonatal",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q073": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-amenorreia-primaria",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q074": {
+  "subject_id": "go-ginecologia-uroginecologia-incontinencia-urinaria",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q075": {
+  "subject_id": "go-ginecologia-mastologia-mastalgia",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q076": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-sindrome-dos-ovarios-policisticos",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q077": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-sindrome-dos-ovarios-policisticos",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q078": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-hiperandrogenismo",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q079": {
+  "subject_id": "go-ginecologia-sangramento-uterino-anormal-adenomiose",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q080": {
+  "subject_id": "go-ginecologia-vulvovaginites-vaginose-citolitica",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q081": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-hiperandrogenismo",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q082": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-climaterio-e-menopausa",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q083": {
+  "subject_id": "cm-endocrinologia-paratireoide-e-metabolismo-osseo-osteoporose",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q084": {
+  "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-hpv-rastreio-do-cancer-de-colo",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q085": {
+  "subject_id": "go-obstetricia-sangramentos-da-1-metade-da-gestacao-gestacao-ectopica",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q086": {
+  "subject_id": "go-obstetricia-o-parto-distocias",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q087": {
+  "subject_id": "go-obstetricia-vitalidade-fetal-e-restricao-de-crescimento-intrauterino-cardiotocografia",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q088": {
+  "subject_id": "go-obstetricia-diabetes-mellitus-gestacional",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q089": {
+  "subject_id": "go-obstetricia-pre-natal-aloimunizacao-rh",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q090": {
+  "subject_id": "go-obstetricia-puerperio-transtornos-psiquiatricos-no-puerperio",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q091": {
+  "subject_id": "go-obstetricia-doencas-intercorrentes-na-gestacao-cardiopatias",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q092": {
+  "subject_id": "go-obstetricia-doencas-intercorrentes-na-gestacao-cardiopatias",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q093": {
+  "subject_id": "go-obstetricia-vitalidade-fetal-e-restricao-de-crescimento-intrauterino-restricao-de-crescimento-intrauterino",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q094": {
+  "subject_id": "go-obstetricia-o-parto-inducao-do-trabalho-de-parto",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q095": {
+  "subject_id": "go-obstetricia-o-parto-estatica-fetal",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q096": {
+  "subject_id": "go-obstetricia-puerperio-infeccoes-puerperais",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q097": {
+  "subject_id": "ped-neonatologia-cuidados-pos-natais-reanimacao-neonatal",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q098": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-pneumonia-na-pediatria",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q099": {
+  "subject_id": "ped-infectologia-doencas-exantematicas-mao-pe-boca-herpangina",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q100": {
+  "subject_id": "ped-cardiologia-choque-na-pediatria",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q101": {
+  "subject_id": "cm-hematologia-disturbios-da-hemostasia-purpura-trombocitopenica-imune-pti",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q102": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-bronquiolite",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q103": {
+  "subject_id": "cc-oftalmologia-estrabismo",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q104": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-cetoacidose-diabetica-e-estado-hiperglicemico-hiperosmolar",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q105": {
+  "subject_id": "ped-neonatologia-doenca-hemorragica-do-recem-nascido",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q106": {
+  "subject_id": "cm-nefrologia-disturbios-hidroeletroliticos-disturbios-do-potassio",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q107": {
+  "subject_id": "cc-oftalmologia-glaucoma",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q108": {
+  "subject_id": "ped-alergia-e-imunologia-alergia-alimentar",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q109": {
+  "subject_id": "cm-pneumologia-atelectasia",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q110": {
+  "subject_id": "cm-dermatologia-dermatoses-infecciosas-dermatoses-fungicas",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q111": {
+  "subject_id": "cc-cirurgia-pediatrica-malformacoes-genitourinarias-criptorquidia",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q112": {
+  "subject_id": "ped-cardiologia-suporte-avancado-de-vida-em-pediatria-pals",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q113": {
+  "subject_id": "ped-nefrologia-sindrome-nefrotica-na-crianca",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q114": {
+  "subject_id": "cm-dermatologia-dermatoses-infecciosas-dermatoses-virais",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q115": {
+  "subject_id": "cm-nefrologia-disturbios-do-equilibrio-acido-basico-acidose-metabolica",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q116": {
+  "subject_id": "ped-neonatologia-ictericia-neonatal",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q117": {
+  "subject_id": "cm-infectologia-arboviroses-dengue",
+  "depends_on_image": false
+ },
+ "usp-sp-2025-q118": {
+  "subject_id": "cc-cirurgia-pediatrica-hernias-na-infancia",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q119": {
+  "subject_id": "ped-neonatologia-cuidados-pos-natais-testes-de-triagem-neonatal",
+  "depends_on_image": true
+ },
+ "usp-sp-2025-q120": {
+  "subject_id": "ped-neonatologia-cuidados-pos-natais-testes-de-triagem-neonatal",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q001": {
+  "subject_id": "cm-cardiologia-insuficiencia-cardiaca-insuficiencia-cardiaca-descompensada",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q002": {
+  "subject_id": "cm-nefrologia-disturbios-hidroeletroliticos-disturbios-do-sodio-hiponatremia",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q003": {
+  "subject_id": "cm-hepatologia-insuficiencia-hepatica-complicacoes-hipertensao-portal",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q004": {
+  "subject_id": "cm-cardiologia-cardiomiopatias",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q005": {
+  "subject_id": "cm-dermatologia-farmacodermias",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q006": {
+  "subject_id": "cm-cardiologia-sindrome-coronariana-aguda",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q007": {
+  "subject_id": "cm-hematologia-oncohematologia-outras-gamopatias-monoclonais",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q008": {
+  "subject_id": "cm-psiquiatria-transtornos-do-humor-transtornos-de-ansiedade",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q009": {
+  "subject_id": "cm-gastroenterologia-transtornos-disabsortivos",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q010": {
+  "subject_id": "cm-psiquiatria-psicofarmacologia",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q011": {
+  "subject_id": "cm-neurologia-avc-avc-isquemico",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q012": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-cetoacidose-diabetica-e-estado-hiperglicemico-hiperosmolar",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q013": {
+  "subject_id": "ps-epidemiologia-testes-diagnosticos",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q014": {
+  "subject_id": "cm-pneumologia-atelectasia",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q015": {
+  "subject_id": "cm-alergia-e-imunologia-urticaria",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q016": {
+  "subject_id": "cm-hematologia-oncohematologia-linfomas",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q017": {
+  "subject_id": "cm-cardiologia-hipertensao-arterial-sistemica-hipertensao-no-adulto",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q018": {
+  "subject_id": "cm-hematologia-disturbios-da-hemostasia-trombofilias",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q019": {
+  "subject_id": "cm-infectologia-infeccoes-nosocomiais-pneumonia-hospitalar",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q020": {
+  "subject_id": "cm-neurologia-transtornos-do-movimento-parkinsonismo",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q021": {
+  "subject_id": "cm-nefrologia-disturbios-hidroeletroliticos-disturbios-do-potassio",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q022": {
+  "subject_id": "cm-nefrologia-insuficiencia-renal-dialise",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q023": {
+  "subject_id": "cm-hematologia-oncohematologia-emergencias-oncologicas",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q024": {
+  "subject_id": "cm-endocrinologia-adrenal-disturbios-do-cortisol",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q025": {
+  "subject_id": "cc-coloproctologia-cancer-anal",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q026": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-obstrutivo",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q027": {
+  "subject_id": "cc-trauma-trauma-abdominal-e-pelvico-trauma-mesenterico",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q028": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-cirurgia-bariatrica",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q029": {
+  "subject_id": "cc-cirurgia-pediatrica-malformacoes-gastrointestinais-atresia-de-esofago",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q030": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-colon-cancer-colorretal",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q031": {
+  "subject_id": "cm-dermatologia-cancer-de-pele-melanoma",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q032": {
+  "subject_id": "cc-urologia-urgencias-urologicas-orquiepididimite",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q033": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-obstrutivo",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q034": {
+  "subject_id": "cc-principios-de-cirurgia-complicacoes-pos-operatorias-infeccao-de-sitio-cirurgico-e-antibioticoprofilaxia",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q035": {
+  "subject_id": "cc-principios-de-cirurgia-nutricao-perioperatoria",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q036": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-coledocolitiase",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q037": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-diverticulite",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q038": {
+  "subject_id": "cc-trauma-trauma-de-extremidades",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q039": {
+  "subject_id": "cc-ortopedia-coluna-vertebral-lombalgia",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q040": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-perfurativo",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q041": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-colecistectomia",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q042": {
+  "subject_id": "cc-principios-de-cirurgia-complicacoes-pos-operatorias",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q043": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-coledocolitiase",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q044": {
+  "subject_id": "cc-cirurgia-toracica-drenagem-toracica",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q045": {
+  "subject_id": "cc-trauma-trauma-abdominal-e-pelvico-trauma-intestinal",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q046": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-estomago-hernia-de-hiato",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q047": {
+  "subject_id": "ps-medicina-legal-etica-e-bioetica-medica",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q048": {
+  "subject_id": "cc-trauma-trauma-de-extremidades",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q049": {
+  "subject_id": "cc-trauma-trauma-na-crianca",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q050": {
+  "subject_id": "ped-puericultura-abuso-infantil",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q051": {
+  "subject_id": "cm-nefrologia-disturbios-do-equilibrio-acido-basico-acidose-respiratoria",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q052": {
+  "subject_id": "ped-puericultura-avaliacao-pondero-estatural",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q053": {
+  "subject_id": "ped-infectologia-sepse-pediatrica",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q054": {
+  "subject_id": "cm-endocrinologia-paratireoide-e-metabolismo-osseo-disturbios-do-calcio",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q055": {
+  "subject_id": "cm-infectologia-infeccoes-nosocomiais-infeccao-de-corrente-sanguinea-associada-a-cateter",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q056": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-coqueluche",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q057": {
+  "subject_id": "ped-alergia-e-imunologia-anafilaxia",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q058": {
+  "subject_id": "ped-neurologia-convulsao-febril",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q059": {
+  "subject_id": "ped-puericultura-obesidade-infantil",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q060": {
+  "subject_id": "ped-puericultura-triagem-visual-na-infancia",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q061": {
+  "subject_id": "ped-neonatologia-disturbios-metabolicos-hiperplasia-adrenal-congenita",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q062": {
+  "subject_id": "cm-infectologia-infeccoes-fungicas-candidiase",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q063": {
+  "subject_id": "cm-pneumologia-asma-asma-ambulatorial-no-adulto-e-na-crianca",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q064": {
+  "subject_id": "cc-cirurgia-pediatrica-hernias-na-infancia",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q065": {
+  "subject_id": "cm-hematologia-hemoglobinopatias-doenca-falciforme",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q066": {
+  "subject_id": "ped-nefrologia-infeccao-do-trato-urinario",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q067": {
+  "subject_id": "cm-psiquiatria-transtornos-do-humor-transtornos-depressivos",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q068": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-pneumonia-na-pediatria",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q069": {
+  "subject_id": "ped-infectologia-infeccoes-de-vias-aereas-superiores-laringite",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q070": {
+  "subject_id": "ped-cardiologia-suporte-avancado-de-vida-em-pediatria-pals",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q071": {
+  "subject_id": "ped-neonatologia-ictericia-neonatal",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q072": {
+  "subject_id": "ped-neonatologia-cuidados-pos-natais-reanimacao-neonatal",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q073": {
+  "subject_id": "ps-epidemiologia-indicadores-de-saude",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q074": {
+  "subject_id": "go-obstetricia-pre-natal-assistencia-pre-natal",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q075": {
+  "subject_id": "ps-epidemiologia-desenhos-de-estudo",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q076": {
+  "subject_id": "ps-epidemiologia-indicadores-de-saude",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q077": {
+  "subject_id": "ps-epidemiologia-desenhos-de-estudo",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q078": {
+  "subject_id": "ps-epidemiologia-desenhos-de-estudo",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q079": {
+  "subject_id": "ps-epidemiologia-epidemiologia-clinica",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q080": {
+  "subject_id": "ps-sus-legislacao-do-sus",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q081": {
+  "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q082": {
+  "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q083": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-climaterio-e-menopausa",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q084": {
+  "subject_id": "ps-atencao-primaria-atencao-primaria-a-saude-e-estrategia-saude-da-familia",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q085": {
+  "subject_id": "ps-atencao-primaria-rastreamento-e-niveis-de-prevencao",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q086": {
+  "subject_id": "cm-infectologia-parasitoses-giardiase",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q087": {
+  "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q088": {
+  "subject_id": "cm-infectologia-tuberculose-infeccao-latente-por-tuberculose-iltb",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q089": {
+  "subject_id": "ps-epidemiologia-doencas-de-notificacao-compulsoria",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q090": {
+  "subject_id": "ps-atencao-primaria-saude-mental-na-atencao-primaria",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q091": {
+  "subject_id": "cm-psiquiatria-psicofarmacologia",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q092": {
+  "subject_id": "ps-epidemiologia-indicadores-de-saude",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q093": {
+  "subject_id": "cm-endocrinologia-obesidade-e-sindrome-metabolica",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q094": {
+  "subject_id": "ps-sus-financiamento-do-sus",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q095": {
+  "subject_id": "ps-atencao-primaria-atencao-primaria-a-saude-e-estrategia-saude-da-familia",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q096": {
+  "subject_id": "go-obstetricia-puerperio-transtornos-psiquiatricos-no-puerperio",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q097": {
+  "subject_id": "go-obstetricia-doencas-intercorrentes-na-gestacao-anemias",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q098": {
+  "subject_id": "go-ginecologia-uroginecologia-prolapso-de-orgaos-pelvicos",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q099": {
+  "subject_id": "go-obstetricia-diabetes-mellitus-gestacional",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q100": {
+  "subject_id": "go-obstetricia-sangramentos-da-2-metade-da-gestacao-rotura-uterina",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q101": {
+  "subject_id": "go-ginecologia-mastologia-cancer-de-mama",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q102": {
+  "subject_id": "go-obstetricia-pre-natal-emese-e-hiperemese-gravidica",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q103": {
+  "subject_id": "go-ginecologia-violencia-sexual",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q104": {
+  "subject_id": "go-obstetricia-vitalidade-fetal-e-restricao-de-crescimento-intrauterino-dopplervelocimetria-e-perfil-biofisico-fetal",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q105": {
+  "subject_id": "go-obstetricia-puerperio-hemorragia-pos-parto",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q106": {
+  "subject_id": "cm-infectologia-infeccao-do-trato-urinario",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q107": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-amenorreia-primaria",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q108": {
+  "subject_id": "ped-puericultura-hebiatria-alteracoes-da-puberdade",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q109": {
+  "subject_id": "go-ginecologia-violencia-sexual",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q110": {
+  "subject_id": "go-ginecologia-vulvovaginites-cervicites",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q111": {
+  "subject_id": "go-obstetricia-insuficiencia-istmocervical",
+  "depends_on_image": true
+ },
+ "usp-sp-2026-q112": {
+  "subject_id": "go-obstetricia-trabalho-de-parto-prematuro",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q113": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-climaterio-e-menopausa",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q114": {
+  "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-hpv-rastreio-do-cancer-de-colo",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q115": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-contracepcao",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q116": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-contracepcao",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q117": {
+  "subject_id": "go-ginecologia-uroginecologia-incontinencia-urinaria",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q118": {
+  "subject_id": "go-ginecologia-patologias-anexiais-endometriose",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q119": {
+  "subject_id": "go-ginecologia-sangramento-uterino-anormal-leiomiomas",
+  "depends_on_image": false
+ },
+ "usp-sp-2026-q120": {
+  "subject_id": "go-obstetricia-pre-natal-profilaxia-de-estrepto-b",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q001": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-perfurativo",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q002": {
+  "subject_id": "cc-cabeca-e-pescoco-nodulos-cervicais",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q003": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-apendicite",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q004": {
+  "subject_id": "cc-principios-de-cirurgia-complicacoes-pos-operatorias-disfuncoes-organicas-pos-operatorias",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q005": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-pancreatite-aguda",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q006": {
+  "subject_id": "cc-trauma-avaliacao-inicial-choque-hemorragico",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q007": {
+  "subject_id": "cc-trauma-trauma-abdominal-e-pelvico-trauma-abdominal-contuso",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q008": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-hemorragia-digestiva-hemorragia-digestiva-alta",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q009": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-pancreatite-aguda",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q010": {
+  "subject_id": "cm-hepatologia-tumores-hepaticos-tumores-hepaticos-benignos",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q011": {
+  "subject_id": "cc-cirurgia-geral-hernias-hernias-inguinocrurais",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q012": {
+  "subject_id": "cc-principios-de-cirurgia-acesso-venoso-central",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q013": {
+  "subject_id": "cc-cirurgia-geral-hernias-hernias-inguinocrurais",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q014": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-perfurativo",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q015": {
+  "subject_id": "cc-cirurgia-pediatrica-malformacoes-genitourinarias-hipospadia-e-fimose",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q016": {
+  "subject_id": "cc-abdome-agudo-abdome-agudo-vascular",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q017": {
+  "subject_id": "cc-cirurgia-vascular-aneurismas",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q018": {
+  "subject_id": "cc-cirurgia-do-aparelho-digestivo-cirurgia-bariatrica",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q019": {
+  "subject_id": "cc-cirurgia-plastica-cicatrizacao-e-avaliacao-de-feridas",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q020": {
+  "subject_id": "cm-gastroenterologia-doenca-inflamatoria-intestinal",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q021": {
+  "subject_id": "go-obstetricia-sangramentos-da-2-metade-da-gestacao-placenta-previa-e-acretismo-placentario",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q022": {
+  "subject_id": "go-obstetricia-o-parto-assistencia-ao-trabalho-de-parto",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q023": {
+  "subject_id": "go-obstetricia-pre-natal-farmacos-na-gestacao",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q024": {
+  "subject_id": "go-obstetricia-sangramentos-da-1-metade-da-gestacao-doenca-neoplasia-trofoblastica-gestacional",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q025": {
+  "subject_id": "go-obstetricia-sangramentos-da-2-metade-da-gestacao-descolamento-prematuro-de-placenta",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q026": {
+  "subject_id": "go-obstetricia-adaptacoes-queixas-da-gestacao",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q027": {
+  "subject_id": "go-obstetricia-infeccoes-na-gestacao-influenza-na-gestacao",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q028": {
+  "subject_id": "go-obstetricia-o-parto-distocias",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q029": {
+  "subject_id": "go-obstetricia-rotura-prematura-de-membranas-ovulares",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q030": {
+  "subject_id": "go-obstetricia-gestacao-multipla",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q031": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-sindrome-pre-menstrual",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q032": {
+  "subject_id": "go-ginecologia-doenca-inflamatoria-pelvica",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q033": {
+  "subject_id": "go-ginecologia-uroginecologia-prolapso-de-orgaos-pelvicos",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q034": {
+  "subject_id": "go-ginecologia-patologias-anexiais-endometriose",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q035": {
+  "subject_id": "go-ginecologia-sangramento-uterino-anormal-leiomiomas",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q036": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-climaterio-e-menopausa",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q037": {
+  "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-colposcopia-cervical",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q038": {
+  "subject_id": "go-ginecologia-uroginecologia-incontinencia-urinaria",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q039": {
+  "subject_id": "go-ginecologia-ginecologia-endocrina-sindrome-dos-ovarios-policisticos",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q040": {
+  "subject_id": "go-ginecologia-patologias-anexiais-tumores-de-ovario",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q041": {
+  "subject_id": "cm-infectologia-tuberculose-infeccao-latente-por-tuberculose-iltb",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q042": {
+  "subject_id": "cm-nefrologia-insuficiencia-renal-doenca-renal-cronica",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q043": {
+  "subject_id": "cm-hepatologia-cirrose",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q044": {
+  "subject_id": "cm-cardiologia-sindrome-coronariana-aguda",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q045": {
+  "subject_id": "cm-alergia-e-imunologia-reacoes-de-hipersensibilidade",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q046": {
+  "subject_id": "cm-nefrologia-disturbios-do-equilibrio-acido-basico-alcalose-metabolica",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q047": {
+  "subject_id": "cm-pneumologia-tromboembolismo-pulmonar",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q048": {
+  "subject_id": "cm-cardiologia-insuficiencia-cardiaca-insuficiencia-cardiaca-ambulatorial",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q049": {
+  "subject_id": "cm-reumatologia-sindrome-do-anticorpo-antifosfolipide",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q050": {
+  "subject_id": "cm-infectologia-pneumonia-pneumonia-adquirida-na-comunidade",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q051": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-dm-2-tratamento-sem-insulina",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q052": {
+  "subject_id": "cm-infectologia-sepse-e-choque-septico",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q053": {
+  "subject_id": "cm-reumatologia-artropatias-artrite-reumatoide",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q054": {
+  "subject_id": "cm-pneumologia-asma-asma-ambulatorial-no-adulto-e-na-crianca",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q055": {
+  "subject_id": "cc-trauma-traumatismo-cranioencefalico",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q056": {
+  "subject_id": "cm-infectologia-infeccoes-fungicas-candidiase",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q057": {
+  "subject_id": "cm-cardiologia-disturbios-do-ritmo-fibrilacao-atrial",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q058": {
+  "subject_id": "cm-pneumologia-asma-asma-ambulatorial-no-adulto-e-na-crianca",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q059": {
+  "subject_id": "cm-hematologia-oncohematologia-leucemias",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q060": {
+  "subject_id": "cm-cardiologia-disturbios-do-ritmo-bradiarritmias",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q061": {
+  "subject_id": "ps-sus-principios-e-diretrizes-do-sus",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q062": {
+  "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q063": {
+  "subject_id": "cm-psiquiatria-psicofarmacologia",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q064": {
+  "subject_id": "cm-psiquiatria-transtornos-do-humor-transtornos-depressivos",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q065": {
+  "subject_id": "ps-epidemiologia-epidemiologia-clinica",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q066": {
+  "subject_id": "ps-sus-legislacao-do-sus",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q067": {
+  "subject_id": "ps-sus-politicas-e-programas-de-saude",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q068": {
+  "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q069": {
+  "subject_id": "ps-epidemiologia-desenhos-de-estudo",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q070": {
+  "subject_id": "ps-epidemiologia-desenhos-de-estudo",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q071": {
+  "subject_id": "ps-sus-financiamento-do-sus",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q072": {
+  "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q073": {
+  "subject_id": "ps-epidemiologia-vigilancia-em-saude",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q074": {
+  "subject_id": "ps-atencao-primaria-promocao-da-saude",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q075": {
+  "subject_id": "ps-epidemiologia-epidemiologia-clinica",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q076": {
+  "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q077": {
+  "subject_id": "ps-epidemiologia-epidemiologia-clinica",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q078": {
+  "subject_id": "ps-epidemiologia-indicadores-de-saude",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q079": {
+  "subject_id": "ps-sus-financiamento-do-sus",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q080": {
+  "subject_id": "ps-sus-legislacao-do-sus",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q081": {
+  "subject_id": "cm-hematologia-oncohematologia-emergencias-oncologicas",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q082": {
+  "subject_id": "ped-pneumologia-aspiracao-corpo-estranho-de-vias-aereas",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q083": {
+  "subject_id": "cm-infectologia-infeccoes-de-pele-e-partes-moles",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q084": {
+  "subject_id": "cm-endocrinologia-diabetes-mellitus-cetoacidose-diabetica-e-estado-hiperglicemico-hiperosmolar",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q085": {
+  "subject_id": "ped-neonatologia-desconforto-respiratorio-do-rn-sindrome-da-aspiracao-de-meconio",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q086": {
+  "subject_id": "cm-hematologia-hemoglobinopatias-doenca-falciforme",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q087": {
+  "subject_id": "ped-neonatologia-ictericia-neonatal",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q088": {
+  "subject_id": "ped-neurologia-sindromes-geneticas-sindrome-alcoolica-fetal",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q089": {
+  "subject_id": "ped-infectologia-sepse-pediatrica",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q090": {
+  "subject_id": "ped-infectologia-meningite-bacteriana-em-criancas",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q091": {
+  "subject_id": "cm-nefrologia-glomerulopatias-sindrome-nefritica",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q092": {
+  "subject_id": "cc-ortopedia-ortopedia-pediatrica-doencas-do-joelho",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q093": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-bronquiolite",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q094": {
+  "subject_id": "ped-pneumologia-aspiracao-corpo-estranho-de-vias-aereas",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q095": {
+  "subject_id": "ped-neonatologia",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q096": {
+  "subject_id": "ped-infectologia-infeccoes-respiratorias-pneumonia-na-pediatria",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q097": {
+  "subject_id": "cc-trauma-traumatismo-cranioencefalico",
+  "depends_on_image": false
+ },
+ "usp-sp-2027-q098": {
+  "subject_id": "ped-infectologia-infeccoes-de-vias-aereas-superiores-faringite-aguda-em-criancas",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q099": {
+  "subject_id": "cm-dermatologia-dermatites-eczematosas-dermatite-atopica",
+  "depends_on_image": true
+ },
+ "usp-sp-2027-q100": {
+  "subject_id": "cm-pneumologia-asma-exacerbacao-da-asma-no-adulto-e-na-crianca",
+  "depends_on_image": false
+ }
+}

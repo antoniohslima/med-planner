@@ -29,8 +29,10 @@ import type { SubjectProgressService } from '@/modules/subject-progress/subject-
 
 import { EXAMPLE_QUESTIONS } from './example-questions';
 import type {
+  QuestionAnswerKey,
   QuestionAttemptRow,
   QuestionBankRepository,
+  QuestionCommentary,
   QuestionHighlightColor,
   QuestionHighlightField,
   QuestionHighlightRow,
@@ -100,7 +102,10 @@ export interface QuestionView {
   chosenAlternative: number | null;
   correct: boolean | null;
   correctAlternative: number | null;
+  acceptedAlternatives: number[] | null;
+  answerKey: QuestionAnswerKey;
   comment: string | null;
+  commentary: QuestionCommentary | null;
   metacognition: Metacognition | null;
   nextReviewDay: string | null;
   notes: QuestionNoteView[];
@@ -141,7 +146,10 @@ export interface AnnotatedQuestionView {
   examType: 'R1' | 'R+';
   status: QuestionStatus;
   source: 'example' | 'imported';
+  acceptedAlternatives: number[];
+  answerKey: QuestionAnswerKey;
   comment: string | null;
+  commentary: QuestionCommentary | null;
   notes: QuestionNoteView[];
   highlights: QuestionHighlightView[];
   lastNoteUpdatedAt: string;
@@ -222,7 +230,10 @@ export interface OngoingSessionView {
 export interface AnswerResult {
   correct: boolean;
   correctAlternative: number;
+  acceptedAlternatives: number[];
+  answerKey: QuestionAnswerKey;
   comment: string | null;
+  commentary: QuestionCommentary | null;
   nextReviewDay: string;
   answeredCount: number;
   totalQuestions: number;
@@ -315,6 +326,22 @@ export interface QuestionBankService {
     questionId?: string | null,
   ): Promise<QuestionHighlightView[]>;
   deleteHighlight(userId: string, highlightId: string): Promise<boolean>;
+}
+
+export function acceptedAlternativesOf(
+  question: Pick<QuestionRow, 'correctAlternative' | 'acceptedAlternatives'>,
+): number[] {
+  const accepted = question.acceptedAlternatives ?? [];
+  return accepted.includes(question.correctAlternative)
+    ? [...accepted].sort((first, second) => first - second)
+    : [question.correctAlternative, ...accepted].sort((first, second) => first - second);
+}
+
+export function isAcceptedAlternative(
+  question: Pick<QuestionRow, 'correctAlternative' | 'acceptedAlternatives'>,
+  chosenAlternative: number,
+): boolean {
+  return acceptedAlternativesOf(question).includes(chosenAlternative);
 }
 
 export function allowedStatuses(input: {
@@ -484,6 +511,9 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       examType: 'R1',
       status: 'valid',
       comment: question.comment,
+      commentary: null,
+      acceptedAlternatives: null,
+      answerKey: 'final',
       source: 'example',
     }));
     await repository.insertQuestions(rows);
@@ -571,7 +601,10 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       chosenAlternative: attempt?.chosenAlternative ?? null,
       correct: attempt?.correct ?? null,
       correctAlternative: attempt === null ? null : question.correctAlternative,
+      acceptedAlternatives: attempt === null ? null : acceptedAlternativesOf(question),
+      answerKey: question.answerKey,
       comment: attempt === null ? null : question.comment,
+      commentary: attempt === null ? null : question.commentary,
       metacognition: normalizeMetacognition(attempt?.metacognition ?? null),
       nextReviewDay: attempt?.nextReviewDay ?? null,
       notes: notes.map(toNoteView),
@@ -1070,7 +1103,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
 
       let attempt = existing;
       if (!attempt) {
-        const correct = chosenAlternative === question.correctAlternative;
+        const correct = isAcceptedAlternative(question, chosenAlternative);
         const nextReviewDay = nextReviewDayFor(logicalDay, null, weight);
         const inserted = await repository.insertAttempt({
           userId,
@@ -1123,7 +1156,10 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       return {
         correct: attempt.correct,
         correctAlternative: question.correctAlternative,
+        acceptedAlternatives: acceptedAlternativesOf(question),
+        answerKey: question.answerKey,
         comment: question.comment,
+        commentary: question.commentary,
         nextReviewDay: attempt.nextReviewDay ?? nextReviewDayFor(logicalDay, null, weight),
         answeredCount,
         totalQuestions: session.totalQuestions,
@@ -1355,7 +1391,10 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
           examType: question.examType,
           status: question.status,
           source: question.source,
+          acceptedAlternatives: acceptedAlternativesOf(question),
+          answerKey: question.answerKey,
           comment: question.comment,
+          commentary: question.commentary,
           notes: sortedNotes.map(toNoteView),
           highlights: highlights
             .filter((highlight) => highlight.questionId === question.id)

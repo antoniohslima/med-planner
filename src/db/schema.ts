@@ -250,6 +250,21 @@ export const customSubject = pgTable(
   ],
 );
 
+export interface QuestionCommentary {
+  mainTheme: string | null;
+  subtheme: string | null;
+  specialty: string | null;
+  correctExplanation: string;
+  alternativeExplanations: (string | null)[];
+  keyPoints: string | null;
+  keyConcept: string | null;
+  references: string | null;
+  examUrl: string | null;
+  answerKeyUrl: string | null;
+  reviewStatus: string | null;
+  updateNotes: string | null;
+}
+
 export const question = pgTable(
   'question',
   {
@@ -268,6 +283,9 @@ export const question = pgTable(
       .notNull()
       .default('valid'),
     comment: text('comment'),
+    commentary: jsonb('commentary').$type<QuestionCommentary>(),
+    acceptedAlternatives: jsonb('accepted_alternatives').$type<number[]>(),
+    answerKey: text('answer_key').$type<'final' | 'preliminary'>().notNull().default('final'),
     source: text('source').$type<'example' | 'imported'>().notNull().default('imported'),
     createdAt: timestamp('created_at').defaultNow().notNull(),
   },
@@ -278,6 +296,7 @@ export const question = pgTable(
       'question_correct_alternative_range',
       sql`${table.correctAlternative} between 0 and 4`,
     ),
+    check('question_answer_key_values', sql`${table.answerKey} in ('final', 'preliminary')`),
   ],
 );
 

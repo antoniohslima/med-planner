@@ -19,6 +19,11 @@ import {
   XIcon,
 } from '@/components/ui/icons';
 import { Toggle } from '@/components/ui/Toggle';
+import {
+  QuestionCommentary,
+  type QuestionAnswerKey,
+  type QuestionCommentaryView,
+} from '@/components/ui/QuestionCommentary';
 import { QuestionNotes, type PersonalNote } from '@/components/ui/QuestionNotes';
 import { ApiClientError, apiGet, apiSend } from '@/lib/api-client';
 import { isUuid } from '@/shared/uuid';
@@ -95,7 +100,10 @@ interface QuestionView {
   chosenAlternative: number | null;
   correct: boolean | null;
   correctAlternative: number | null;
+  acceptedAlternatives: number[] | null;
+  answerKey: QuestionAnswerKey;
   comment: string | null;
+  commentary: QuestionCommentaryView | null;
   metacognition: Metacognition | null;
   nextReviewDay: string | null;
   notes: PersonalNote[];
@@ -305,7 +313,10 @@ export default function QuestionsPage() {
   const [feedback, setFeedback] = useState<{
     correct: boolean;
     correctAlternative: number;
+    acceptedAlternatives: number[];
+    answerKey: QuestionAnswerKey;
     comment: string | null;
+    commentary: QuestionCommentaryView | null;
     nextReviewDay: string | null;
   } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -577,7 +588,10 @@ export default function QuestionsPage() {
         setFeedback({
           correct: current.correct === true,
           correctAlternative: current.correctAlternative ?? 0,
+          acceptedAlternatives: current.acceptedAlternatives ?? [current.correctAlternative ?? 0],
+          answerKey: current.answerKey,
           comment: current.comment,
+          commentary: current.commentary,
           nextReviewDay: current.nextReviewDay,
         });
       } else {
@@ -791,7 +805,10 @@ export default function QuestionsPage() {
       const result = await apiSend<{
         correct: boolean;
         correctAlternative: number;
+        acceptedAlternatives: number[];
+        answerKey: QuestionAnswerKey;
         comment: string | null;
+        commentary: QuestionCommentaryView | null;
         nextReviewDay: string;
       }>(`/api/v1/questions/sessions/${session.id}/answer`, 'POST', {
         question_id: currentQuestion.id,
@@ -821,7 +838,9 @@ export default function QuestionsPage() {
                       chosenAlternative: chosen,
                       correct: result.correct,
                       correctAlternative: result.correctAlternative,
+                      acceptedAlternatives: result.acceptedAlternatives,
                       comment: result.comment,
+                      commentary: result.commentary,
                       nextReviewDay: result.nextReviewDay,
                     }
                   : question,
@@ -1311,7 +1330,7 @@ export default function QuestionsPage() {
             {currentQuestion.alternatives.map((alternative, index) => {
               const isChosen = chosen === index;
               const isCut = feedback === null && cutAlternatives.has(index);
-              const isCorrect = feedback !== null && feedback.correctAlternative === index;
+              const isCorrect = feedback !== null && feedback.acceptedAlternatives.includes(index);
               const isWrongChoice = feedback !== null && isChosen && !feedback.correct;
               return (
                 <div key={index} className="flex items-stretch gap-2">
@@ -1453,9 +1472,14 @@ export default function QuestionsPage() {
               >
                 {feedback.correct ? 'Você acertou.' : 'Você errou.'}
               </p>
-              {feedback.comment && (
-                <p className="text-sm leading-relaxed text-[var(--muted)]">{feedback.comment}</p>
-              )}
+              <QuestionCommentary
+                commentary={feedback.commentary}
+                comment={feedback.comment}
+                acceptedAlternatives={feedback.acceptedAlternatives}
+                chosenAlternative={chosen}
+                answerKey={feedback.answerKey}
+                status={currentQuestion.status}
+              />
               <p className="text-sm font-semibold">Como foi essa resposta?</p>
               <div className="flex flex-wrap gap-2">
                 {feedback.correct ? (

@@ -36,3 +36,34 @@ Remove questões `acervo:%` sem tentativas, itens de sessão, notas ou marcaçõ
 ## Falta para produção
 Avaliação jurídica, recortes das 319 questões com imagem, gabarito comentado, gabaritos
 definitivos pendentes (FMUSP 2027, ENARE 2023/2024) e ENARE 2025/FGV (100q).
+
+---
+
+# Questões comentadas (ENARE, SES-PE, USP-SP)
+
+Importa o `banco_geral.csv` (1.480 questões com comentário completo; é a união exata de
+`questoes_enare.csv`, `questoes_ses-pe.csv` e `questoes_usp-sp.csv`). Mesmas travas do acervo:
+dry-run por padrão, gravação só com `ACERVO_TESTE=1` + `ACERVO_TEST_DATABASE_URL`, nunca na Vercel/CI.
+
+## Como rodar em teste
+1. `npm run db:migrate` (migration 0016: `commentary`, `accepted_alternatives`, `answer_key` em `question`).
+2. Dry-run: `npm run import:comentadas -- --file=/caminho/banco_geral.csv --control=/caminho/controle_de_provas.csv`
+3. Gravar: `ACERVO_TESTE=1 ACERVO_TEST_DATABASE_URL=<teste> npm run import:comentadas -- --apply --file=/caminho/banco_geral.csv --control=/caminho/controle_de_provas.csv`
+4. Desfazer só as comentadas: `ACERVO_TESTE=1 ACERVO_TEST_DATABASE_URL=<teste> npm run import:comentadas -- --undo`
+   (o `import:acervo -- --undo` também as remove, porque o id começa com `acervo:`).
+
+## Mapeamento
+- Id: `acervo:comentada:<banca>-<ano>-q<NNN>` (ex.: `acervo:comentada:usp-sp-2023-q001`). Reimportar
+  **atualiza** a questão (upsert): é assim que entra o gabarito definitivo quando sair.
+- Assunto do catálogo e dependência de imagem vêm de `catalog/sources/commented-questions-subjects.json`
+  (chave → `subject_id`, `depends_on_image`), gerado por classificação revisada contra `catalog/tree.json`.
+- `banca` vira `process`/`institution`; a organizadora (`--control`) vira `board`; `ano` é o ano do processo.
+- `ANULADA` → `status='annulled'`; dependente de imagem → `status='problematic'`.
+- Gabarito duplo (`A/B`): as duas contam como acerto (`accepted_alternatives`).
+- `situacao_questao` "Pendente…" → `answer_key='preliminary'`; a tela avisa que o gabarito é preliminar.
+- Comentário: `comment` recebe o comentário da correta; `commentary` guarda justificativa por
+  alternativa, "o que você precisa saber", conceito-chave, referências e links (só http/https).
+
+## Rejeitadas conhecidas
+- SES-PE 2026 Q68: alternativas misturadas com os casos do enunciado na extração. Precisa ser
+  corrigida no CSV de origem antes de entrar.

@@ -5,6 +5,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { Card } from '@/components/ui/Card';
 import { HighlightedText } from '@/components/ui/HighlightedText';
 import { CheckIcon, NoteIcon, SearchIcon } from '@/components/ui/icons';
+import {
+  QuestionCommentary,
+  type QuestionAnswerKey,
+  type QuestionCommentaryView,
+} from '@/components/ui/QuestionCommentary';
 import { QuestionNotes, type PersonalNote } from '@/components/ui/QuestionNotes';
 import { apiGet, apiSend } from '@/lib/api-client';
 import type { HighlightColor } from '@/lib/highlight-segments';
@@ -35,7 +40,10 @@ interface AnnotatedQuestion {
   examType: 'R1' | 'R+';
   status: 'valid' | 'annulled' | 'outdated' | 'problematic';
   source: 'example' | 'imported';
+  acceptedAlternatives: number[];
+  answerKey: QuestionAnswerKey;
   comment: string | null;
+  commentary: QuestionCommentaryView | null;
   notes: PersonalNote[];
   highlights: QuestionHighlight[];
   lastNoteUpdatedAt: string;
@@ -201,7 +209,7 @@ export default function PersonalNotesPage() {
           </p>
           <div className="flex flex-col gap-2">
             {question.alternatives.map((alternative, index) => {
-              const isCorrect = question.correctAlternative === index;
+              const isCorrect = question.acceptedAlternatives.includes(index);
               return (
                 <div
                   key={index}
@@ -234,9 +242,14 @@ export default function PersonalNotesPage() {
               );
             })}
           </div>
-          {question.comment && (
-            <p className="text-sm leading-relaxed text-[var(--muted)]">{question.comment}</p>
-          )}
+          <QuestionCommentary
+            commentary={question.commentary}
+            comment={question.comment}
+            acceptedAlternatives={question.acceptedAlternatives}
+            chosenAlternative={null}
+            answerKey={question.answerKey}
+            status={question.status}
+          />
           <div className="border-t border-[var(--border)] pt-4">
             <QuestionNotes
               notes={question.notes}

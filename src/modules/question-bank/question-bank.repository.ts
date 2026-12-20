@@ -4,6 +4,7 @@ import type { Executor } from '@/db/client';
 import type { SubjectQuestionCounts } from '@/engine/area-question-progress';
 import type { Metacognition, StoredMetacognition } from '@/engine/question-selection';
 import {
+  type QuestionCommentary,
   question,
   questionAttempt,
   questionHighlight,
@@ -13,7 +14,8 @@ import {
 } from '@/db/schema';
 
 export type QuestionStatus = 'valid' | 'annulled' | 'outdated' | 'problematic';
-export type { Metacognition, StoredMetacognition };
+export type QuestionAnswerKey = 'final' | 'preliminary';
+export type { Metacognition, QuestionCommentary, StoredMetacognition };
 
 export interface QuestionRow {
   id: string;
@@ -28,6 +30,9 @@ export interface QuestionRow {
   examType: 'R1' | 'R+';
   status: QuestionStatus;
   comment: string | null;
+  commentary: QuestionCommentary | null;
+  acceptedAlternatives: number[] | null;
+  answerKey: QuestionAnswerKey;
   source: 'example' | 'imported';
 }
 
@@ -161,6 +166,9 @@ function toQuestionRow(row: typeof question.$inferSelect): QuestionRow {
     examType: row.examType,
     status: row.status,
     comment: row.comment,
+    commentary: row.commentary ?? null,
+    acceptedAlternatives: row.acceptedAlternatives ?? null,
+    answerKey: row.answerKey,
     source: row.source,
   };
 }

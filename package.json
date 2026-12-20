@@ -16,7 +16,8 @@
     "publish:catalog": "tsx scripts/publish-catalog.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "import:acervo": "tsx scripts/import-acervo.ts"
+    "import:acervo": "tsx scripts/import-acervo.ts",
+    "import:comentadas": "tsx scripts/import-commented-questions.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.2",

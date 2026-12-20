@@ -1,14 +1,20 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { desc, eq, sql } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 
 import { getDatabase } from '../src/db/client';
-import { catalogNode, catalogVersion, question } from '../src/db/schema';
+import { question } from '../src/db/schema';
 import {
   parseAcervoDataset,
   planImport,
 } from '../src/modules/question-bank/acervo-import';
+
+import {
+  loadCatalogNodes,
+  requireTestEnvironment,
+  selectTestDatabase,
+} from './lib/acervo-test-database';
 
 const INSERT_CHUNK_SIZE = 500;
 
@@ -20,41 +26,10 @@ const datasetPath = path.resolve(
   fileArg ? fileArg.slice('--file='.length) : 'acervo/questoes.jsonl',
 );
 
-const testDatabaseUrl = process.env.ACERVO_TEST_DATABASE_URL;
-if (testDatabaseUrl) {
-  process.env.DATABASE_URL = testDatabaseUrl;
-} else {
-  delete process.env.DATABASE_URL;
-}
-
-function describeDatabaseTarget(url: string): string {
-  try {
-    const parsed = new URL(url);
-    return `${parsed.username}@${parsed.host}${parsed.pathname}`;
-  } catch {
-    return 'URL inválida';
-  }
-}
-
-function requireTestEnvironment(): void {
-  if (process.env.VERCEL || process.env.CI) {
-    throw new Error('Trava de teste: a importação do acervo não roda na Vercel nem no CI.');
-  }
-  if (process.env.ACERVO_TESTE !== '1') {
-    throw new Error(
-      'Trava de teste: defina ACERVO_TESTE=1 para gravar. Sem a flag, rode só o dry-run.',
-    );
-  }
-  if (!testDatabaseUrl) {
-    throw new Error(
-      'ACERVO_TEST_DATABASE_URL é obrigatória (banco de teste). DATABASE_URL é ignorada de propósito.',
-    );
-  }
-  console.log(`Banco alvo (teste): ${describeDatabaseTarget(testDatabaseUrl)}`);
-}
+const testDatabaseUrl = selectTestDatabase();
 
 async function main(): Promise<void> {
-  if (apply || undo) requireTestEnvironment();
+  if (apply || undo) requireTestEnvironment(testDatabaseUrl);
 
   if (undo) {
     const db = getDatabase();
@@ -75,32 +50,7 @@ async function main(): Promise<void> {
   const raw = await readFile(datasetPath, 'utf8');
   const questions = parseAcervoDataset(raw);
 
-  let nodes: { id: string; parentId: string | null; name: string | null }[];
-  if (process.env.DATABASE_URL) {
-    const db = getDatabase();
-    const [latest] = await db
-      .select()
-      .from(catalogVersion)
-      .orderBy(desc(catalogVersion.number))
-      .limit(1);
-    if (!latest) throw new Error('Nenhuma versão de catálogo publicada. Rode publish:catalog antes.');
-    nodes = await db
-      .select({ id: catalogNode.id, parentId: catalogNode.parentId, name: catalogNode.name })
-      .from(catalogNode)
-      .where(eq(catalogNode.catalogVersion, latest.number));
-  } else if (!apply) {
-    const tree = JSON.parse(
-      await readFile(path.resolve(process.cwd(), 'catalog/tree.json'), 'utf8'),
-    ) as { nodes: { id: string; parent_id: string | null; name: string }[] };
-    nodes = tree.nodes.map((node) => ({
-      id: node.id,
-      parentId: node.parent_id,
-      name: node.name,
-    }));
-    console.log('Dry-run sem ACERVO_TEST_DATABASE_URL: usando catalog/tree.json como referência da árvore.');
-  } else {
-    throw new Error('ACERVO_TEST_DATABASE_URL é obrigatória para gravar (banco de teste).');
-  }
+  const nodes = await loadCatalogNodes(apply);
 
   const plan = planImport(questions, nodes);
   console.log(`Dataset: ${plan.total} questões | prontas: ${plan.rows.length} | inválidas: ${plan.invalid}`);
