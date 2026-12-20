@@ -43,27 +43,47 @@ definitivos pendentes (FMUSP 2027, ENARE 2023/2024) e ENARE 2025/FGV (100q).
 
 Importa o `banco_geral.csv` (1.480 questões com comentário completo; é a união exata de
 `questoes_enare.csv`, `questoes_ses-pe.csv` e `questoes_usp-sp.csv`). Mesmas travas do acervo:
-dry-run por padrão, gravação só com `ACERVO_TESTE=1` + `ACERVO_TEST_DATABASE_URL`, nunca na Vercel/CI.
+dry-run por padrão, gravação só com `ACERVO_TESTE=1` + `ACERVO_TEST_DATABASE_URL`, nunca na Vercel/CI,
+e o script **recusa** um `ACERVO_TEST_DATABASE_URL` no mesmo host do `DATABASE_URL` (env ou `.env*`).
+**Não é liberação para alunos**: avaliação jurídica e revisão médica dos comentários (escritos com IA) pendentes.
+
+## Ordem de deploy
+Subir antes a `fix/security-audit-findings` (migrations 0014 e 0015) e confirmar o migrate verde em
+produção; só depois esta mudança (migration 0016). O código novo lê as colunas da 0016.
 
 ## Como rodar em teste
 1. `npm run db:migrate` (migration 0016: `commentary`, `accepted_alternatives`, `answer_key` em `question`).
 2. Dry-run: `npm run import:comentadas -- --file=/caminho/banco_geral.csv --control=/caminho/controle_de_provas.csv`
-3. Gravar: `ACERVO_TESTE=1 ACERVO_TEST_DATABASE_URL=<teste> npm run import:comentadas -- --apply --file=/caminho/banco_geral.csv --control=/caminho/controle_de_provas.csv`
-4. Desfazer só as comentadas: `ACERVO_TESTE=1 ACERVO_TEST_DATABASE_URL=<teste> npm run import:comentadas -- --undo`
-   (o `import:acervo -- --undo` também as remove, porque o id começa com `acervo:`).
+3. Gravar: `ACERVO_TESTE=1 ACERVO_TEST_DATABASE_URL=<teste> npm run import:comentadas -- --apply --file=... --control=...`
+   - Se o banco já tem o acervo antigo das mesmas provas, o script para e pede `--replace-legacy`
+     (remove as antigas sem dados de usuário; as que têm ficam e são listadas).
+   - Se uma questão com marcações de usuário mudar de texto, o script para e pede `--force`
+     (grava e apaga essas marcações, cujos offsets ficariam errados).
+4. Desfazer só as comentadas: `ACERVO_TESTE=1 ACERVO_TEST_DATABASE_URL=<teste> npm run import:comentadas -- --undo`.
 
-## Mapeamento
-- Id: `acervo:comentada:<banca>-<ano>-q<NNN>` (ex.: `acervo:comentada:usp-sp-2023-q001`). Reimportar
-  **atualiza** a questão (upsert): é assim que entra o gabarito definitivo quando sair.
-- Assunto do catálogo e dependência de imagem vêm de `catalog/sources/commented-questions-subjects.json`
-  (chave → `subject_id`, `depends_on_image`), gerado por classificação revisada contra `catalog/tree.json`.
-- `banca` vira `process`/`institution`; a organizadora (`--control`) vira `board`; `ano` é o ano do processo.
-- `ANULADA` → `status='annulled'`; dependente de imagem → `status='problematic'`.
-- Gabarito duplo (`A/B`): as duas contam como acerto (`accepted_alternatives`).
-- `situacao_questao` "Pendente…" → `answer_key='preliminary'`; a tela avisa que o gabarito é preliminar.
-- Comentário: `comment` recebe o comentário da correta; `commentary` guarda justificativa por
-  alternativa, "o que você precisa saber", conceito-chave, referências e links (só http/https).
+## Mapeamento e regras
+- Id: `acervo:comentada:<banca>-<ano>-q<NNN>`. Reimportar **atualiza** (upsert) e, na mesma transação,
+  recalcula `question_attempt.correct`/`subject_id` das tentativas afetadas e ajusta `subject_progress`.
+  Status `outdated` marcado à mão é preservado.
+- `scripts/data/commented-questions-subjects.json` (fora de `catalog/` para não disparar o publish do
+  catálogo): por chave, `subject_id` (sempre um assunto folha), `depends_on_image` e correções opcionais:
+  `exclude` (motivo), `explanation_order` (realinha justificativas deslocadas), `hidden_explanations`
+  e `text_fixes` (erros de OCR).
+- `banca` vira `process`/`institution`; organizadora (`--control`) vira `board`; `ano` é o ano do processo.
+- `ANULADA` → `status='annulled'`, sem gabarito: qualquer resposta conta como acerto (regra da banca).
+- Dependente de imagem → `status='problematic'`; alternativas que são só `[imagem]`, repetidas ou texto
+  vazado de outra questão são rejeitadas. "Note e adote" na última alternativa vai para o enunciado.
+- Gabarito duplo (`A/B`): as duas contam como acerto.
+- "Pendente…" → `answer_key='preliminary'`: selo "Gabarito preliminar" na questão e filtro
+  "Excluir gabarito preliminar" na sessão.
+- O comentário fica só em `commentary` (o `comment` legado fica vazio) e é lido apenas para questões
+  respondidas/anotadas. `reviewStatus`/`updateNotes` (notas internas) nunca vão para o cliente.
+- Links de prova/gabarito só entram se forem de fonte oficial (gov.br, inep, fuvest, upenet, aocp);
+  as cópias de cursinho do ENARE 2025 ficam sem link.
 
-## Rejeitadas conhecidas
-- SES-PE 2026 Q68: alternativas misturadas com os casos do enunciado na extração. Precisa ser
-  corrigida no CSV de origem antes de entrar.
+## Rejeitadas / pendências conhecidas
+- Excluídas no mapeamento: SES-PE 2026 Q68 (alternativas misturadas com o enunciado) e USP-SP 2023 Q115
+  (A e B idênticas; itens da prescrição vazaram para a Q116). Corrigir no CSV de origem.
+- ENARE 2026 Q2/40/88 (excluídas do cálculo pelo Inep) entram como anuladas, como no controle; as do
+  ENARE 2027 com o mesmo motivo mantêm a letra, também como no controle.
+- Recortes de imagem, revisão médica, avaliação jurídica e SES-PE 2027 (aguardando definitivo).

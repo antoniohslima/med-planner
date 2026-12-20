@@ -71,6 +71,7 @@ export interface SessionFiltersInput {
   includeAnnulled: boolean;
   includeOutdated: boolean;
   includeProblematic: boolean;
+  excludePreliminary?: boolean;
   quantity: number;
   mode?: QuestionSelectionMode;
 }
@@ -82,6 +83,27 @@ export interface QuestionAvailabilityFiltersInput {
   includeAnnulled?: boolean;
   includeOutdated?: boolean;
   includeProblematic?: boolean;
+  excludePreliminary?: boolean;
+}
+
+export type PublicQuestionCommentary = Omit<QuestionCommentary, 'reviewStatus' | 'updateNotes'>;
+
+export function toPublicCommentary(
+  commentary: QuestionCommentary | null | undefined,
+): PublicQuestionCommentary | null {
+  if (!commentary) return null;
+  return {
+    mainTheme: commentary.mainTheme,
+    subtheme: commentary.subtheme,
+    specialty: commentary.specialty,
+    correctExplanation: commentary.correctExplanation,
+    alternativeExplanations: commentary.alternativeExplanations,
+    keyPoints: commentary.keyPoints,
+    keyConcept: commentary.keyConcept,
+    references: commentary.references,
+    examUrl: commentary.examUrl,
+    answerKeyUrl: commentary.answerKeyUrl,
+  };
 }
 
 export interface QuestionView {
@@ -105,7 +127,7 @@ export interface QuestionView {
   acceptedAlternatives: number[] | null;
   answerKey: QuestionAnswerKey;
   comment: string | null;
-  commentary: QuestionCommentary | null;
+  commentary: PublicQuestionCommentary | null;
   metacognition: Metacognition | null;
   nextReviewDay: string | null;
   notes: QuestionNoteView[];
@@ -138,7 +160,7 @@ export interface AnnotatedQuestionView {
   subjectPath: string;
   statement: string;
   alternatives: string[];
-  correctAlternative: number;
+  correctAlternative: number | null;
   process: string | null;
   institution: string | null;
   board: string | null;
@@ -149,7 +171,7 @@ export interface AnnotatedQuestionView {
   acceptedAlternatives: number[];
   answerKey: QuestionAnswerKey;
   comment: string | null;
-  commentary: QuestionCommentary | null;
+  commentary: PublicQuestionCommentary | null;
   notes: QuestionNoteView[];
   highlights: QuestionHighlightView[];
   lastNoteUpdatedAt: string;
@@ -229,11 +251,11 @@ export interface OngoingSessionView {
 
 export interface AnswerResult {
   correct: boolean;
-  correctAlternative: number;
+  correctAlternative: number | null;
   acceptedAlternatives: number[];
   answerKey: QuestionAnswerKey;
   comment: string | null;
-  commentary: QuestionCommentary | null;
+  commentary: PublicQuestionCommentary | null;
   nextReviewDay: string;
   answeredCount: number;
   totalQuestions: number;
@@ -328,20 +350,23 @@ export interface QuestionBankService {
   deleteHighlight(userId: string, highlightId: string): Promise<boolean>;
 }
 
-export function acceptedAlternativesOf(
-  question: Pick<QuestionRow, 'correctAlternative' | 'acceptedAlternatives'>,
-): number[] {
+type AnswerKeyFields = Pick<QuestionRow, 'correctAlternative' | 'acceptedAlternatives' | 'status'>;
+
+export function acceptedAlternativesOf(question: AnswerKeyFields): number[] {
+  if (question.status === 'annulled') return [];
   const accepted = question.acceptedAlternatives ?? [];
   return accepted.includes(question.correctAlternative)
     ? [...accepted].sort((first, second) => first - second)
     : [question.correctAlternative, ...accepted].sort((first, second) => first - second);
 }
 
-export function isAcceptedAlternative(
-  question: Pick<QuestionRow, 'correctAlternative' | 'acceptedAlternatives'>,
-  chosenAlternative: number,
-): boolean {
+export function isAcceptedAlternative(question: AnswerKeyFields, chosenAlternative: number): boolean {
+  if (question.status === 'annulled') return true;
   return acceptedAlternativesOf(question).includes(chosenAlternative);
+}
+
+export function publicCorrectAlternative(question: AnswerKeyFields): number | null {
+  return question.status === 'annulled' ? null : question.correctAlternative;
 }
 
 export function allowedStatuses(input: {
@@ -364,6 +389,7 @@ export function selectQuestions(
   const statuses = new Set(allowedStatuses(input));
   return questions.filter((question) => {
     if (!statuses.has(question.status)) return false;
+    if (input.excludePreliminary && question.answerKey === 'preliminary') return false;
     if (leafSubjectIds !== null && !leafSubjectIds.has(question.subjectId)) return false;
     const process = input.process ?? input.institution;
     if (process && question.process !== process) return false;
@@ -511,7 +537,6 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       examType: 'R1',
       status: 'valid',
       comment: question.comment,
-      commentary: null,
       acceptedAlternatives: null,
       answerKey: 'final',
       source: 'example',
@@ -577,6 +602,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     } | null,
     notes: QuestionNoteRow[] = [],
     highlights: QuestionHighlightRow[] = [],
+    commentary: QuestionCommentary | null = null,
   ): QuestionView {
     const ancestorIds = context.ancestors.get(question.subjectId) ?? [];
     const path = [...ancestorIds]
@@ -600,11 +626,11 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       answered: attempt !== null,
       chosenAlternative: attempt?.chosenAlternative ?? null,
       correct: attempt?.correct ?? null,
-      correctAlternative: attempt === null ? null : question.correctAlternative,
+      correctAlternative: attempt === null ? null : publicCorrectAlternative(question),
       acceptedAlternatives: attempt === null ? null : acceptedAlternativesOf(question),
       answerKey: question.answerKey,
       comment: attempt === null ? null : question.comment,
-      commentary: attempt === null ? null : question.commentary,
+      commentary: attempt === null ? null : toPublicCommentary(commentary),
       metacognition: normalizeMetacognition(attempt?.metacognition ?? null),
       nextReviewDay: attempt?.nextReviewDay ?? null,
       notes: notes.map(toNoteView),
@@ -775,6 +801,9 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     const attemptByQuestion = new Map(
       sessionAttempts.map((attempt) => [attempt.questionId, attempt]),
     );
+    const commentaries = await repository.listCommentaries(
+      questionIds.filter((questionId) => attemptByQuestion.has(questionId)),
+    );
     const questions = questionIds
       .map((questionId) => questionById.get(questionId))
       .filter((question): question is QuestionRow => question !== undefined)
@@ -785,6 +814,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
           attemptByQuestion.get(question.id) ?? null,
           notes.filter((note) => note.questionId === question.id),
           highlights.filter((highlight) => highlight.questionId === question.id),
+          commentaries.get(question.id) ?? null,
         ),
       );
     const elapsedSeconds = sessionElapsedSeconds(session, deps.now());
@@ -818,6 +848,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
           includeAnnulled: input.includeAnnulled ?? false,
           includeOutdated: input.includeOutdated ?? false,
           includeProblematic: input.includeProblematic ?? false,
+          excludePreliminary: input.excludePreliminary ?? false,
           quantity: 0,
         },
         null,
@@ -1155,11 +1186,13 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       }
       return {
         correct: attempt.correct,
-        correctAlternative: question.correctAlternative,
+        correctAlternative: publicCorrectAlternative(question),
         acceptedAlternatives: acceptedAlternativesOf(question),
         answerKey: question.answerKey,
         comment: question.comment,
-        commentary: question.commentary,
+        commentary: toPublicCommentary(
+          (await repository.listCommentaries([question.id])).get(question.id),
+        ),
         nextReviewDay: attempt.nextReviewDay ?? nextReviewDayFor(logicalDay, null, weight),
         answeredCount,
         totalQuestions: session.totalQuestions,
@@ -1349,6 +1382,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         notesByQuestion.set(note.questionId, group);
       }
       const term = search ? normalizeSearchTerm(search) : '';
+      const commentaries = await repository.listCommentaries([...notesByQuestion.keys()]);
       const annotated: AnnotatedQuestionView[] = [];
       for (const [questionId, questionNotes] of notesByQuestion) {
         const question = questionById.get(questionId);
@@ -1383,7 +1417,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
           subjectPath,
           statement: question.statement,
           alternatives: question.alternatives,
-          correctAlternative: question.correctAlternative,
+          correctAlternative: publicCorrectAlternative(question),
           process: question.process,
           institution: question.institution,
           board: question.board,
@@ -1394,7 +1428,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
           acceptedAlternatives: acceptedAlternativesOf(question),
           answerKey: question.answerKey,
           comment: question.comment,
-          commentary: question.commentary,
+          commentary: toPublicCommentary(commentaries.get(question.id)),
           notes: sortedNotes.map(toNoteView),
           highlights: highlights
             .filter((highlight) => highlight.questionId === question.id)

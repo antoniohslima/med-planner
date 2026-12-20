@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { CatalogNodeRef } from '../acervo-import';
 import {
   commentedQuestionKey,
+  isOfficialSourceUrl,
   parseAlternatives,
   parseAnswer,
   parseCommentedDataset,
@@ -41,7 +42,7 @@ function commented(overrides: Partial<CommentedQuestion> = {}): CommentedQuestio
     o_que_voce_precisa_saber: 'Pontos.',
     conceito_chave: 'Conceito.',
     referencias_bibliograficas: 'Sabiston.',
-    link_prova_original: 'https://example.org/prova.pdf',
+    link_prova_original: 'https://www.fuvest.br/prova.pdf',
     link_gabarito_oficial: 'javascript:alert(1)',
     situacao_questao: 'Comentário elaborado',
     observacoes_atualizacoes: '',
@@ -157,7 +158,7 @@ describe('planCommentedImport', () => {
       status: 'valid',
     });
     expect(plan.rows[0].commentary.alternativeExplanations).toHaveLength(5);
-    expect(plan.rows[0].commentary.examUrl).toBe('https://example.org/prova.pdf');
+    expect(plan.rows[0].commentary.examUrl).toBe('https://www.fuvest.br/prova.pdf');
     expect(plan.rows[0].commentary.answerKeyUrl).toBeNull();
     expect(plan.byArea).toEqual({ 'Clínica Cirúrgica': 1 });
   });
@@ -210,10 +211,88 @@ describe('planCommentedImport', () => {
 
 describe('accepted alternatives', () => {
   it('accepts any alternative the board accepted', () => {
-    const question = { correctAlternative: 1, acceptedAlternatives: [1, 3] };
+    const question = { correctAlternative: 1, acceptedAlternatives: [1, 3], status: 'valid' as const };
     expect(acceptedAlternativesOf(question)).toEqual([1, 3]);
     expect(isAcceptedAlternative(question, 3)).toBe(true);
     expect(isAcceptedAlternative(question, 0)).toBe(false);
-    expect(acceptedAlternativesOf({ correctAlternative: 2, acceptedAlternatives: null })).toEqual([2]);
+    expect(
+      acceptedAlternativesOf({ correctAlternative: 2, acceptedAlternatives: null, status: 'valid' }),
+    ).toEqual([2]);
+  });
+
+  it('has no key for an annulled question and accepts every answer', () => {
+    const annulled = { correctAlternative: 0, acceptedAlternatives: null, status: 'annulled' as const };
+    expect(acceptedAlternativesOf(annulled)).toEqual([]);
+    expect(isAcceptedAlternative(annulled, 3)).toBe(true);
+  });
+});
+
+describe('data corrections and source safety', () => {
+  it('rejects placeholder, duplicated and fully leaked alternatives', () => {
+    expect(parseAlternatives('(A) [imagem] | (B) [imagem] | (C) [imagem] | (D) [imagem]')).toBeNull();
+    expect(parseAlternatives('(A) (C) | (B) (D) | (C) [imagem] | (D) [imagem]')).toBeNull();
+    expect(parseAlternatives('(A) Igual | (B) Igual | (C) Três | (D) Quatro')).toBeNull();
+    expect(parseAlternatives('(A) Um | (B) Dois | (C) Três | (D) Caso 4 (Questões 107 e 108)')).toBeNull();
+  });
+
+  it('moves a trailing "Note e adote" from the last alternative to the statement', () => {
+    const question = commented({
+      alternativas_originais: 'A) Um.\nB) Dois.\nC) Três.\nD) Quatro. Note e adote: R é rifampicina.',
+    });
+    const plan = planCommentedImport(
+      [question],
+      new Map([[commentedQuestionKey(question), link('cc-principios-ferida')]]),
+      nodes,
+    );
+    expect(plan.rows[0].alternatives[3]).toBe('Quatro.');
+    expect(plan.rows[0].statement).toBe('Classifique a cirurgia.\n\nNote e adote: R é rifampicina.');
+  });
+
+  it('applies exclusions, text fixes and explanation realignment from the mapping', () => {
+    const excluded = commented({ numero_original: 8 });
+    const fixed = commented({ numero_original: 9, enunciado_original: 'Agente: CanTiTa sp.' });
+    const plan = planCommentedImport(
+      [excluded, fixed],
+      new Map<string, CommentedSubjectLink>([
+        [commentedQuestionKey(excluded), { ...link('cc-principios-ferida'), exclude: 'quebrada' }],
+        [
+          commentedQuestionKey(fixed),
+          {
+            ...link('cc-principios-ferida'),
+            textFixes: [['CanTiTa', 'Candida']],
+            explanationOrder: ['b', 'a', 'c', 'd', 'e'],
+            hiddenExplanations: ['e'],
+          },
+        ],
+      ]),
+      nodes,
+    );
+    expect(plan.rejected).toEqual([{ key: 'enare-2023-q008', reason: 'excluded', detail: 'quebrada' }]);
+    expect(plan.rows[0].statement).toBe('Agente: Candida sp.');
+    expect(plan.rows[0].commentary.alternativeExplanations).toEqual([
+      'Errada B.',
+      'Errada A.',
+      'Correta.',
+      'Errada D.',
+      null,
+    ]);
+  });
+
+  it('keeps only official source links', () => {
+    expect(isOfficialSourceUrl('https://www.fuvest.br/prova.pdf')).toBe(true);
+    expect(isOfficialSourceUrl('https://download.inep.gov.br/enamed/x.pdf')).toBe(true);
+    expect(isOfficialSourceUrl('https://arquivos.qconcursos.com/prova.pdf')).toBe(false);
+    expect(isOfficialSourceUrl('https://evilgov.br/x')).toBe(false);
+  });
+
+  it('does not duplicate the correct explanation into the legacy comment', () => {
+    const question = commented();
+    const plan = planCommentedImport(
+      [question],
+      new Map([[commentedQuestionKey(question), link('cc-principios-ferida')]]),
+      nodes,
+    );
+    expect(plan.rows[0].comment).toBeNull();
+    expect(plan.rows[0].commentary.correctExplanation).toBe('Gabarito C.');
   });
 });

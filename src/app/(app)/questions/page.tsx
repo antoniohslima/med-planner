@@ -293,6 +293,7 @@ export default function QuestionsPage() {
   const [excludeAnnulled, setExcludeAnnulled] = useState(true);
   const [includeOutdated, setIncludeOutdated] = useState(false);
   const [includeProblematic, setIncludeProblematic] = useState(false);
+  const [excludePreliminary, setExcludePreliminary] = useState(false);
   const [quantity, setQuantity] = useState(10);
   const [selectionMode, setSelectionMode] =
     useState<QuestionSelectionMode>('new_and_review');
@@ -312,7 +313,7 @@ export default function QuestionsPage() {
   const [cutByQuestion, setCutByQuestion] = useState<Record<string, number[]>>({});
   const [feedback, setFeedback] = useState<{
     correct: boolean;
-    correctAlternative: number;
+    correctAlternative: number | null;
     acceptedAlternatives: number[];
     answerKey: QuestionAnswerKey;
     comment: string | null;
@@ -348,6 +349,7 @@ export default function QuestionsPage() {
     if (!excludeAnnulled) params.set('include_annulled', 'true');
     if (includeOutdated) params.set('include_outdated', 'true');
     if (includeProblematic) params.set('include_problematic', 'true');
+    if (excludePreliminary) params.set('exclude_preliminary', 'true');
     const query = params.toString();
     try {
       setFilters(
@@ -356,7 +358,7 @@ export default function QuestionsPage() {
     } catch {
       setFilters(null);
     }
-  }, [processFilter, year, excludeAnnulled, includeOutdated, includeProblematic]);
+  }, [processFilter, year, excludeAnnulled, includeOutdated, includeProblematic, excludePreliminary]);
 
   const loadStatistics = useCallback(async () => {
     try {
@@ -539,6 +541,7 @@ export default function QuestionsPage() {
         include_annulled: !excludeAnnulled,
         include_outdated: includeOutdated,
         include_problematic: includeProblematic,
+        exclude_preliminary: excludePreliminary,
         quantity: Math.max(1, effectiveQuantity),
         mode: selectionMode,
       });
@@ -587,8 +590,10 @@ export default function QuestionsPage() {
         setChosen(current.chosenAlternative);
         setFeedback({
           correct: current.correct === true,
-          correctAlternative: current.correctAlternative ?? 0,
-          acceptedAlternatives: current.acceptedAlternatives ?? [current.correctAlternative ?? 0],
+          correctAlternative: current.correctAlternative,
+          acceptedAlternatives:
+            current.acceptedAlternatives ??
+            (current.correctAlternative === null ? [] : [current.correctAlternative]),
           answerKey: current.answerKey,
           comment: current.comment,
           commentary: current.commentary,
@@ -804,7 +809,7 @@ export default function QuestionsPage() {
       const durationSeconds = Math.round(questionAccumulatedRef.current + segmentSeconds);
       const result = await apiSend<{
         correct: boolean;
-        correctAlternative: number;
+        correctAlternative: number | null;
         acceptedAlternatives: number[];
         answerKey: QuestionAnswerKey;
         comment: string | null;
@@ -1448,6 +1453,11 @@ export default function QuestionsPage() {
                 <span className="rounded-full border border-[var(--border-strong)] bg-[var(--surface-2)] px-3 py-1 text-xs font-semibold text-[var(--text)]">
                   {currentQuestion.examType}
                 </span>
+                {currentQuestion.answerKey === 'preliminary' && (
+                  <span className="rounded-full border border-[var(--border-strong)] bg-[var(--surface-2)] px-3 py-1 text-xs font-semibold text-[var(--muted)]">
+                    Gabarito preliminar
+                  </span>
+                )}
                 {STATUS_LABEL[currentQuestion.status] && (
                   <span className="rounded-full border border-[var(--danger-border)] bg-[var(--danger-soft)] px-3 py-1 text-xs font-semibold text-[var(--danger-text)]">
                     {STATUS_LABEL[currentQuestion.status]}
@@ -1470,7 +1480,11 @@ export default function QuestionsPage() {
                     : 'text-sm font-bold text-[var(--danger)]'
                 }
               >
-                {feedback.correct ? 'Você acertou.' : 'Você errou.'}
+                {currentQuestion.status === 'annulled'
+                  ? 'Questão anulada: vale ponto para todos.'
+                  : feedback.correct
+                    ? 'Você acertou.'
+                    : 'Você errou.'}
               </p>
               <QuestionCommentary
                 commentary={feedback.commentary}
@@ -1918,6 +1932,15 @@ export default function QuestionsPage() {
               className="h-4 w-4 cursor-pointer accent-[var(--accent)]"
             />
             Incluir problemáticas
+          </label>
+          <label className="flex cursor-pointer items-center gap-2">
+            <input
+              type="checkbox"
+              checked={excludePreliminary}
+              onChange={(e) => setExcludePreliminary(e.target.checked)}
+              className="h-4 w-4 cursor-pointer accent-[var(--accent)]"
+            />
+            Excluir gabarito preliminar
           </label>
         </div>
         <p className="text-xs text-[var(--muted)]">

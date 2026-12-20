@@ -32,7 +32,7 @@ interface AnnotatedQuestion {
   subjectPath: string;
   statement: string;
   alternatives: string[];
-  correctAlternative: number;
+  correctAlternative: number | null;
   process: string | null;
   institution: string | null;
   board: string | null;

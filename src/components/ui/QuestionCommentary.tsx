@@ -11,8 +11,6 @@ export interface QuestionCommentaryView {
   references: string | null;
   examUrl: string | null;
   answerKeyUrl: string | null;
-  reviewStatus: string | null;
-  updateNotes: string | null;
 }
 
 export type QuestionAnswerKey = 'final' | 'preliminary';
@@ -31,7 +29,9 @@ function CommentarySection({ title, children }: { title: string; children: React
       <summary className="cursor-pointer text-sm font-semibold marker:text-[var(--faint)]">
         {title}
       </summary>
-      <div className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{children}</div>
+      <div className="mt-2 text-sm leading-relaxed break-words text-[var(--muted)] [overflow-wrap:anywhere]">
+        {children}
+      </div>
     </details>
   );
 }
@@ -69,7 +69,7 @@ export function QuestionCommentary({
     <div className="flex flex-col gap-2.5">
       {status === 'annulled' && (
         <p className="rounded-[10px] bg-[var(--danger-soft)] px-3 py-2 text-xs font-medium text-[var(--danger)]">
-          Questão anulada pela banca. O gabarito mostrado é só referência.
+          Questão anulada pela banca: não há gabarito, e qualquer resposta conta como acerto.
         </p>
       )}
       {answerKey === 'preliminary' && (
@@ -89,7 +89,7 @@ export function QuestionCommentary({
         </p>
       )}
       {explanation && (
-        <p className="whitespace-pre-line text-sm leading-relaxed text-[var(--muted)]">
+        <p className="whitespace-pre-line text-sm leading-relaxed break-words text-[var(--muted)] [overflow-wrap:anywhere]">
           {explanation}
         </p>
       )}

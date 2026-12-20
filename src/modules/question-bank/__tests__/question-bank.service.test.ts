@@ -24,7 +24,6 @@ function makeQuestion(overrides: Partial<QuestionRow> = {}): QuestionRow {
     examType: 'R1',
     status: 'valid',
     comment: null,
-    commentary: null,
     acceptedAlternatives: null,
     answerKey: 'final',
     source: 'example',

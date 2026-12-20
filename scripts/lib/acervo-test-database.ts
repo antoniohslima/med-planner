@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -7,7 +8,47 @@ import { getDatabase } from '../../src/db/client';
 import { catalogNode, catalogVersion } from '../../src/db/schema';
 import type { CatalogNodeRef } from '../../src/modules/question-bank/acervo-import';
 
+const PRODUCTION_ENV_FILES = ['.env', '.env.local', '.env.production', '.env.production.local'];
+
+const knownProductionUrls: string[] = [];
+
+function databaseUrlsFromEnvFiles(): string[] {
+  return PRODUCTION_ENV_FILES.flatMap((file) => {
+    try {
+      return readFileSync(path.resolve(process.cwd(), file), 'utf8')
+        .split('\n')
+        .map((line) => /^\s*(?:export\s+)?DATABASE_URL\s*=\s*["']?([^"'\s]+)/.exec(line)?.[1])
+        .filter((value): value is string => Boolean(value));
+    } catch {
+      return [];
+    }
+  });
+}
+
+export function databaseIdentity(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    const port = parsed.port || '5432';
+    return `${parsed.hostname.toLowerCase()}:${port}${parsed.pathname.replace(/\/+$/, '') || '/postgres'}`;
+  } catch {
+    return null;
+  }
+}
+
+export function isKnownProductionDatabase(url: string, productionUrls: string[]): boolean {
+  const target = databaseIdentity(url);
+  if (target === null) return true;
+  const targetHost = target.split(':')[0];
+  return productionUrls.some((productionUrl) => {
+    const production = databaseIdentity(productionUrl);
+    if (production === null) return false;
+    return production === target || production.split(':')[0] === targetHost;
+  });
+}
+
 export function selectTestDatabase(): string | undefined {
+  if (process.env.DATABASE_URL) knownProductionUrls.push(process.env.DATABASE_URL);
+  knownProductionUrls.push(...databaseUrlsFromEnvFiles());
   const testDatabaseUrl = process.env.ACERVO_TEST_DATABASE_URL;
   if (testDatabaseUrl) {
     process.env.DATABASE_URL = testDatabaseUrl;
@@ -38,6 +79,11 @@ export function requireTestEnvironment(testDatabaseUrl: string | undefined): voi
   if (!testDatabaseUrl) {
     throw new Error(
       'ACERVO_TEST_DATABASE_URL é obrigatória (banco de teste). DATABASE_URL é ignorada de propósito.',
+    );
+  }
+  if (isKnownProductionDatabase(testDatabaseUrl, knownProductionUrls)) {
+    throw new Error(
+      'Trava de teste: ACERVO_TEST_DATABASE_URL aponta para o mesmo host do DATABASE_URL (produção) ou é inválida. Use um banco de teste separado.',
     );
   }
   console.log(`Banco alvo (teste): ${describeDatabaseTarget(testDatabaseUrl)}`);

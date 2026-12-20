@@ -11,7 +11,9 @@ const MAX_ALTERNATIVES = 5;
 const ALTERNATIVE_LETTERS = ['A', 'B', 'C', 'D', 'E'] as const;
 const ANNULLED_ANSWER = 'ANULADA';
 const PRELIMINARY_STATUS_PREFIX = 'pendente';
-const LEAKED_SHARED_TEXT_PATTERN = /\s+(?:Caso \d+ \(Quest|TEXTO PARA AS QUEST)/i;
+const LEAKED_SHARED_TEXT_PATTERN = /(?:^|\s+)(?:\(?[A-E]\)\s*)?(?:Caso \d+ \(Quest|TEXTO PARA AS QUEST)/i;
+const STATEMENT_NOTE_PATTERN = /\s+(Note e adote:[\s\S]*)$/;
+const PLACEHOLDER_ALTERNATIVE_PATTERN = /^(?:\[imagem[^\]]*\]|\(?[A-E]\)(?:\s*\[imagem[^\]]*\])?)$/i;
 const EMBEDDED_MARKER_PATTERN = /(?:^|\s)\(?[A-E]\)\s/g;
 
 const commentedRowSchema = z.object({
@@ -48,15 +50,38 @@ const examControlRowSchema = z.object({
   organizadora: z.string().trim(),
 });
 
+type AlternativeLetter = 'a' | 'b' | 'c' | 'd' | 'e';
+
 export interface CommentedSubjectLink {
   subjectId: string;
   dependsOnImage: boolean;
+  exclude?: string;
+  explanationOrder?: AlternativeLetter[];
+  hiddenExplanations?: AlternativeLetter[];
+  textFixes?: [string, string][];
 }
+
+const alternativeLetterSchema = z.enum(['a', 'b', 'c', 'd', 'e']);
 
 const subjectLinksSchema = z.record(
   z.string().min(1),
-  z.object({ subject_id: z.string().min(1), depends_on_image: z.boolean() }),
+  z.object({
+    subject_id: z.string().min(1),
+    depends_on_image: z.boolean(),
+    exclude: z.string().min(1).optional(),
+    explanation_order: z.array(alternativeLetterSchema).min(4).max(5).optional(),
+    hidden_explanations: z.array(alternativeLetterSchema).optional(),
+    text_fixes: z.array(z.tuple([z.string().min(1), z.string()])).optional(),
+  }),
 );
+
+export const OFFICIAL_SOURCE_HOSTS = [
+  'gov.br',
+  'inep.gov.br',
+  'fuvest.br',
+  'upenet.com.br',
+  'institutoaocp.org.br',
+] as const;
 
 export function parseCsv(raw: string): string[][] {
   const text = raw.startsWith('\uFEFF') ? raw.slice(1) : raw;
@@ -147,7 +172,14 @@ export function parseSubjectLinks(raw: string): Map<string, CommentedSubjectLink
   return new Map(
     Object.entries(parsed.data).map(([key, link]) => [
       key,
-      { subjectId: link.subject_id, dependsOnImage: link.depends_on_image },
+      {
+        subjectId: link.subject_id,
+        dependsOnImage: link.depends_on_image,
+        exclude: link.exclude,
+        explanationOrder: link.explanation_order,
+        hiddenExplanations: link.hidden_explanations,
+        textFixes: link.text_fixes,
+      },
     ]),
   );
 }
@@ -205,24 +237,48 @@ function isValidAlternativeList(alternatives: string[] | null): alternatives is 
     alternatives.length <= MAX_ALTERNATIVES &&
     alternatives.every(
       (alternative) =>
-        alternative !== '' && (alternative.match(EMBEDDED_MARKER_PATTERN) ?? []).length < 2,
-    )
+        alternative !== '' &&
+        !PLACEHOLDER_ALTERNATIVE_PATTERN.test(alternative) &&
+        (alternative.match(EMBEDDED_MARKER_PATTERN) ?? []).length < 2,
+    ) &&
+    new Set(alternatives.map((alternative) => alternative.toLowerCase())).size === alternatives.length
   );
 }
 
-export function parseAlternatives(text: string): string[] | null {
+function cleanLastAlternative(alternatives: string[] | null): {
+  alternatives: string[] | null;
+  statementNote: string | null;
+} {
+  if (!alternatives || alternatives.length === 0) return { alternatives, statementNote: null };
+  const cleaned = [...alternatives];
+  const lastIndex = cleaned.length - 1;
+  let statementNote: string | null = null;
+  const note = STATEMENT_NOTE_PATTERN.exec(cleaned[lastIndex]);
+  if (note) {
+    statementNote = note[1].trim();
+    cleaned[lastIndex] = cleaned[lastIndex].slice(0, note.index).trim();
+  }
+  const leaked = cleaned[lastIndex].search(LEAKED_SHARED_TEXT_PATTERN);
+  if (leaked >= 0) cleaned[lastIndex] = cleaned[lastIndex].slice(0, leaked).trim();
+  return { alternatives: cleaned, statementNote };
+}
+
+export function parseAlternativesWithNote(text: string): {
+  alternatives: string[];
+  statementNote: string | null;
+} | null {
   const normalized = text.replace(/\r\n?/g, '\n').trim();
   const candidates = [
     normalized.includes(' | ') ? splitByMarkers(normalized.split(' | ')) : null,
     normalized.includes('\n') ? splitByMarkers(normalized.split('\n').filter((line) => line.trim() !== '')) : null,
     splitInline(normalized),
-  ];
-  const alternatives = candidates.find(isValidAlternativeList) ?? null;
-  if (!alternatives) return null;
-  const lastIndex = alternatives.length - 1;
-  const leaked = alternatives[lastIndex].search(LEAKED_SHARED_TEXT_PATTERN);
-  if (leaked > 0) alternatives[lastIndex] = alternatives[lastIndex].slice(0, leaked).trim();
-  return alternatives;
+  ].map(cleanLastAlternative);
+  const match = candidates.find((candidate) => isValidAlternativeList(candidate.alternatives));
+  return match?.alternatives ? { alternatives: match.alternatives, statementNote: match.statementNote } : null;
+}
+
+export function parseAlternatives(text: string): string[] | null {
+  return parseAlternativesWithNote(text)?.alternatives ?? null;
 }
 
 export type ParsedAnswer =
@@ -249,26 +305,57 @@ function emptyToNull(value: string): string | null {
   return value === '' ? null : value;
 }
 
-function isHttpUrl(value: string): boolean {
+export function isOfficialSourceUrl(value: string): boolean {
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' || url.protocol === 'http:';
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return false;
+    const host = url.hostname.toLowerCase();
+    return OFFICIAL_SOURCE_HOSTS.some((official) => host === official || host.endsWith(`.${official}`));
   } catch {
     return false;
   }
 }
 
+function applyTextFixes(question: CommentedQuestion, fixes: [string, string][] = []): CommentedQuestion {
+  if (fixes.length === 0) return question;
+  const fixed = { ...question };
+  const fields = [
+    'enunciado_original',
+    'alternativas_originais',
+    'comentario_alternativa_correta',
+    'justificativa_a',
+    'justificativa_b',
+    'justificativa_c',
+    'justificativa_d',
+    'justificativa_e',
+    'o_que_voce_precisa_saber',
+    'conceito_chave',
+  ] as const;
+  for (const field of fields) {
+    fixed[field] = fixes.reduce((text, [from, to]) => text.split(from).join(to), fixed[field]);
+  }
+  return fixed;
+}
+
 export function buildCommentary(
   question: CommentedQuestion,
   alternativeCount: number,
+  link: Pick<CommentedSubjectLink, 'explanationOrder' | 'hiddenExplanations'> = {},
 ): QuestionCommentary {
-  const explanations = [
-    question.justificativa_a,
-    question.justificativa_b,
-    question.justificativa_c,
-    question.justificativa_d,
-    question.justificativa_e,
-  ].slice(0, alternativeCount);
+  const byLetter: Record<AlternativeLetter, string> = {
+    a: question.justificativa_a,
+    b: question.justificativa_b,
+    c: question.justificativa_c,
+    d: question.justificativa_d,
+    e: question.justificativa_e,
+  };
+  const order = link.explanationOrder ?? (['a', 'b', 'c', 'd', 'e'] as AlternativeLetter[]);
+  const hidden = new Set(link.hiddenExplanations ?? []);
+  const explanations = order
+    .slice(0, alternativeCount)
+    .map((letter, index) =>
+      hidden.has((['a', 'b', 'c', 'd', 'e'] as AlternativeLetter[])[index]) ? '' : byLetter[letter],
+    );
   return {
     mainTheme: emptyToNull(question.tema_principal),
     subtheme: emptyToNull(question.subtema),
@@ -278,8 +365,10 @@ export function buildCommentary(
     keyPoints: emptyToNull(question.o_que_voce_precisa_saber),
     keyConcept: emptyToNull(question.conceito_chave),
     references: emptyToNull(question.referencias_bibliograficas),
-    examUrl: isHttpUrl(question.link_prova_original) ? question.link_prova_original : null,
-    answerKeyUrl: isHttpUrl(question.link_gabarito_oficial) ? question.link_gabarito_oficial : null,
+    examUrl: isOfficialSourceUrl(question.link_prova_original) ? question.link_prova_original : null,
+    answerKeyUrl: isOfficialSourceUrl(question.link_gabarito_oficial)
+      ? question.link_gabarito_oficial
+      : null,
     reviewStatus: emptyToNull(question.situacao_questao),
     updateNotes: emptyToNull(question.observacoes_atualizacoes),
   };
@@ -298,13 +387,14 @@ export interface CommentedImportRow {
   board: string | null;
   year: number;
   status: 'valid' | 'annulled' | 'problematic';
-  comment: string;
+  comment: null;
   commentary: QuestionCommentary;
   source: 'imported';
 }
 
 export type CommentedRejectionReason =
   | 'duplicate-key'
+  | 'excluded'
   | 'unmapped'
   | 'unknown-subject'
   | 'unparseable-alternatives'
@@ -349,8 +439,8 @@ export function planCommentedImport(
     unusedLinks: [],
   };
   const seenKeys = new Set<string>();
-  for (const question of questions) {
-    const key = commentedQuestionKey(question);
+  for (const sourceQuestion of questions) {
+    const key = commentedQuestionKey(sourceQuestion);
     if (seenKeys.has(key)) {
       plan.rejected.push({ key, reason: 'duplicate-key', detail: 'chave repetida no dataset' });
       continue;
@@ -361,11 +451,17 @@ export function planCommentedImport(
       plan.rejected.push({ key, reason: 'unmapped', detail: 'sem assunto no mapeamento' });
       continue;
     }
+    if (link.exclude) {
+      plan.rejected.push({ key, reason: 'excluded', detail: link.exclude });
+      continue;
+    }
     if (!byId.has(link.subjectId)) {
       plan.rejected.push({ key, reason: 'unknown-subject', detail: link.subjectId });
       continue;
     }
-    const alternatives = parseAlternatives(question.alternativas_originais);
+    const question = applyTextFixes(sourceQuestion, link.textFixes);
+    const parsedAlternatives = parseAlternativesWithNote(question.alternativas_originais);
+    const alternatives = parsedAlternatives?.alternatives ?? null;
     if (!alternatives) {
       plan.rejected.push({
         key,
@@ -385,7 +481,9 @@ export function planCommentedImport(
     const row: CommentedImportRow = {
       id: `${COMMENTED_ID_PREFIX}${key}`,
       subjectId: link.subjectId,
-      statement: question.enunciado_original,
+      statement: parsedAlternatives?.statementNote
+        ? `${question.enunciado_original}\n\n${parsedAlternatives.statementNote}`
+        : question.enunciado_original,
       alternatives,
       correctAlternative: answer.kind === 'annulled' ? 0 : answer.correctAlternative,
       acceptedAlternatives: answer.kind === 'annulled' ? null : answer.acceptedAlternatives,
@@ -395,8 +493,8 @@ export function planCommentedImport(
       board: boards.get(`${question.banca}|${question.ano}`) ?? null,
       year: question.ano,
       status,
-      comment: question.comentario_alternativa_correta,
-      commentary: buildCommentary(question, alternatives.length),
+      comment: null,
+      commentary: buildCommentary(question, alternatives.length, link),
       source: 'imported',
     };
     plan.rows.push(row);

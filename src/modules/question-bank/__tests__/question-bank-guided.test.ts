@@ -36,7 +36,6 @@ function makeQuestion(id: string, subjectId: string): QuestionRow {
     examType: 'R1',
     status: 'valid',
     comment: 'Comentário',
-    commentary: null,
     acceptedAlternatives: null,
     answerKey: 'final',
     source: subjectId === 'meningite-infantil' ? 'imported' : 'example',
