@@ -4,6 +4,8 @@ import type { CatalogNodeRef } from '../acervo-import';
 import {
   commentedQuestionKey,
   isOfficialSourceUrl,
+  joinLineBreakHyphens,
+  normalizeExtractedText,
   parseAlternatives,
   parseAnswer,
   parseCommentedDataset,
@@ -294,5 +296,103 @@ describe('data corrections and source safety', () => {
     );
     expect(plan.rows[0].comment).toBeNull();
     expect(plan.rows[0].commentary.correctExplanation).toBe('Gabarito C.');
+  });
+
+  it('drops a leaked page footer from the last alternative', () => {
+    expect(
+      parseAlternatives('(A) um. (B) dois. (C) três. (D) quatro. (E) cinco. GRUPO 01 - ÁREAS BÁSICAS COM ACESSO DIRETO -'),
+    ).toEqual(['um.', 'dois.', 'três.', 'quatro.', 'cinco.']);
+  });
+
+  it('joins words split by a line break but keeps suspended hyphens and ion charges', () => {
+    expect(joinLineBreakHyphens('consulta de pré- natal; encontra- se; BI- RADS')).toBe(
+      'consulta de pré-natal; encontra-se; BI-RADS',
+    );
+    expect(joinLineBreakHyphens('pré- e pós-operatório; Cl- normal')).toBe(
+      'pré- e pós-operatório; Cl- normal',
+    );
+  });
+
+  it('turns symbol-font bullets from the PDF into readable bullets', () => {
+    expect(normalizeExtractedText('Exames: \uf0b7 TSH: 0,1 \uf0b7 T4: 8')).toBe('Exames: • TSH: 0,1 • T4: 8');
+  });
+
+  it('treats alternatives that describe images as image-dependent', () => {
+    const question = commented({
+      alternativas_originais: '(A) [Imagem A] Foto um. (B) [Imagem B] Foto dois. (C) [Imagem C] Foto três. (D) [Imagem D] Foto quatro.',
+      gabarito_oficial: 'C',
+    });
+    const plan = planCommentedImport(
+      [question],
+      new Map([[commentedQuestionKey(question), link('cc-principios-ferida')]]),
+      nodes,
+    );
+    expect(plan.rows[0].status).toBe('problematic');
+  });
+
+  it('rejects annulled image-dependent questions and subjects that are not leaves', () => {
+    const annulledImage = commented({ gabarito_oficial: 'ANULADA' });
+    const nonLeaf = commented({ numero_original: 2 });
+    const plan = planCommentedImport(
+      [annulledImage, nonLeaf],
+      new Map([
+        [commentedQuestionKey(annulledImage), link('cc-principios-ferida', true)],
+        [commentedQuestionKey(nonLeaf), link('cc-principios')],
+      ]),
+      nodes,
+    );
+    expect(plan.rows).toEqual([]);
+    expect(plan.rejected.map((rejection) => rejection.reason)).toEqual([
+      'annulled-image-dependent',
+      'non-leaf-subject',
+    ]);
+  });
+
+  it('prepends the referenced case, applies an answer override and warns about loose references', () => {
+    const parent = commented({ numero_original: 82, enunciado_original: 'Caso clínico do paciente. Qual o diagnóstico?' });
+    const child = commented({ numero_original: 83, enunciado_original: 'Ainda sobre o caso da questão anterior, a conduta é' });
+    const loose = commented({ numero_original: 84, enunciado_original: 'O paciente da questão anterior evoluiu mal.' });
+    const plan = planCommentedImport(
+      [parent, child, loose],
+      new Map([
+        [commentedQuestionKey(parent), link('cc-principios-ferida')],
+        [
+          commentedQuestionKey(child),
+          {
+            ...link('cc-principios-ferida'),
+            contextFrom: commentedQuestionKey(parent),
+            contextUntil: 'Qual o diagnóstico',
+            answerOverride: 'ANULADA',
+          },
+        ],
+        [commentedQuestionKey(loose), link('cc-principios-ferida')],
+      ]),
+      nodes,
+    );
+    const childRow = plan.rows.find((row) => row.id.endsWith('q083'));
+    expect(childRow?.statement).toBe(
+      '[Caso da questão 82] Caso clínico do paciente.\n\nAinda sobre o caso da questão anterior, a conduta é',
+    );
+    expect(childRow?.status).toBe('annulled');
+    expect(plan.warnings).toContainEqual({
+      key: 'enare-2023-q084',
+      detail: 'enunciado cita outra questão e não tem context_from',
+    });
+  });
+
+  it('warns about production notes and prep-course citations left in the commentary', () => {
+    const question = commented({
+      comentario_alternativa_correta: 'Leitura do ECG (p. 9 do PDF): ritmo sinusal.',
+      referencias_bibliograficas: 'Medway. Resumo de cirurgia.',
+    });
+    const plan = planCommentedImport(
+      [question],
+      new Map([[commentedQuestionKey(question), link('cc-principios-ferida')]]),
+      nodes,
+    );
+    expect(plan.warnings.map((warning) => warning.detail)).toEqual([
+      'comentário contém nota interna de produção',
+      'comentário cita cursinho ou site comercial',
+    ]);
   });
 });

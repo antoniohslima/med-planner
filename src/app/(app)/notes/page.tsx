@@ -40,6 +40,7 @@ interface AnnotatedQuestion {
   examType: 'R1' | 'R+';
   status: 'valid' | 'annulled' | 'outdated' | 'problematic';
   source: 'example' | 'imported';
+  answered: boolean;
   acceptedAlternatives: number[];
   answerKey: QuestionAnswerKey;
   comment: string | null;
@@ -242,14 +243,20 @@ export default function PersonalNotesPage() {
               );
             })}
           </div>
-          <QuestionCommentary
-            commentary={question.commentary}
-            comment={question.comment}
-            acceptedAlternatives={question.acceptedAlternatives}
-            chosenAlternative={null}
-            answerKey={question.answerKey}
-            status={question.status}
-          />
+          {question.answered ? (
+            <QuestionCommentary
+              commentary={question.commentary}
+              comment={question.comment}
+              acceptedAlternatives={question.acceptedAlternatives}
+              chosenAlternative={null}
+              answerKey={question.answerKey}
+              status={question.status}
+            />
+          ) : (
+            <p className="text-sm text-[var(--muted)]">
+              Responda a questão numa sessão para ver o gabarito e o comentário.
+            </p>
+          )}
           <div className="border-t border-[var(--border)] pt-4">
             <QuestionNotes
               notes={question.notes}

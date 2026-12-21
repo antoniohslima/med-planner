@@ -15,6 +15,16 @@ const LEAKED_SHARED_TEXT_PATTERN = /(?:^|\s+)(?:\(?[A-E]\)\s*)?(?:Caso \d+ \(Que
 const STATEMENT_NOTE_PATTERN = /\s+(Note e adote:[\s\S]*)$/;
 const PLACEHOLDER_ALTERNATIVE_PATTERN = /^(?:\[imagem[^\]]*\]|\(?[A-E]\)(?:\s*\[imagem[^\]]*\])?)$/i;
 const EMBEDDED_MARKER_PATTERN = /(?:^|\s)\(?[A-E]\)\s/g;
+const LEAKED_FOOTER_PATTERN = /\s*GRUPO \d+\s*-\s*ÁREAS? BÁSICAS?[^\n]*$/i;
+const IMAGE_ALTERNATIVE_PATTERN = /^\[imagem/i;
+const PRIVATE_USE_BULLET_PATTERN = /\s*[\uE000-\uF8FF]\s*/g;
+const LINE_BREAK_HYPHEN_PATTERN = /(\p{L}+)- (?!(?:e|ou|a|ao)\s)(\p{L})/gu;
+const UNRESOLVED_REFERENCE_PATTERN =
+  /quest[ãa]o anterior|quest[ãa]o \(?\d+|\(caso acima\)|do caso acima|caso anterior|ainda sobre (?:o|a) (?:caso|paciente)/i;
+const PRODUCTION_NOTE_PATTERN =
+  /do PDF|lida antes deste coment|conferid[ao] visualmente|renderizad|p\. ?\d+ impressa|na extra[çc][ãa]o/i;
+const COMMERCIAL_SOURCE_PATTERN =
+  /medway|osce ?labs|estrat[ée]gia ?med|med\.estrategia|afya|sanarmed|sanar\.com|medcel|medcof|qconcursos/i;
 
 const commentedRowSchema = z.object({
   banca: z.string().trim().min(1).max(100),
@@ -59,6 +69,9 @@ export interface CommentedSubjectLink {
   explanationOrder?: AlternativeLetter[];
   hiddenExplanations?: AlternativeLetter[];
   textFixes?: [string, string][];
+  answerOverride?: string;
+  contextFrom?: string;
+  contextUntil?: string;
 }
 
 const alternativeLetterSchema = z.enum(['a', 'b', 'c', 'd', 'e']);
@@ -72,6 +85,9 @@ const subjectLinksSchema = z.record(
     explanation_order: z.array(alternativeLetterSchema).min(4).max(5).optional(),
     hidden_explanations: z.array(alternativeLetterSchema).optional(),
     text_fixes: z.array(z.tuple([z.string().min(1), z.string()])).optional(),
+    answer_override: z.string().min(1).max(20).optional(),
+    context_from: z.string().min(1).optional(),
+    context_until: z.string().min(1).optional(),
   }),
 );
 
@@ -179,6 +195,9 @@ export function parseSubjectLinks(raw: string): Map<string, CommentedSubjectLink
         explanationOrder: link.explanation_order,
         hiddenExplanations: link.hidden_explanations,
         textFixes: link.text_fixes,
+        answerOverride: link.answer_override,
+        contextFrom: link.context_from,
+        contextUntil: link.context_until,
       },
     ]),
   );
@@ -260,6 +279,7 @@ function cleanLastAlternative(alternatives: string[] | null): {
   }
   const leaked = cleaned[lastIndex].search(LEAKED_SHARED_TEXT_PATTERN);
   if (leaked >= 0) cleaned[lastIndex] = cleaned[lastIndex].slice(0, leaked).trim();
+  cleaned[lastIndex] = cleaned[lastIndex].replace(LEAKED_FOOTER_PATTERN, '').trim();
   return { alternatives: cleaned, statementNote };
 }
 
@@ -301,6 +321,17 @@ export function parseAnswer(answer: string, alternativeCount: number): ParsedAns
   };
 }
 
+export function normalizeExtractedText(text: string): string {
+  return joinLineBreakHyphens(text.replace(PRIVATE_USE_BULLET_PATTERN, ' • ').replace(/^ • /, '• ').trim());
+}
+
+export function joinLineBreakHyphens(text: string): string {
+  return text.replace(LINE_BREAK_HYPHEN_PATTERN, (match, word: string, next: string) => {
+    const bothUppercase = word === word.toUpperCase() && next === next.toUpperCase();
+    return word.length >= 3 || bothUppercase ? `${word}-${next}` : match;
+  });
+}
+
 function emptyToNull(value: string): string | null {
   return value === '' ? null : value;
 }
@@ -330,6 +361,7 @@ function applyTextFixes(question: CommentedQuestion, fixes: [string, string][] =
     'justificativa_e',
     'o_que_voce_precisa_saber',
     'conceito_chave',
+    'referencias_bibliograficas',
   ] as const;
   for (const field of fields) {
     fixed[field] = fixes.reduce((text, [from, to]) => text.split(from).join(to), fixed[field]);
@@ -398,12 +430,16 @@ export type CommentedRejectionReason =
   | 'unmapped'
   | 'unknown-subject'
   | 'unparseable-alternatives'
-  | 'invalid-answer';
+  | 'invalid-answer'
+  | 'non-leaf-subject'
+  | 'annulled-image-dependent'
+  | 'missing-context';
 
 export interface CommentedImportPlan {
   rows: CommentedImportRow[];
   total: number;
   rejected: { key: string; reason: CommentedRejectionReason; detail: string }[];
+  warnings: { key: string; detail: string }[];
   byProcessYear: Record<string, number>;
   byArea: Record<string, number>;
   annulled: number;
@@ -411,6 +447,21 @@ export interface CommentedImportPlan {
   preliminary: number;
   multipleAccepted: number;
   unusedLinks: string[];
+}
+
+function contextStatement(
+  link: CommentedSubjectLink,
+  sourceByKey: Map<string, CommentedQuestion>,
+  links: Map<string, CommentedSubjectLink>,
+): string | null {
+  if (!link.contextFrom) return null;
+  const source = sourceByKey.get(link.contextFrom);
+  if (!source) return null;
+  const parent = applyTextFixes(source, links.get(link.contextFrom)?.textFixes);
+  const text = parent.enunciado_original;
+  const cut = link.contextUntil ? text.indexOf(link.contextUntil) : text.length;
+  if (cut <= 0) return null;
+  return `[Caso da questão ${source.numero_original}] ${normalizeExtractedText(text.slice(0, cut))}`;
 }
 
 function areaOf(subjectId: string, byId: Map<string, CatalogNodeRef>): string {
@@ -426,10 +477,13 @@ export function planCommentedImport(
   boards: Map<string, string> = new Map(),
 ): CommentedImportPlan {
   const byId = new Map(nodes.map((node) => [node.id, node]));
+  const parentIds = new Set(nodes.map((node) => node.parentId).filter((id): id is string => id !== null));
+  const sourceByKey = new Map(questions.map((candidate) => [commentedQuestionKey(candidate), candidate]));
   const plan: CommentedImportPlan = {
     rows: [],
     total: questions.length,
     rejected: [],
+    warnings: [],
     byProcessYear: {},
     byArea: {},
     annulled: 0,
@@ -459,9 +513,18 @@ export function planCommentedImport(
       plan.rejected.push({ key, reason: 'unknown-subject', detail: link.subjectId });
       continue;
     }
+    if (parentIds.has(link.subjectId)) {
+      plan.rejected.push({ key, reason: 'non-leaf-subject', detail: link.subjectId });
+      continue;
+    }
     const question = applyTextFixes(sourceQuestion, link.textFixes);
+    const context = link.contextFrom ? contextStatement(link, sourceByKey, links) : null;
+    if (link.contextFrom && context === null) {
+      plan.rejected.push({ key, reason: 'missing-context', detail: link.contextFrom });
+      continue;
+    }
     const parsedAlternatives = parseAlternativesWithNote(question.alternativas_originais);
-    const alternatives = parsedAlternatives?.alternatives ?? null;
+    const alternatives = parsedAlternatives?.alternatives.map(normalizeExtractedText) ?? null;
     if (!alternatives) {
       plan.rejected.push({
         key,
@@ -470,20 +533,50 @@ export function planCommentedImport(
       });
       continue;
     }
-    const answer = parseAnswer(question.gabarito_oficial, alternatives.length);
+    const answer = parseAnswer(link.answerOverride ?? question.gabarito_oficial, alternatives.length);
     if (!answer) {
-      plan.rejected.push({ key, reason: 'invalid-answer', detail: question.gabarito_oficial });
+      plan.rejected.push({ key, reason: 'invalid-answer', detail: link.answerOverride ?? question.gabarito_oficial });
+      continue;
+    }
+    const dependsOnImage =
+      link.dependsOnImage || alternatives.some((alternative) => IMAGE_ALTERNATIVE_PATTERN.test(alternative));
+    if (answer.kind === 'annulled' && dependsOnImage) {
+      plan.rejected.push({
+        key,
+        reason: 'annulled-image-dependent',
+        detail: 'anulada e dependente de imagem: não há como responder nem gabarito para aprender',
+      });
       continue;
     }
     const preliminary = question.situacao_questao.toLowerCase().startsWith(PRELIMINARY_STATUS_PREFIX);
-    const status =
-      answer.kind === 'annulled' ? 'annulled' : link.dependsOnImage ? 'problematic' : 'valid';
+    const status = answer.kind === 'annulled' ? 'annulled' : dependsOnImage ? 'problematic' : 'valid';
+    const ownStatement = normalizeExtractedText(
+      parsedAlternatives?.statementNote
+        ? `${question.enunciado_original}\n\n${parsedAlternatives.statementNote}`
+        : question.enunciado_original,
+    );
+    const statement = context ? `${context}\n\n${ownStatement}` : ownStatement;
+    if (!context && UNRESOLVED_REFERENCE_PATTERN.test(question.enunciado_original) && status === 'valid') {
+      plan.warnings.push({ key, detail: 'enunciado cita outra questão e não tem context_from' });
+    }
+    const commentary = buildCommentary(question, alternatives.length, link);
+    const visibleCommentary = [
+      commentary.correctExplanation,
+      ...commentary.alternativeExplanations,
+      commentary.keyPoints,
+      commentary.keyConcept,
+      commentary.references,
+    ].join('\n');
+    if (PRODUCTION_NOTE_PATTERN.test(visibleCommentary)) {
+      plan.warnings.push({ key, detail: 'comentário contém nota interna de produção' });
+    }
+    if (COMMERCIAL_SOURCE_PATTERN.test(visibleCommentary)) {
+      plan.warnings.push({ key, detail: 'comentário cita cursinho ou site comercial' });
+    }
     const row: CommentedImportRow = {
       id: `${COMMENTED_ID_PREFIX}${key}`,
       subjectId: link.subjectId,
-      statement: parsedAlternatives?.statementNote
-        ? `${question.enunciado_original}\n\n${parsedAlternatives.statementNote}`
-        : question.enunciado_original,
+      statement,
       alternatives,
       correctAlternative: answer.kind === 'annulled' ? 0 : answer.correctAlternative,
       acceptedAlternatives: answer.kind === 'annulled' ? null : answer.acceptedAlternatives,
@@ -494,7 +587,7 @@ export function planCommentedImport(
       year: question.ano,
       status,
       comment: null,
-      commentary: buildCommentary(question, alternatives.length, link),
+      commentary,
       source: 'imported',
     };
     plan.rows.push(row);

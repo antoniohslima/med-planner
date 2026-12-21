@@ -1336,7 +1336,11 @@ export default function QuestionsPage() {
               const isChosen = chosen === index;
               const isCut = feedback === null && cutAlternatives.has(index);
               const isCorrect = feedback !== null && feedback.acceptedAlternatives.includes(index);
-              const isWrongChoice = feedback !== null && isChosen && !feedback.correct;
+              const isWrongChoice =
+                feedback !== null &&
+                isChosen &&
+                !feedback.correct &&
+                currentQuestion.status !== 'annulled';
               return (
                 <div key={index} className="flex items-stretch gap-2">
                 <button
@@ -1475,13 +1479,15 @@ export default function QuestionsPage() {
             <div className="flex flex-col gap-3 border-t border-[var(--border)] pt-4">
               <p
                 className={
-                  feedback.correct
-                    ? 'text-sm font-bold text-[var(--accent-text)]'
-                    : 'text-sm font-bold text-[var(--danger)]'
+                  currentQuestion.status === 'annulled'
+                    ? 'text-sm font-bold text-[var(--muted)]'
+                    : feedback.correct
+                      ? 'text-sm font-bold text-[var(--accent-text)]'
+                      : 'text-sm font-bold text-[var(--danger)]'
                 }
               >
                 {currentQuestion.status === 'annulled'
-                  ? 'Questão anulada: vale ponto para todos.'
+                  ? 'Questão anulada.'
                   : feedback.correct
                     ? 'Você acertou.'
                     : 'Você errou.'}

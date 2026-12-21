@@ -156,7 +156,8 @@ describe('personal notes', () => {
     expect(annotated[0].process).toBe('FMUSP');
     expect(annotated[0].notes).toHaveLength(1);
     expect(annotated[0].highlights).toHaveLength(1);
-    expect(annotated[0].correctAlternative).toBe(0);
+    expect(annotated[0].answered).toBe(false);
+    expect(annotated[0].correctAlternative).toBeNull();
   });
 
   it('searches annotated questions by note text, subject and process, ignoring accents', async () => {

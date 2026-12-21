@@ -31,7 +31,9 @@ Importa o dataset coletado (`questoes.jsonl`, 3.140 questões MC classificadas) 
 
 ## Desfazer
 `ACERVO_TESTE=1 ACERVO_TEST_DATABASE_URL=<teste> npm run import:acervo -- --undo`
-Remove questões `acervo:%` sem tentativas, itens de sessão, notas ou marcações.
+Remove questões `acervo:%` sem tentativas, itens de sessão, notas ou marcações. Não toca nas
+comentadas (`acervo:comentada:%`). Reaplicar o acervo antigo depois de um `--replace-legacy` traz de
+volta as duplicadas; o script avisa, e a próxima importação comentada pede `--replace-legacy` de novo.
 
 ## Falta para produção
 Avaliação jurídica, recortes das 319 questões com imagem, gabarito comentado, gabaritos
@@ -44,7 +46,10 @@ definitivos pendentes (FMUSP 2027, ENARE 2023/2024) e ENARE 2025/FGV (100q).
 Importa o `banco_geral.csv` (1.480 questões com comentário completo; é a união exata de
 `questoes_enare.csv`, `questoes_ses-pe.csv` e `questoes_usp-sp.csv`). Mesmas travas do acervo:
 dry-run por padrão, gravação só com `ACERVO_TESTE=1` + `ACERVO_TEST_DATABASE_URL`, nunca na Vercel/CI,
-e o script **recusa** um `ACERVO_TEST_DATABASE_URL` no mesmo host do `DATABASE_URL` (env ou `.env*`).
+e o script **recusa** um `ACERVO_TEST_DATABASE_URL` que seja um banco de produção conhecido: compara com
+toda URL Postgres do ambiente e dos `.env*` (`DATABASE_URL`, `DIRECT_URL`, `POSTGRES_URL`...) pelo projeto
+Supabase (host direto `db.<ref>` ou usuário `postgres.<ref>` do pooler) ou, fora do Supabase, pelo host.
+A trava vale também no dry-run quando a URL de teste está definida.
 **Não é liberação para alunos**: avaliação jurídica e revisão médica dos comentários (escritos com IA) pendentes.
 
 ## Ordem de deploy
@@ -57,33 +62,59 @@ produção; só depois esta mudança (migration 0016). O código novo lê as col
 3. Gravar: `ACERVO_TESTE=1 ACERVO_TEST_DATABASE_URL=<teste> npm run import:comentadas -- --apply --file=... --control=...`
    - Se o banco já tem o acervo antigo das mesmas provas, o script para e pede `--replace-legacy`
      (remove as antigas sem dados de usuário; as que têm ficam e são listadas).
-   - Se uma questão com marcações de usuário mudar de texto, o script para e pede `--force`
-     (grava e apaga essas marcações, cujos offsets ficariam errados).
+   - Se uma questão já usada mudar de texto, o script para e pede `--force`: enunciado de questão com
+     marcações, ou alternativas de questão com marcações, tentativas ou itens de sessão. Com `--force` as
+     marcações dessas questões são apagadas e as respostas antigas passam a ser corrigidas pelo novo
+     gabarito na mesma posição. As checagens rodam dentro da transação de gravação.
 4. Desfazer só as comentadas: `ACERVO_TESTE=1 ACERVO_TEST_DATABASE_URL=<teste> npm run import:comentadas -- --undo`.
 
 ## Mapeamento e regras
-- Id: `acervo:comentada:<banca>-<ano>-q<NNN>`. Reimportar **atualiza** (upsert) e, na mesma transação,
-  recalcula `question_attempt.correct`/`subject_id` das tentativas afetadas e ajusta `subject_progress`.
-  Status `outdated` marcado à mão é preservado.
+- Id: `acervo:comentada:<banca>-<ano>-q<NNN>`. Reimportar **atualiza** (upsert) e, na mesma transação:
+  recalcula `question_attempt.correct`/`subject_id` das tentativas afetadas, ajusta `subject_progress`
+  (contadores e datas de revisão), zera a metacognição que deixou de bater com o acerto, e trata as
+  questões que saíram do plano (excluídas, quebradas, fora do CSV): removidas se não têm dados de
+  usuário, senão marcadas `outdated`. Status `outdated` é preservado e só volta a `valid` à mão.
 - `scripts/data/commented-questions-subjects.json` (fora de `catalog/` para não disparar o publish do
-  catálogo): por chave, `subject_id` (sempre um assunto folha), `depends_on_image` e correções opcionais:
-  `exclude` (motivo), `explanation_order` (realinha justificativas deslocadas), `hidden_explanations`
-  e `text_fixes` (erros de OCR).
+  catálogo): por chave, `subject_id` (assunto folha; o planner rejeita nó com filhos), `depends_on_image`
+  e correções opcionais: `exclude` (motivo), `explanation_order` (realinha justificativas deslocadas),
+  `hidden_explanations`, `text_fixes` (OCR, notas internas de produção, citações de cursinho; valem para
+  enunciado, alternativas, comentários e referências), `answer_override` (ex.: `ANULADA`) e
+  `context_from`/`context_until` (questão que depende do caso de outra: o enunciado da questão de origem,
+  cortado antes de `context_until`, entra no começo como "[Caso da questão N]").
+- O dry-run lista avisos: enunciado que cita outra questão sem `context_from`, nota interna de produção
+  ou cursinho/site comercial ainda presentes no comentário.
 - `banca` vira `process`/`institution`; organizadora (`--control`) vira `board`; `ano` é o ano do processo.
-- `ANULADA` → `status='annulled'`, sem gabarito: qualquer resposta conta como acerto (regra da banca).
-- Dependente de imagem → `status='problematic'`; alternativas que são só `[imagem]`, repetidas ou texto
-  vazado de outra questão são rejeitadas. "Note e adote" na última alternativa vai para o enunciado.
+- `ANULADA` → `status='annulled'`, sem gabarito: a resposta fica registrada como acerto (regra da banca),
+  mas não entra em `subject_progress`, nas estatísticas nem no agendamento de revisão. Anulada que
+  depende de imagem é rejeitada (não há como responder nem gabarito para aprender).
+- Dependente de imagem → `status='problematic'`, inclusive quando as alternativas são descrições de
+  imagem (`[Imagem X] ...`, que entregariam a resposta). Alternativas que são só `[imagem]`, repetidas ou
+  texto vazado de outra questão são rejeitadas. "Note e adote" na última alternativa vai para o
+  enunciado; rodapé de página ("GRUPO 01 - ÁREAS BÁSICAS...") é removido; palavras partidas por quebra
+  de linha ("pré- natal") são unidas no enunciado e nas alternativas.
 - Gabarito duplo (`A/B`): as duas contam como acerto.
 - "Pendente…" → `answer_key='preliminary'`: selo "Gabarito preliminar" na questão e filtro
   "Excluir gabarito preliminar" na sessão.
-- O comentário fica só em `commentary` (o `comment` legado fica vazio) e é lido apenas para questões
-  respondidas/anotadas. `reviewStatus`/`updateNotes` (notas internas) nunca vão para o cliente.
+- O comentário fica só em `commentary` (o `comment` legado fica vazio). Vai ao cliente só depois da
+  resposta: na resposta, na sessão (apenas para a questão ainda sem metacognição) e nas anotações
+  (apenas questões que o usuário já respondeu; anotar antes de responder não revela gabarito nem
+  comentário). `reviewStatus`/`updateNotes` (notas internas) nunca vão para o cliente. A tela mostra
+  que o comentário foi feito com apoio de IA e está em revisão médica.
 - Links de prova/gabarito só entram se forem de fonte oficial (gov.br, inep, fuvest, upenet, aocp);
   as cópias de cursinho do ENARE 2025 ficam sem link.
 
 ## Rejeitadas / pendências conhecidas
 - Excluídas no mapeamento: SES-PE 2026 Q68 (alternativas misturadas com o enunciado) e USP-SP 2023 Q115
   (A e B idênticas; itens da prescrição vazaram para a Q116). Corrigir no CSV de origem.
-- ENARE 2026 Q2/40/88 (excluídas do cálculo pelo Inep) entram como anuladas, como no controle; as do
-  ENARE 2027 com o mesmo motivo mantêm a letra, também como no controle.
+- Questões excluídas do cálculo pelo Inep (desajuste estatístico) entram como anuladas nos dois anos:
+  ENARE 2026 Q2/40/88 (já `ANULADA` no CSV) e ENARE 2027 Q12/33/80 (`answer_override`). A ENARE 2027 Q67
+  depende de imagem e fica de fora.
+- Rejeitadas por serem anuladas e dependentes de imagem: USP-SP 2023 Q35, USP-SP 2024 Q55, ENARE 2027 Q67.
+- Questões de caso encadeado da SES-PE recebem o caso de origem (`context_from`): 2023 Q37/Q83,
+  2024 Q37/Q83, 2025 Q36/Q37/Q39. As 2025 Q36/Q37 continuam `problematic` porque o caso de origem
+  (Q35) depende de uma tomografia.
+- Sem folha melhor no catálogo: colangiocarcinoma (SES-PE 2023 Q30, 2024 Q22) fica em câncer de
+  vesícula; SES-PE 2025 Q70 (diferencial de lesões vesicobolhosas) fica em Kawasaki, a resposta.
+- ENARE 2025: montado de cópias secundárias (autenticidade conferida, gabarito definitivo retificado);
+  substituir pelos PDFs oficiais quando possível.
 - Recortes de imagem, revisão médica, avaliação jurídica e SES-PE 2027 (aguardando definitivo).

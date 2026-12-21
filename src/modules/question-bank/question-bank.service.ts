@@ -168,6 +168,7 @@ export interface AnnotatedQuestionView {
   examType: 'R1' | 'R+';
   status: QuestionStatus;
   source: 'example' | 'imported';
+  answered: boolean;
   acceptedAlternatives: number[];
   answerKey: QuestionAnswerKey;
   comment: string | null;
@@ -363,6 +364,10 @@ export function acceptedAlternativesOf(question: AnswerKeyFields): number[] {
 export function isAcceptedAlternative(question: AnswerKeyFields, chosenAlternative: number): boolean {
   if (question.status === 'annulled') return true;
   return acceptedAlternativesOf(question).includes(chosenAlternative);
+}
+
+export function countsForProgress(question: Pick<QuestionRow, 'status'>): boolean {
+  return question.status !== 'annulled';
 }
 
 export function publicCorrectAlternative(question: AnswerKeyFields): number | null {
@@ -802,7 +807,10 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       sessionAttempts.map((attempt) => [attempt.questionId, attempt]),
     );
     const commentaries = await repository.listCommentaries(
-      questionIds.filter((questionId) => attemptByQuestion.has(questionId)),
+      questionIds.filter((questionId) => {
+        const attempt = attemptByQuestion.get(questionId);
+        return attempt !== undefined && attempt.metacognition === null;
+      }),
     );
     const questions = questionIds
       .map((questionId) => questionById.get(questionId))
@@ -1150,13 +1158,15 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         });
         if (inserted) {
           attempt = inserted;
-          await subjectProgress.applyQuestionAttempt(
-            userId,
-            question.subjectId,
-            correct,
-            logicalDay,
-            nextReviewDay,
-          );
+          if (countsForProgress(question)) {
+            await subjectProgress.applyQuestionAttempt(
+              userId,
+              question.subjectId,
+              correct,
+              logicalDay,
+              nextReviewDay,
+            );
+          }
           await repository.updateSession(sessionId, {
             currentPosition: questionIds.indexOf(questionId),
             lastActivityAt: deps.now(),
@@ -1234,7 +1244,12 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         normalizedMetacognition,
         nextReviewDay,
       );
-      await subjectProgress.setNextReviewDay(userId, attempt.subjectId, nextReviewDay);
+      const answeredQuestion = (await repository.listQuestions()).find(
+        (candidate) => candidate.id === questionId,
+      );
+      if (!answeredQuestion || countsForProgress(answeredQuestion)) {
+        await subjectProgress.setNextReviewDay(userId, attempt.subjectId, nextReviewDay);
+      }
       const [questionIds, attempts] = await Promise.all([
         repository.getSessionQuestionIds(sessionId),
         repository.listAttempts(userId),
@@ -1300,6 +1315,10 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         subjectContext(),
       ]);
       const questionById = new Map(questions.map((question) => [question.id, question]));
+      const countedAttempts = attempts.filter((attempt) => {
+        const question = questionById.get(attempt.questionId);
+        return !question || countsForProgress(question);
+      });
       const bySubject = new Map<string, StatisticsBucket>();
       const byProcess = new Map<string, StatisticsBucket>();
       const addTo = (
@@ -1314,7 +1333,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         bucket.accuracy = bucket.attempted > 0 ? bucket.correct / bucket.attempted : 0;
         buckets.set(key, bucket);
       };
-      for (const attempt of attempts) {
+      for (const attempt of countedAttempts) {
         addTo(
           bySubject,
           attempt.subjectId,
@@ -1328,8 +1347,8 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       const sortBuckets = (buckets: Map<string, StatisticsBucket>) =>
         [...buckets.values()].sort((a, b) => b.attempted - a.attempted);
       return {
-        totalAttempted: attempts.length,
-        totalCorrect: attempts.filter((attempt) => attempt.correct).length,
+        totalAttempted: countedAttempts.length,
+        totalCorrect: countedAttempts.filter((attempt) => attempt.correct).length,
         bySubject: sortBuckets(bySubject),
         byProcess: sortBuckets(byProcess),
       };
@@ -1368,12 +1387,14 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     },
 
     async listAnnotatedQuestions(userId, search) {
-      const [notes, highlights, questions, context] = await Promise.all([
+      const [notes, highlights, questions, context, attempts] = await Promise.all([
         repository.listNotes(userId),
         repository.listHighlights(userId),
         repository.listQuestions(),
         subjectContext(),
+        repository.listAttempts(userId),
       ]);
+      const answeredIds = new Set(attempts.map((attempt) => attempt.questionId));
       const questionById = new Map(questions.map((question) => [question.id, question]));
       const notesByQuestion = new Map<string, QuestionNoteRow[]>();
       for (const note of notes) {
@@ -1382,7 +1403,9 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         notesByQuestion.set(note.questionId, group);
       }
       const term = search ? normalizeSearchTerm(search) : '';
-      const commentaries = await repository.listCommentaries([...notesByQuestion.keys()]);
+      const commentaries = await repository.listCommentaries(
+        [...notesByQuestion.keys()].filter((questionId) => answeredIds.has(questionId)),
+      );
       const annotated: AnnotatedQuestionView[] = [];
       for (const [questionId, questionNotes] of notesByQuestion) {
         const question = questionById.get(questionId);
@@ -1410,6 +1433,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         const sortedNotes = [...questionNotes].sort(
           (a, b) => b.updatedAt.getTime() - a.updatedAt.getTime(),
         );
+        const answered = answeredIds.has(question.id);
         annotated.push({
           id: question.id,
           subjectId: question.subjectId,
@@ -1417,7 +1441,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
           subjectPath,
           statement: question.statement,
           alternatives: question.alternatives,
-          correctAlternative: publicCorrectAlternative(question),
+          correctAlternative: answered ? publicCorrectAlternative(question) : null,
           process: question.process,
           institution: question.institution,
           board: question.board,
@@ -1425,10 +1449,11 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
           examType: question.examType,
           status: question.status,
           source: question.source,
-          acceptedAlternatives: acceptedAlternativesOf(question),
+          answered,
+          acceptedAlternatives: answered ? acceptedAlternativesOf(question) : [],
           answerKey: question.answerKey,
-          comment: question.comment,
-          commentary: toPublicCommentary(commentaries.get(question.id)),
+          comment: answered ? question.comment : null,
+          commentary: answered ? toPublicCommentary(commentaries.get(question.id)) : null,
           notes: sortedNotes.map(toNoteView),
           highlights: highlights
             .filter((highlight) => highlight.questionId === question.id)

@@ -68,8 +68,9 @@ export function QuestionCommentary({
   return (
     <div className="flex flex-col gap-2.5">
       {status === 'annulled' && (
-        <p className="rounded-[10px] bg-[var(--danger-soft)] px-3 py-2 text-xs font-medium text-[var(--danger)]">
-          Questão anulada pela banca: não há gabarito, e qualquer resposta conta como acerto.
+        <p className="rounded-[10px] bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--muted)]">
+          Anulada pela banca: não há gabarito, e na prova todos ganharam o ponto. Esta resposta
+          não entra no seu desempenho nem no agendamento de revisões.
         </p>
       )}
       {answerKey === 'preliminary' && (
@@ -114,6 +115,12 @@ export function QuestionCommentary({
                     }
                   >
                     {LETTERS[index]}
+                    {acceptedAlternatives.includes(index) && (
+                      <span aria-hidden="true"> ✓</span>
+                    )}
+                    {acceptedAlternatives.includes(index) && (
+                      <span className="sr-only"> (gabarito)</span>
+                    )}
                   </span>
                   <span className="whitespace-pre-line">{item}</span>
                 </li>
@@ -136,6 +143,12 @@ export function QuestionCommentary({
         <CommentarySection title="Referências">
           <p className="whitespace-pre-line">{commentary.references}</p>
         </CommentarySection>
+      )}
+      {commentary && (
+        <p className="text-xs text-[var(--faint)]">
+          Comentário elaborado com apoio de IA e ainda em revisão médica. Na dúvida, confira as
+          referências.
+        </p>
       )}
       {(examHref || answerKeyHref) && (
         <p className="flex flex-wrap gap-3 text-xs">

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { sql } from 'drizzle-orm';
+import { like, sql } from 'drizzle-orm';
 
 import { getDatabase } from '../src/db/client';
 import { question } from '../src/db/schema';
@@ -9,9 +9,11 @@ import {
   parseAcervoDataset,
   planImport,
 } from '../src/modules/question-bank/acervo-import';
+import { COMMENTED_ID_PREFIX } from '../src/modules/question-bank/commented-import';
 
 import {
   loadCatalogNodes,
+  refuseProductionDatabase,
   requireTestEnvironment,
   selectTestDatabase,
 } from './lib/acervo-test-database';
@@ -30,6 +32,7 @@ const testDatabaseUrl = selectTestDatabase();
 
 async function main(): Promise<void> {
   if (apply || undo) requireTestEnvironment(testDatabaseUrl);
+  else if (testDatabaseUrl) refuseProductionDatabase(testDatabaseUrl);
 
   if (undo) {
     const db = getDatabase();
@@ -37,6 +40,7 @@ async function main(): Promise<void> {
       .delete(question)
       .where(
         sql`${question.id} like 'acervo:%'
+          and ${question.id} not like ${`${COMMENTED_ID_PREFIX}%`}
           and not exists (select 1 from question_attempt where question_attempt.question_id = ${question.id})
           and not exists (select 1 from question_session_item where question_session_item.question_id = ${question.id})
           and not exists (select 1 from question_note where question_note.question_id = ${question.id})
@@ -68,6 +72,18 @@ async function main(): Promise<void> {
   if (!apply) {
     console.log('Dry-run: nada gravado. Para gravar em teste: ACERVO_TESTE=1 ACERVO_TEST_DATABASE_URL=<teste> npm run import:acervo -- --apply');
     return;
+  }
+
+  const commented = await getDatabase()
+    .select({ id: question.id })
+    .from(question)
+    .where(like(question.id, `${COMMENTED_ID_PREFIX}%`))
+    .limit(1);
+  if (commented.length > 0) {
+    console.log(
+      'Aviso: já existem questões comentadas neste banco. Questões antigas das mesmas provas que tenham sido ' +
+        'removidas com --replace-legacy voltam agora; a próxima importação comentada vai pedir --replace-legacy de novo.',
+    );
   }
 
   const inserted = await getDatabase().transaction(async (transaction) => {

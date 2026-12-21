@@ -47,6 +47,8 @@ function makeService() {
     makeQuestion('preliminary', { answerKey: 'preliminary' }),
   );
   let nowMs = new Date('2026-12-11T09:00:00Z').getTime();
+  const progressCalls: { subjectId: string; correct: boolean }[] = [];
+  const reviewDayCalls: string[] = [];
   const service: QuestionBankService = createQuestionBankService({
     repository,
     catalog: {
@@ -64,8 +66,12 @@ function makeService() {
       },
     } as unknown as CatalogService,
     subjectProgress: {
-      async applyQuestionAttempt() {},
-      async setNextReviewDay() {},
+      async applyQuestionAttempt(_userId: string, subjectId: string, correct: boolean) {
+        progressCalls.push({ subjectId, correct });
+      },
+      async setNextReviewDay(_userId: string, subjectId: string) {
+        reviewDayCalls.push(subjectId);
+      },
     } as unknown as SubjectProgressService,
     account: {} as unknown as AccountService,
     dayPlan: makeFakeDayPlanService({
@@ -80,6 +86,8 @@ function makeService() {
   return {
     service,
     repository,
+    progressCalls,
+    reviewDayCalls,
     advanceSeconds(seconds: number) {
       nowMs += seconds * 1000;
     },
@@ -146,6 +154,32 @@ describe('answer keys and commentary', () => {
     const answered = view?.questions.find((question) => question.id === 'double');
     expect(answered?.commentary).toMatchObject({ correctExplanation: 'Explicação da correta.' });
     expect(answered?.commentary).not.toHaveProperty('updateNotes');
+
+    await service.registerMetacognition('user-1', session.id, 'double', 'correct');
+    const afterMetacognition = await service.getSession('user-1', session.id);
+    expect(
+      afterMetacognition?.questions.find((question) => question.id === 'double')?.commentary,
+    ).toBeNull();
+  });
+
+  it('keeps the key and the commentary of a noted question hidden until it is answered', async () => {
+    const { service, repository } = makeService();
+    repository.commentaries.set('double', COMMENTARY);
+    await service.createNote('user-1', 'double', 'Anotar antes de responder');
+    const [beforeAnswer] = await service.listAnnotatedQuestions('user-1');
+    expect(beforeAnswer).toMatchObject({
+      answered: false,
+      correctAlternative: null,
+      acceptedAlternatives: [],
+      comment: null,
+      commentary: null,
+    });
+
+    const session = await startSession(service);
+    await service.answerQuestion('user-1', session.id, 'double', 0, 20);
+    const [afterAnswer] = await service.listAnnotatedQuestions('user-1');
+    expect(afterAnswer).toMatchObject({ answered: true, correctAlternative: 1, acceptedAlternatives: [1, 3] });
+    expect(afterAnswer.commentary).toMatchObject({ correctExplanation: 'Explicação da correta.' });
   });
 
   it('gives an annulled question no key and accepts any answer', async () => {
@@ -153,6 +187,18 @@ describe('answer keys and commentary', () => {
     const session = await startSession(service);
     const result = await service.answerQuestion('user-1', session.id, 'annulled', 2, 20);
     expect(result).toMatchObject({ correct: true, correctAlternative: null, acceptedAlternatives: [] });
+  });
+
+  it('leaves annulled answers out of progress, review scheduling and statistics', async () => {
+    const { service, progressCalls, reviewDayCalls } = makeService();
+    const session = await startSession(service);
+    await service.answerQuestion('user-1', session.id, 'annulled', 2, 20);
+    await service.registerMetacognition('user-1', session.id, 'annulled', 'correct');
+    await service.answerQuestion('user-1', session.id, 'double', 0, 20);
+    expect(progressCalls).toEqual([{ subjectId: 'cm-a', correct: false }]);
+    expect(reviewDayCalls).toEqual([]);
+    const statistics = await service.getStatistics('user-1');
+    expect(statistics).toMatchObject({ totalAttempted: 1, totalCorrect: 0 });
   });
 
   it('can leave out questions with a preliminary answer key', async () => {
