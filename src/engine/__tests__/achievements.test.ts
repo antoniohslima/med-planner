@@ -122,6 +122,22 @@ describe('evaluateAchievements', () => {
     expect(byId(result, 'revisao-em-dia').unlocked).toBe(false);
   });
 
+  it('leaves answers to annulled questions out of the correctness rules', () => {
+    const attempts = [
+      attempt({ questionId: 'q-annulled', correct: false, metacognition: 'wrong', at: '2026-12-07T13:00:00.000Z' }),
+      attempt({ questionId: 'q-annulled', at: '2026-12-08T13:00:00.000Z' }),
+      attempt({ questionId: 'q-annulled', at: '2026-12-08T13:30:00.000Z' }),
+      attempt({ questionId: 'q1', at: '2026-12-08T14:00:00.000Z' }),
+    ];
+    const questions = [
+      { id: 'q-annulled', subjectId: 'cm-neuro-meningite', status: 'annulled', process: 'ENARE' },
+      { id: 'q1', subjectId: 'cm-neuro-meningite', status: 'valid', process: 'ENARE' },
+    ];
+    const result = evaluateAchievements(facts({ attempts, questions }));
+    expect(byId(result, 'sem-chute').current).toBe(1);
+    expect(byId(result, 'volta-por-cima').current).toBe(0);
+  });
+
   it('requires 45 correct in a rolling block of 50 in one session', () => {
     const attempts = Array.from({ length: 55 }, (_, index) =>
       attempt({

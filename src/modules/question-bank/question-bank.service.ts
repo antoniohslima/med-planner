@@ -29,8 +29,10 @@ import type { SubjectProgressService } from '@/modules/subject-progress/subject-
 
 import { EXAMPLE_QUESTIONS } from './example-questions';
 import type {
+  QuestionAnswerKey,
   QuestionAttemptRow,
   QuestionBankRepository,
+  QuestionCommentary,
   QuestionHighlightColor,
   QuestionHighlightField,
   QuestionHighlightRow,
@@ -69,6 +71,7 @@ export interface SessionFiltersInput {
   includeAnnulled: boolean;
   includeOutdated: boolean;
   includeProblematic: boolean;
+  excludePreliminary?: boolean;
   quantity: number;
   mode?: QuestionSelectionMode;
 }
@@ -80,6 +83,27 @@ export interface QuestionAvailabilityFiltersInput {
   includeAnnulled?: boolean;
   includeOutdated?: boolean;
   includeProblematic?: boolean;
+  excludePreliminary?: boolean;
+}
+
+export type PublicQuestionCommentary = Omit<QuestionCommentary, 'reviewStatus' | 'updateNotes'>;
+
+export function toPublicCommentary(
+  commentary: QuestionCommentary | null | undefined,
+): PublicQuestionCommentary | null {
+  if (!commentary) return null;
+  return {
+    mainTheme: commentary.mainTheme,
+    subtheme: commentary.subtheme,
+    specialty: commentary.specialty,
+    correctExplanation: commentary.correctExplanation,
+    alternativeExplanations: commentary.alternativeExplanations,
+    keyPoints: commentary.keyPoints,
+    keyConcept: commentary.keyConcept,
+    references: commentary.references,
+    examUrl: commentary.examUrl,
+    answerKeyUrl: commentary.answerKeyUrl,
+  };
 }
 
 export interface QuestionView {
@@ -100,7 +124,10 @@ export interface QuestionView {
   chosenAlternative: number | null;
   correct: boolean | null;
   correctAlternative: number | null;
+  acceptedAlternatives: number[] | null;
+  answerKey: QuestionAnswerKey;
   comment: string | null;
+  commentary: PublicQuestionCommentary | null;
   metacognition: Metacognition | null;
   nextReviewDay: string | null;
   notes: QuestionNoteView[];
@@ -133,7 +160,7 @@ export interface AnnotatedQuestionView {
   subjectPath: string;
   statement: string;
   alternatives: string[];
-  correctAlternative: number;
+  correctAlternative: number | null;
   process: string | null;
   institution: string | null;
   board: string | null;
@@ -141,7 +168,11 @@ export interface AnnotatedQuestionView {
   examType: 'R1' | 'R+';
   status: QuestionStatus;
   source: 'example' | 'imported';
+  answered: boolean;
+  acceptedAlternatives: number[];
+  answerKey: QuestionAnswerKey;
   comment: string | null;
+  commentary: PublicQuestionCommentary | null;
   notes: QuestionNoteView[];
   highlights: QuestionHighlightView[];
   lastNoteUpdatedAt: string;
@@ -221,8 +252,11 @@ export interface OngoingSessionView {
 
 export interface AnswerResult {
   correct: boolean;
-  correctAlternative: number;
+  correctAlternative: number | null;
+  acceptedAlternatives: number[];
+  answerKey: QuestionAnswerKey;
   comment: string | null;
+  commentary: PublicQuestionCommentary | null;
   nextReviewDay: string;
   answeredCount: number;
   totalQuestions: number;
@@ -317,6 +351,29 @@ export interface QuestionBankService {
   deleteHighlight(userId: string, highlightId: string): Promise<boolean>;
 }
 
+type AnswerKeyFields = Pick<QuestionRow, 'correctAlternative' | 'acceptedAlternatives' | 'status'>;
+
+export function acceptedAlternativesOf(question: AnswerKeyFields): number[] {
+  if (question.status === 'annulled') return [];
+  const accepted = question.acceptedAlternatives ?? [];
+  return accepted.includes(question.correctAlternative)
+    ? [...accepted].sort((first, second) => first - second)
+    : [question.correctAlternative, ...accepted].sort((first, second) => first - second);
+}
+
+export function isAcceptedAlternative(question: AnswerKeyFields, chosenAlternative: number): boolean {
+  if (question.status === 'annulled') return true;
+  return acceptedAlternativesOf(question).includes(chosenAlternative);
+}
+
+export function countsForProgress(question: Pick<QuestionRow, 'status'>): boolean {
+  return question.status !== 'annulled';
+}
+
+export function publicCorrectAlternative(question: AnswerKeyFields): number | null {
+  return question.status === 'annulled' ? null : question.correctAlternative;
+}
+
 export function allowedStatuses(input: {
   includeAnnulled: boolean;
   includeOutdated: boolean;
@@ -337,6 +394,7 @@ export function selectQuestions(
   const statuses = new Set(allowedStatuses(input));
   return questions.filter((question) => {
     if (!statuses.has(question.status)) return false;
+    if (input.excludePreliminary && question.answerKey === 'preliminary') return false;
     if (leafSubjectIds !== null && !leafSubjectIds.has(question.subjectId)) return false;
     const process = input.process ?? input.institution;
     if (process && question.process !== process) return false;
@@ -484,6 +542,8 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       examType: 'R1',
       status: 'valid',
       comment: question.comment,
+      acceptedAlternatives: null,
+      answerKey: 'final',
       source: 'example',
     }));
     await repository.insertQuestions(rows);
@@ -547,6 +607,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     } | null,
     notes: QuestionNoteRow[] = [],
     highlights: QuestionHighlightRow[] = [],
+    commentary: QuestionCommentary | null = null,
   ): QuestionView {
     const ancestorIds = context.ancestors.get(question.subjectId) ?? [];
     const path = [...ancestorIds]
@@ -570,8 +631,11 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       answered: attempt !== null,
       chosenAlternative: attempt?.chosenAlternative ?? null,
       correct: attempt?.correct ?? null,
-      correctAlternative: attempt === null ? null : question.correctAlternative,
+      correctAlternative: attempt === null ? null : publicCorrectAlternative(question),
+      acceptedAlternatives: attempt === null ? null : acceptedAlternativesOf(question),
+      answerKey: question.answerKey,
       comment: attempt === null ? null : question.comment,
+      commentary: attempt === null ? null : toPublicCommentary(commentary),
       metacognition: normalizeMetacognition(attempt?.metacognition ?? null),
       nextReviewDay: attempt?.nextReviewDay ?? null,
       notes: notes.map(toNoteView),
@@ -607,15 +671,20 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     return settled;
   }
 
-  function attemptHistory(attempts: QuestionAttemptRow[]) {
-    return attempts.map((attempt) => ({
-      questionId: attempt.questionId,
-      correct: attempt.correct,
-      metacognition: attempt.metacognition,
-      logicalDay: attempt.logicalDay,
-      nextReviewDay: attempt.nextReviewDay,
-      createdAt: attempt.createdAt.toISOString(),
-    }));
+  function attemptHistory(attempts: QuestionAttemptRow[], questions: QuestionRow[] = []) {
+    const annulledIds = new Set(
+      questions.filter((question) => !countsForProgress(question)).map((question) => question.id),
+    );
+    return attempts
+      .filter((attempt) => !annulledIds.has(attempt.questionId))
+      .map((attempt) => ({
+        questionId: attempt.questionId,
+        correct: attempt.correct,
+        metacognition: attempt.metacognition,
+        logicalDay: attempt.logicalDay,
+        nextReviewDay: attempt.nextReviewDay,
+        createdAt: attempt.createdAt.toISOString(),
+      }));
   }
 
   function guidedSubjectView(allocation: GuidedDayAllocation): GuidedDaySubjectView {
@@ -742,6 +811,12 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     const attemptByQuestion = new Map(
       sessionAttempts.map((attempt) => [attempt.questionId, attempt]),
     );
+    const commentaries = await repository.listCommentaries(
+      questionIds.filter((questionId) => {
+        const attempt = attemptByQuestion.get(questionId);
+        return attempt !== undefined && attempt.metacognition === null;
+      }),
+    );
     const questions = questionIds
       .map((questionId) => questionById.get(questionId))
       .filter((question): question is QuestionRow => question !== undefined)
@@ -752,6 +827,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
           attemptByQuestion.get(question.id) ?? null,
           notes.filter((note) => note.questionId === question.id),
           highlights.filter((highlight) => highlight.questionId === question.id),
+          commentaries.get(question.id) ?? null,
         ),
       );
     const elapsedSeconds = sessionElapsedSeconds(session, deps.now());
@@ -764,7 +840,9 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       status: session.status,
       totalQuestions: session.totalQuestions,
       answeredCount: questions.filter((question) => question.answered).length,
-      correctCount: questions.filter((question) => question.correct === true).length,
+      correctCount: questions.filter(
+        (question) => question.correct === true && question.status !== 'annulled',
+      ).length,
       currentPosition: clampPosition(session.currentPosition, session.totalQuestions),
       elapsedSeconds,
       averageSecondsPerQuestion: averageSecondsPerQuestion(sessionAttempts, elapsedSeconds),
@@ -785,6 +863,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
           includeAnnulled: input.includeAnnulled ?? false,
           includeOutdated: input.includeOutdated ?? false,
           includeProblematic: input.includeProblematic ?? false,
+          excludePreliminary: input.excludePreliminary ?? false,
           quantity: 0,
         },
         null,
@@ -795,7 +874,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         : deps.now().toISOString().slice(0, 10);
       const availability = subjectQuestionAvailability(
         eligible,
-        attemptHistory(attempts),
+        attemptHistory(attempts, questions),
         logicalDay,
       );
       const totals = availability.reduce(
@@ -857,7 +936,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       const order = input.order ?? 'random';
       const selectedIds = selectManualQuestionIds({
         candidates: eligible,
-        attempts: attemptHistory(attempts),
+        attempts: attemptHistory(attempts, questions),
         mode,
         quantity,
         logicalDay,
@@ -932,7 +1011,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         dailyGoal: preferences.dailyGoal,
         subjects: pendingSubjects,
         candidates: questions,
-        attempts: attemptHistory(attempts),
+        attempts: attemptHistory(attempts, questions),
       });
       const allocations = selection.allocations.map(guidedSubjectView);
       const guided: GuidedDayView = {
@@ -990,9 +1069,10 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     },
 
     async listOngoingSessions(userId) {
-      const [storedSessions, attempts] = await Promise.all([
+      const [storedSessions, attempts, annulledIds] = await Promise.all([
         repository.listSessionsByUser(userId),
         repository.listAttempts(userId),
+        repository.listAnnulledQuestionIds(),
       ]);
       const attemptsBySession = new Map<string, QuestionAttemptRow[]>();
       for (const attempt of attempts) {
@@ -1015,7 +1095,9 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
           status: session.status,
           totalQuestions: session.totalQuestions,
           answeredCount: sessionAttempts.length,
-          correctCount: sessionAttempts.filter((attempt) => attempt.correct).length,
+          correctCount: sessionAttempts.filter(
+            (attempt) => attempt.correct && !annulledIds.has(attempt.questionId),
+          ).length,
           currentPosition: clampPosition(session.currentPosition, session.totalQuestions),
           elapsedSeconds,
           averageSecondsPerQuestion: averageSecondsPerQuestion(sessionAttempts, elapsedSeconds),
@@ -1070,7 +1152,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
 
       let attempt = existing;
       if (!attempt) {
-        const correct = chosenAlternative === question.correctAlternative;
+        const correct = isAcceptedAlternative(question, chosenAlternative);
         const nextReviewDay = nextReviewDayFor(logicalDay, null, weight);
         const inserted = await repository.insertAttempt({
           userId,
@@ -1086,13 +1168,15 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         });
         if (inserted) {
           attempt = inserted;
-          await subjectProgress.applyQuestionAttempt(
-            userId,
-            question.subjectId,
-            correct,
-            logicalDay,
-            nextReviewDay,
-          );
+          if (countsForProgress(question)) {
+            await subjectProgress.applyQuestionAttempt(
+              userId,
+              question.subjectId,
+              correct,
+              logicalDay,
+              nextReviewDay,
+            );
+          }
           await repository.updateSession(sessionId, {
             currentPosition: questionIds.indexOf(questionId),
             lastActivityAt: deps.now(),
@@ -1122,8 +1206,13 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       }
       return {
         correct: attempt.correct,
-        correctAlternative: question.correctAlternative,
+        correctAlternative: publicCorrectAlternative(question),
+        acceptedAlternatives: acceptedAlternativesOf(question),
+        answerKey: question.answerKey,
         comment: question.comment,
+        commentary: toPublicCommentary(
+          (await repository.listCommentaries([question.id])).get(question.id),
+        ),
         nextReviewDay: attempt.nextReviewDay ?? nextReviewDayFor(logicalDay, null, weight),
         answeredCount,
         totalQuestions: session.totalQuestions,
@@ -1165,7 +1254,10 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         normalizedMetacognition,
         nextReviewDay,
       );
-      await subjectProgress.setNextReviewDay(userId, attempt.subjectId, nextReviewDay);
+      const answeredQuestion = await repository.getQuestion(questionId);
+      if (!answeredQuestion || countsForProgress(answeredQuestion)) {
+        await subjectProgress.setNextReviewDay(userId, attempt.subjectId, nextReviewDay);
+      }
       const [questionIds, attempts] = await Promise.all([
         repository.getSessionQuestionIds(sessionId),
         repository.listAttempts(userId),
@@ -1231,6 +1323,10 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         subjectContext(),
       ]);
       const questionById = new Map(questions.map((question) => [question.id, question]));
+      const countedAttempts = attempts.filter((attempt) => {
+        const question = questionById.get(attempt.questionId);
+        return !question || countsForProgress(question);
+      });
       const bySubject = new Map<string, StatisticsBucket>();
       const byProcess = new Map<string, StatisticsBucket>();
       const addTo = (
@@ -1245,7 +1341,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         bucket.accuracy = bucket.attempted > 0 ? bucket.correct / bucket.attempted : 0;
         buckets.set(key, bucket);
       };
-      for (const attempt of attempts) {
+      for (const attempt of countedAttempts) {
         addTo(
           bySubject,
           attempt.subjectId,
@@ -1259,8 +1355,8 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       const sortBuckets = (buckets: Map<string, StatisticsBucket>) =>
         [...buckets.values()].sort((a, b) => b.attempted - a.attempted);
       return {
-        totalAttempted: attempts.length,
-        totalCorrect: attempts.filter((attempt) => attempt.correct).length,
+        totalAttempted: countedAttempts.length,
+        totalCorrect: countedAttempts.filter((attempt) => attempt.correct).length,
         bySubject: sortBuckets(bySubject),
         byProcess: sortBuckets(byProcess),
       };
@@ -1299,12 +1395,14 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     },
 
     async listAnnotatedQuestions(userId, search) {
-      const [notes, highlights, questions, context] = await Promise.all([
+      const [notes, highlights, questions, context, attempts] = await Promise.all([
         repository.listNotes(userId),
         repository.listHighlights(userId),
         repository.listQuestions(),
         subjectContext(),
+        repository.listAttempts(userId),
       ]);
+      const answeredIds = new Set(attempts.map((attempt) => attempt.questionId));
       const questionById = new Map(questions.map((question) => [question.id, question]));
       const notesByQuestion = new Map<string, QuestionNoteRow[]>();
       for (const note of notes) {
@@ -1313,6 +1411,9 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         notesByQuestion.set(note.questionId, group);
       }
       const term = search ? normalizeSearchTerm(search) : '';
+      const commentaries = await repository.listCommentaries(
+        [...notesByQuestion.keys()].filter((questionId) => answeredIds.has(questionId)),
+      );
       const annotated: AnnotatedQuestionView[] = [];
       for (const [questionId, questionNotes] of notesByQuestion) {
         const question = questionById.get(questionId);
@@ -1340,6 +1441,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         const sortedNotes = [...questionNotes].sort(
           (a, b) => b.updatedAt.getTime() - a.updatedAt.getTime(),
         );
+        const answered = answeredIds.has(question.id);
         annotated.push({
           id: question.id,
           subjectId: question.subjectId,
@@ -1347,7 +1449,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
           subjectPath,
           statement: question.statement,
           alternatives: question.alternatives,
-          correctAlternative: question.correctAlternative,
+          correctAlternative: answered ? publicCorrectAlternative(question) : null,
           process: question.process,
           institution: question.institution,
           board: question.board,
@@ -1355,7 +1457,11 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
           examType: question.examType,
           status: question.status,
           source: question.source,
-          comment: question.comment,
+          answered,
+          acceptedAlternatives: answered ? acceptedAlternativesOf(question) : [],
+          answerKey: question.answerKey,
+          comment: answered ? question.comment : null,
+          commentary: answered ? toPublicCommentary(commentaries.get(question.id)) : null,
           notes: sortedNotes.map(toNoteView),
           highlights: highlights
             .filter((highlight) => highlight.questionId === question.id)

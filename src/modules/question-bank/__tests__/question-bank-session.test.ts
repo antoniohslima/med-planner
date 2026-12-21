@@ -33,6 +33,8 @@ function makeQuestion(id: string, overrides: Partial<QuestionRow> = {}): Questio
     examType: 'R1',
     status: 'valid',
     comment: 'Comentário',
+    acceptedAlternatives: null,
+    answerKey: 'final',
     source: 'imported',
     ...overrides,
   };

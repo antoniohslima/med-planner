@@ -23,6 +23,10 @@ const filtersQuerySchema = z.object({
     .enum(['true', 'false'])
     .transform((value) => value === 'true')
     .optional(),
+  exclude_preliminary: z
+    .enum(['true', 'false'])
+    .transform((value) => value === 'true')
+    .optional(),
 });
 
 export const GET = withAuth(async (request, user) => {
@@ -34,6 +38,7 @@ export const GET = withAuth(async (request, user) => {
     includeAnnulled: input.include_annulled ?? false,
     includeOutdated: input.include_outdated ?? false,
     includeProblematic: input.include_problematic ?? false,
+    excludePreliminary: input.exclude_preliminary ?? false,
   });
   return createSuccessResponse(filters);
 });

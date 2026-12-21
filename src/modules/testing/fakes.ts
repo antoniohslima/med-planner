@@ -29,6 +29,7 @@ import type {
 import type {
   QuestionAttemptRow,
   QuestionBankRepository,
+  QuestionCommentary,
   QuestionHighlightRow,
   QuestionNoteRow,
   QuestionRow,
@@ -258,6 +259,7 @@ export interface FakeQuestionBankRepository extends QuestionBankRepository {
   attempts: QuestionAttemptRow[];
   notes: QuestionNoteRow[];
   highlights: QuestionHighlightRow[];
+  commentaries: Map<string, QuestionCommentary>;
 }
 
 export function makeFakeQuestionBankRepository(): FakeQuestionBankRepository {
@@ -267,6 +269,7 @@ export function makeFakeQuestionBankRepository(): FakeQuestionBankRepository {
   const attempts: QuestionAttemptRow[] = [];
   const notes: QuestionNoteRow[] = [];
   const highlights: QuestionHighlightRow[] = [];
+  const commentaries = new Map<string, QuestionCommentary>();
   let sequence = 0;
   const nextId = (prefix: string) => {
     sequence += 1;
@@ -281,6 +284,24 @@ export function makeFakeQuestionBankRepository(): FakeQuestionBankRepository {
     highlights,
     async listQuestions() {
       return questions.map((question) => ({ ...question }));
+    },
+    async getQuestion(questionId) {
+      const found = questions.find((question) => question.id === questionId);
+      return found ? { ...found } : null;
+    },
+    async listAnnulledQuestionIds() {
+      return new Set(
+        questions.filter((question) => question.status === 'annulled').map((question) => question.id),
+      );
+    },
+    commentaries,
+    async listCommentaries(questionIds) {
+      return new Map(
+        questionIds.flatMap((id) => {
+          const commentary = commentaries.get(id);
+          return commentary ? [[id, commentary] as const] : [];
+        }),
+      );
     },
     async insertQuestions(rows) {
       for (const row of rows) {

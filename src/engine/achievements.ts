@@ -133,6 +133,10 @@ function progress(id: string, current: number, target: number): AchievementProgr
 export function evaluateAchievements(facts: AchievementFacts): AchievementProgress[] {
   const attempts = [...facts.attempts].sort((a, b) => a.at.localeCompare(b.at));
   const validQuestions = facts.questions.filter((q) => q.status === 'valid');
+  const annulledQuestionIds = new Set(
+    facts.questions.filter((q) => q.status === 'annulled').map((q) => q.id),
+  );
+  const scoredAttempts = attempts.filter((attempt) => !annulledQuestionIds.has(attempt.questionId));
   const validIds = new Set(validQuestions.map((q) => q.id));
   const answeredValid = new Set(
     attempts.map((a) => a.questionId).filter((id) => validIds.has(id)),
@@ -204,7 +208,7 @@ export function evaluateAchievements(facts: AchievementFacts): AchievementProgre
 
   let bestNoGuess = 0;
   let noGuessRun = 0;
-  for (const attempt of attempts) {
+  for (const attempt of scoredAttempts) {
     const guessed = attempt.metacognition === 'guessed' || attempt.metacognition === 'lucky_correct';
     noGuessRun = attempt.correct && !guessed ? noGuessRun + 1 : 0;
     bestNoGuess = Math.max(bestNoGuess, noGuessRun);
@@ -212,7 +216,7 @@ export function evaluateAchievements(facts: AchievementFacts): AchievementProgre
 
   const bestBlockCorrect = (size: number): number => {
     const bySession = new Map<string, boolean[]>();
-    for (const attempt of attempts) {
+    for (const attempt of scoredAttempts) {
       if (!attempt.sessionId) continue;
       bySession.set(attempt.sessionId, [...(bySession.get(attempt.sessionId) ?? []), attempt.correct]);
     }
@@ -233,7 +237,7 @@ export function evaluateAchievements(facts: AchievementFacts): AchievementProgre
   let reviewCount = 0;
   const wrongBefore = new Set<string>();
   const comeback = new Set<string>();
-  for (const attempt of attempts) {
+  for (const attempt of scoredAttempts) {
     if (seenQuestions.has(attempt.questionId)) reviewCount += 1;
     seenQuestions.add(attempt.questionId);
     if (!attempt.correct) wrongBefore.add(attempt.questionId);

@@ -1,9 +1,10 @@
-import { and, asc, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 
 import type { Executor } from '@/db/client';
 import type { SubjectQuestionCounts } from '@/engine/area-question-progress';
 import type { Metacognition, StoredMetacognition } from '@/engine/question-selection';
 import {
+  type QuestionCommentary,
   question,
   questionAttempt,
   questionHighlight,
@@ -13,7 +14,8 @@ import {
 } from '@/db/schema';
 
 export type QuestionStatus = 'valid' | 'annulled' | 'outdated' | 'problematic';
-export type { Metacognition, StoredMetacognition };
+export type QuestionAnswerKey = 'final' | 'preliminary';
+export type { Metacognition, QuestionCommentary, StoredMetacognition };
 
 export interface QuestionRow {
   id: string;
@@ -28,6 +30,8 @@ export interface QuestionRow {
   examType: 'R1' | 'R+';
   status: QuestionStatus;
   comment: string | null;
+  acceptedAlternatives: number[] | null;
+  answerKey: QuestionAnswerKey;
   source: 'example' | 'imported';
 }
 
@@ -102,6 +106,9 @@ export interface QuestionHighlightRow {
 
 export interface QuestionBankRepository {
   listQuestions(): Promise<QuestionRow[]>;
+  getQuestion(questionId: string): Promise<QuestionRow | null>;
+  listAnnulledQuestionIds(): Promise<Set<string>>;
+  listCommentaries(questionIds: string[]): Promise<Map<string, QuestionCommentary>>;
   insertQuestions(rows: QuestionRow[]): Promise<void>;
   createSession(
     userId: string,
@@ -147,7 +154,27 @@ export interface QuestionBankRepository {
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function toQuestionRow(row: typeof question.$inferSelect): QuestionRow {
+const questionRowColumns = {
+  id: question.id,
+  subjectId: question.subjectId,
+  statement: question.statement,
+  alternatives: question.alternatives,
+  correctAlternative: question.correctAlternative,
+  process: question.process,
+  institution: question.institution,
+  board: question.board,
+  year: question.year,
+  examType: question.examType,
+  status: question.status,
+  comment: question.comment,
+  acceptedAlternatives: question.acceptedAlternatives,
+  answerKey: question.answerKey,
+  source: question.source,
+};
+
+function toQuestionRow(
+  row: Omit<typeof question.$inferSelect, 'commentary' | 'createdAt'>,
+): QuestionRow {
   return {
     id: row.id,
     subjectId: row.subjectId,
@@ -161,6 +188,8 @@ function toQuestionRow(row: typeof question.$inferSelect): QuestionRow {
     examType: row.examType,
     status: row.status,
     comment: row.comment,
+    acceptedAlternatives: row.acceptedAlternatives ?? null,
+    answerKey: row.answerKey,
     source: row.source,
   };
 }
@@ -230,8 +259,37 @@ function toHighlightRow(row: typeof questionHighlight.$inferSelect): QuestionHig
 export function createQuestionBankRepository(exec: Executor): QuestionBankRepository {
   return {
     async listQuestions() {
-      const rows = await exec.select().from(question);
+      const rows = await exec.select(questionRowColumns).from(question);
       return rows.map(toQuestionRow);
+    },
+
+    async getQuestion(questionId) {
+      const [row] = await exec
+        .select(questionRowColumns)
+        .from(question)
+        .where(eq(question.id, questionId))
+        .limit(1);
+      return row ? toQuestionRow(row) : null;
+    },
+
+    async listAnnulledQuestionIds() {
+      const rows = await exec
+        .select({ id: question.id })
+        .from(question)
+        .where(eq(question.status, 'annulled'));
+      return new Set(rows.map((row) => row.id));
+    },
+
+    async listCommentaries(questionIds) {
+      const uniqueIds = [...new Set(questionIds)];
+      if (uniqueIds.length === 0) return new Map();
+      const rows = await exec
+        .select({ id: question.id, commentary: question.commentary })
+        .from(question)
+        .where(inArray(question.id, uniqueIds));
+      return new Map(
+        rows.flatMap((row) => (row.commentary ? [[row.id, row.commentary] as const] : [])),
+      );
     },
 
     async insertQuestions(rows) {

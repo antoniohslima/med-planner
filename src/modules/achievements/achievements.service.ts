@@ -123,9 +123,12 @@ export function createAchievementsService(
     const latestByQuestion = new Map<string, (typeof attempts)[number]>();
     for (const attempt of attempts) latestByQuestion.set(attempt.questionId, attempt);
     const today = toLogicalDay(now(), timezone);
-    const pendingReviews = [...latestByQuestion.values()].filter(
-      (attempt) => attempt.nextReviewDay !== null && attempt.nextReviewDay <= today,
-    ).length;
+    const statusByQuestion = new Map(questions.map((question) => [question.id, question.status]));
+    const pendingReviews = [...latestByQuestion.values()].filter((attempt) => {
+      const status = statusByQuestion.get(attempt.questionId);
+      if (status === 'annulled' || status === 'outdated') return false;
+      return attempt.nextReviewDay !== null && attempt.nextReviewDay <= today;
+    }).length;
 
     const evaluated = evaluateAchievements({
       attempts: attempts.map((attempt) => {

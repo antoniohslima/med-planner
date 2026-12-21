@@ -19,6 +19,11 @@ import {
   XIcon,
 } from '@/components/ui/icons';
 import { Toggle } from '@/components/ui/Toggle';
+import {
+  QuestionCommentary,
+  type QuestionAnswerKey,
+  type QuestionCommentaryView,
+} from '@/components/ui/QuestionCommentary';
 import { QuestionNotes, type PersonalNote } from '@/components/ui/QuestionNotes';
 import { ApiClientError, apiGet, apiSend } from '@/lib/api-client';
 import { isUuid } from '@/shared/uuid';
@@ -95,7 +100,10 @@ interface QuestionView {
   chosenAlternative: number | null;
   correct: boolean | null;
   correctAlternative: number | null;
+  acceptedAlternatives: number[] | null;
+  answerKey: QuestionAnswerKey;
   comment: string | null;
+  commentary: QuestionCommentaryView | null;
   metacognition: Metacognition | null;
   nextReviewDay: string | null;
   notes: PersonalNote[];
@@ -285,6 +293,7 @@ export default function QuestionsPage() {
   const [excludeAnnulled, setExcludeAnnulled] = useState(true);
   const [includeOutdated, setIncludeOutdated] = useState(false);
   const [includeProblematic, setIncludeProblematic] = useState(false);
+  const [excludePreliminary, setExcludePreliminary] = useState(false);
   const [quantity, setQuantity] = useState(10);
   const [selectionMode, setSelectionMode] =
     useState<QuestionSelectionMode>('new_and_review');
@@ -304,8 +313,11 @@ export default function QuestionsPage() {
   const [cutByQuestion, setCutByQuestion] = useState<Record<string, number[]>>({});
   const [feedback, setFeedback] = useState<{
     correct: boolean;
-    correctAlternative: number;
+    correctAlternative: number | null;
+    acceptedAlternatives: number[];
+    answerKey: QuestionAnswerKey;
     comment: string | null;
+    commentary: QuestionCommentaryView | null;
     nextReviewDay: string | null;
   } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -337,6 +349,7 @@ export default function QuestionsPage() {
     if (!excludeAnnulled) params.set('include_annulled', 'true');
     if (includeOutdated) params.set('include_outdated', 'true');
     if (includeProblematic) params.set('include_problematic', 'true');
+    if (excludePreliminary) params.set('exclude_preliminary', 'true');
     const query = params.toString();
     try {
       setFilters(
@@ -345,7 +358,7 @@ export default function QuestionsPage() {
     } catch {
       setFilters(null);
     }
-  }, [processFilter, year, excludeAnnulled, includeOutdated, includeProblematic]);
+  }, [processFilter, year, excludeAnnulled, includeOutdated, includeProblematic, excludePreliminary]);
 
   const loadStatistics = useCallback(async () => {
     try {
@@ -528,6 +541,7 @@ export default function QuestionsPage() {
         include_annulled: !excludeAnnulled,
         include_outdated: includeOutdated,
         include_problematic: includeProblematic,
+        exclude_preliminary: excludePreliminary,
         quantity: Math.max(1, effectiveQuantity),
         mode: selectionMode,
       });
@@ -576,8 +590,13 @@ export default function QuestionsPage() {
         setChosen(current.chosenAlternative);
         setFeedback({
           correct: current.correct === true,
-          correctAlternative: current.correctAlternative ?? 0,
+          correctAlternative: current.correctAlternative,
+          acceptedAlternatives:
+            current.acceptedAlternatives ??
+            (current.correctAlternative === null ? [] : [current.correctAlternative]),
+          answerKey: current.answerKey,
           comment: current.comment,
+          commentary: current.commentary,
           nextReviewDay: current.nextReviewDay,
         });
       } else {
@@ -790,8 +809,11 @@ export default function QuestionsPage() {
       const durationSeconds = Math.round(questionAccumulatedRef.current + segmentSeconds);
       const result = await apiSend<{
         correct: boolean;
-        correctAlternative: number;
+        correctAlternative: number | null;
+        acceptedAlternatives: number[];
+        answerKey: QuestionAnswerKey;
         comment: string | null;
+        commentary: QuestionCommentaryView | null;
         nextReviewDay: string;
       }>(`/api/v1/questions/sessions/${session.id}/answer`, 'POST', {
         question_id: currentQuestion.id,
@@ -810,7 +832,9 @@ export default function QuestionsPage() {
                 ? current.answeredCount
                 : current.answeredCount + 1,
               correctCount:
-                !current.questions[currentIndex]?.answered && result.correct
+                !current.questions[currentIndex]?.answered &&
+                result.correct &&
+                current.questions[currentIndex]?.status !== 'annulled'
                   ? current.correctCount + 1
                   : current.correctCount,
               questions: current.questions.map((question, index) =>
@@ -821,7 +845,9 @@ export default function QuestionsPage() {
                       chosenAlternative: chosen,
                       correct: result.correct,
                       correctAlternative: result.correctAlternative,
+                      acceptedAlternatives: result.acceptedAlternatives,
                       comment: result.comment,
+                      commentary: result.commentary,
                       nextReviewDay: result.nextReviewDay,
                     }
                   : question,
@@ -1311,8 +1337,12 @@ export default function QuestionsPage() {
             {currentQuestion.alternatives.map((alternative, index) => {
               const isChosen = chosen === index;
               const isCut = feedback === null && cutAlternatives.has(index);
-              const isCorrect = feedback !== null && feedback.correctAlternative === index;
-              const isWrongChoice = feedback !== null && isChosen && !feedback.correct;
+              const isCorrect = feedback !== null && feedback.acceptedAlternatives.includes(index);
+              const isWrongChoice =
+                feedback !== null &&
+                isChosen &&
+                !feedback.correct &&
+                currentQuestion.status !== 'annulled';
               return (
                 <div key={index} className="flex items-stretch gap-2">
                 <button
@@ -1429,6 +1459,11 @@ export default function QuestionsPage() {
                 <span className="rounded-full border border-[var(--border-strong)] bg-[var(--surface-2)] px-3 py-1 text-xs font-semibold text-[var(--text)]">
                   {currentQuestion.examType}
                 </span>
+                {currentQuestion.answerKey === 'preliminary' && (
+                  <span className="rounded-full border border-[var(--border-strong)] bg-[var(--surface-2)] px-3 py-1 text-xs font-semibold text-[var(--muted)]">
+                    Gabarito preliminar
+                  </span>
+                )}
                 {STATUS_LABEL[currentQuestion.status] && (
                   <span className="rounded-full border border-[var(--danger-border)] bg-[var(--danger-soft)] px-3 py-1 text-xs font-semibold text-[var(--danger-text)]">
                     {STATUS_LABEL[currentQuestion.status]}
@@ -1446,59 +1481,84 @@ export default function QuestionsPage() {
             <div className="flex flex-col gap-3 border-t border-[var(--border)] pt-4">
               <p
                 className={
-                  feedback.correct
-                    ? 'text-sm font-bold text-[var(--accent-text)]'
-                    : 'text-sm font-bold text-[var(--danger)]'
+                  currentQuestion.status === 'annulled'
+                    ? 'text-sm font-bold text-[var(--muted)]'
+                    : feedback.correct
+                      ? 'text-sm font-bold text-[var(--accent-text)]'
+                      : 'text-sm font-bold text-[var(--danger)]'
                 }
               >
-                {feedback.correct ? 'Você acertou.' : 'Você errou.'}
+                {currentQuestion.status === 'annulled'
+                  ? 'Questão anulada ou excluída do cálculo.'
+                  : feedback.correct
+                    ? 'Você acertou.'
+                    : 'Você errou.'}
               </p>
-              {feedback.comment && (
-                <p className="text-sm leading-relaxed text-[var(--muted)]">{feedback.comment}</p>
+              <QuestionCommentary
+                commentary={feedback.commentary}
+                comment={feedback.comment}
+                acceptedAlternatives={feedback.acceptedAlternatives}
+                chosenAlternative={chosen}
+                answerKey={feedback.answerKey}
+                status={currentQuestion.status}
+              />
+              {currentQuestion.status === 'annulled' ? (
+                <div>
+                  <Button
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() => void registerMetacognition('correct')}
+                  >
+                    Seguir
+                  </Button>
+                </div>
+              ) : (
+                <>
+                  <p className="text-sm font-semibold">Como foi essa resposta?</p>
+                  <div className="flex flex-wrap gap-2">
+                    {feedback.correct ? (
+                      <>
+                        <Button
+                          variant="secondary"
+                          disabled={busy}
+                          onClick={() => void registerMetacognition('correct')}
+                        >
+                          Acertei
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          disabled={busy}
+                          onClick={() => void registerMetacognition('guessed')}
+                        >
+                          Chutei
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Button
+                          variant="secondary"
+                          disabled={busy}
+                          onClick={() => void registerMetacognition('wrong')}
+                        >
+                          Errei
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          disabled={busy}
+                          onClick={() => void registerMetacognition('guessed')}
+                        >
+                          Chutei
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                  <p className="text-xs text-[var(--muted)]">
+                    Errei volta em {PROVISIONAL_REVIEW_INTERVAL_CONFIG.wrongDays} dias e Chutei em{' '}
+                    {PROVISIONAL_REVIEW_INTERVAL_CONFIG.guessedDays} dias. Acertei segue a
+                    cadência do assunto.
+                  </p>
+                </>
               )}
-              <p className="text-sm font-semibold">Como foi essa resposta?</p>
-              <div className="flex flex-wrap gap-2">
-                {feedback.correct ? (
-                  <>
-                    <Button
-                      variant="secondary"
-                      disabled={busy}
-                      onClick={() => void registerMetacognition('correct')}
-                    >
-                      Acertei
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      disabled={busy}
-                      onClick={() => void registerMetacognition('guessed')}
-                    >
-                      Chutei
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button
-                      variant="secondary"
-                      disabled={busy}
-                      onClick={() => void registerMetacognition('wrong')}
-                    >
-                      Errei
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      disabled={busy}
-                      onClick={() => void registerMetacognition('guessed')}
-                    >
-                      Chutei
-                    </Button>
-                  </>
-                )}
-              </div>
-              <p className="text-xs text-[var(--muted)]">
-                Errei volta em {PROVISIONAL_REVIEW_INTERVAL_CONFIG.wrongDays} dias e Chutei em{' '}
-                {PROVISIONAL_REVIEW_INTERVAL_CONFIG.guessedDays} dias. Acertei segue a
-                cadência do assunto.
-              </p>
             </div>
           )}
           {notesOpen && (
@@ -1894,6 +1954,15 @@ export default function QuestionsPage() {
               className="h-4 w-4 cursor-pointer accent-[var(--accent)]"
             />
             Incluir problemáticas
+          </label>
+          <label className="flex cursor-pointer items-center gap-2">
+            <input
+              type="checkbox"
+              checked={excludePreliminary}
+              onChange={(e) => setExcludePreliminary(e.target.checked)}
+              className="h-4 w-4 cursor-pointer accent-[var(--accent)]"
+            />
+            Excluir gabarito preliminar
           </label>
         </div>
         <p className="text-xs text-[var(--muted)]">
