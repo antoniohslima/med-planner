@@ -156,7 +156,9 @@ async function main(): Promise<void> {
             institution: sql`excluded.institution`,
             board: sql`excluded.board`,
             year: sql`excluded.year`,
-            status: sql`case when ${question.status} = 'outdated' then ${question.status} else excluded.status end`,
+            status: sql`case when excluded.status = 'annulled' then excluded.status
+              when ${question.status} = 'outdated' then ${question.status}
+              else excluded.status end`,
             comment: sql`excluded.comment`,
             commentary: sql`excluded.commentary`,
           },
@@ -314,7 +316,7 @@ async function retireDroppedQuestions(
   const outdated = await executor
     .update(question)
     .set({ status: 'outdated' })
-    .where(sql`${notPlanned} and ${question.status} <> 'outdated'`)
+    .where(sql`${notPlanned} and ${question.status} not in ('outdated', 'annulled')`)
     .returning({ id: question.id });
   return {
     removed: removed.length,

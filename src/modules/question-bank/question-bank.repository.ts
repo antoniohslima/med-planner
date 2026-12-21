@@ -106,6 +106,8 @@ export interface QuestionHighlightRow {
 
 export interface QuestionBankRepository {
   listQuestions(): Promise<QuestionRow[]>;
+  getQuestion(questionId: string): Promise<QuestionRow | null>;
+  listAnnulledQuestionIds(): Promise<Set<string>>;
   listCommentaries(questionIds: string[]): Promise<Map<string, QuestionCommentary>>;
   insertQuestions(rows: QuestionRow[]): Promise<void>;
   createSession(
@@ -259,6 +261,23 @@ export function createQuestionBankRepository(exec: Executor): QuestionBankReposi
     async listQuestions() {
       const rows = await exec.select(questionRowColumns).from(question);
       return rows.map(toQuestionRow);
+    },
+
+    async getQuestion(questionId) {
+      const [row] = await exec
+        .select(questionRowColumns)
+        .from(question)
+        .where(eq(question.id, questionId))
+        .limit(1);
+      return row ? toQuestionRow(row) : null;
+    },
+
+    async listAnnulledQuestionIds() {
+      const rows = await exec
+        .select({ id: question.id })
+        .from(question)
+        .where(eq(question.status, 'annulled'));
+      return new Set(rows.map((row) => row.id));
     },
 
     async listCommentaries(questionIds) {

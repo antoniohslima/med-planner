@@ -93,11 +93,23 @@
  },
  "enare-2023-q021": {
   "subject_id": "cm-cardiologia-disturbios-do-ritmo-taquiarritmias",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Leitura do ECG (p.7, tira de ritmo em 3 canais):",
+    "Leitura do ECG (tira de ritmo em 3 canais):"
+   ]
+  ]
  },
  "enare-2023-q022": {
   "subject_id": "cm-cardiologia-sindrome-coronariana-aguda",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Leitura do ECG de 12 derivações (p.7):",
+    "Leitura do ECG de 12 derivações:"
+   ]
+  ]
  },
  "enare-2023-q023": {
   "subject_id": "cm-pneumologia-hipertensao-pulmonar",
@@ -105,15 +117,33 @@
  },
  "enare-2023-q024": {
   "subject_id": "cm-cardiologia-insuficiencia-cardiaca-insuficiencia-cardiaca-ambulatorial",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "Ver observação: é a alternativa defensável/passível de recurso da questão.",
+    "Ressalva: lida fora do contraste entre estágios A–D, a afirmação é verdadeira (a diretriz AHA/ACC/HFSA 2022 também usa a NYHA nos estágios C/D), o que a torna defensável e a questão passível de recurso por dupla resposta (C e E)."
+   ]
+  ]
  },
  "enare-2023-q025": {
   "subject_id": "cm-cardiologia-valvopatias-doencas-valvares",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " Ver observação sobre ambiguidade.",
+    " Há ambiguidade menor: se 'IC esquerda' for lida genericamente como congestão pulmonar, a alternativa poderia ser defendida, embora tecnicamente imprecisa."
+   ]
+  ]
  },
  "enare-2023-q026": {
   "subject_id": "cm-endocrinologia-diabetes-mellitus-cetoacidose-diabetica-e-estado-hiperglicemico-hiperosmolar",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " e GADA não muda a conduta aguda. Ver observação.",
+    " e GADA não muda a conduta aguda."
+   ]
+  ]
  },
  "enare-2023-q027": {
   "subject_id": "cm-endocrinologia-tireoide-hipotireoidismo",
@@ -139,7 +169,17 @@
  },
  "enare-2023-q031": {
   "subject_id": "cm-neurologia-avc-avc-isquemico",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "com ressalva grave de redação (ver observações):",
+    "com ressalva grave de redação:"
+   ],
+   [
+    "potencialmente letal. Ver comentário e observações.",
+    "potencialmente letal. Pela leitura literal, a questão é passível de recurso/anulação e a alternativa A é defensável; nunca usar 9 mg/kg na prática."
+   ]
+  ]
  },
  "enare-2023-q032": {
   "subject_id": "cm-nefrologia-disturbios-do-equilibrio-acido-basico-acidose-respiratoria",
@@ -217,11 +257,23 @@
  },
  "enare-2023-q048": {
   "subject_id": "ped-oncologia-neoplasias-pediatricas",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    ", com a ressalva prática registrada nas observações sobre o termo absoluto 'independentemente'.",
+    ". Ressalva prática: o termo absoluto 'independentemente' é passível de recurso, pois a decisão real é individualizada após avaliação especializada, e um linfonodo diminuto, mole e com causa infecciosa evidente poderia ser investigado sem biópsia imediata."
+   ]
+  ]
  },
  "enare-2023-q049": {
   "subject_id": "ped-neonatologia-infeccoes-congenitas-rubeola-congenita",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    ", com nuance sobre transmissão tardia nas observações.",
+    ". Nuance: a taxa de transmissão transplacentária volta a ser alta no fim da gestação, mas sem o risco de malformações clássicas, concentrado até 18-20 semanas."
+   ]
+  ]
  },
  "enare-2023-q050": {
   "subject_id": "cm-nefrologia-glomerulopatias-glomerulonefrite-pos-estreptococica",
@@ -230,6 +282,10 @@
    [
     "observamse",
     "observam-se"
+   ],
+   [
+    "nesta alternativa — ver observações.",
+    "nesta alternativa, o que torna a questão passível de recurso por aparente dupla correção (A e B)."
    ]
   ]
  },
@@ -281,7 +337,13 @@
  },
  "enare-2023-q061": {
   "subject_id": "go-ginecologia-doenca-inflamatoria-pelvica",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "Ressalva decisiva (ver observações):",
+    "Ressalva decisiva:"
+   ]
+  ]
  },
  "enare-2023-q062": {
   "subject_id": "go-ginecologia-uroginecologia-incontinencia-urinaria",
@@ -551,7 +613,13 @@
  },
  "enare-2024-q019": {
   "subject_id": "cm-nefrologia-insuficiencia-renal-doenca-renal-cronica",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "(Hb 8,7 — ver observação sobre a unidade)",
+    "(Hb 8,7 g/dL; o 'g/L' do enunciado é provavelmente erro de unidade)"
+   ]
+  ]
  },
  "enare-2024-q020": {
   "subject_id": "cm-neurologia-transtornos-do-movimento-doenca-de-parkinson",
@@ -673,7 +741,13 @@
  },
  "enare-2024-q048": {
   "subject_id": "cm-hematologia-hemoglobinopatias-doenca-falciforme",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "INCORRETA também — ponto crítico:",
+    "INCORRETA também, o que daria duas respostas à pergunta; o gabarito aceitou só A, e a questão é forte candidata a recurso. Ponto crítico:"
+   ]
+  ]
  },
  "enare-2024-q049": {
   "subject_id": "cc-ortopedia-ortopedia-pediatrica-doencas-do-quadril",
@@ -795,7 +869,13 @@
  },
  "enare-2024-q074": {
   "subject_id": "go-obstetricia-puerperio-hemorragia-pos-parto",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " (ver divergência ACOG nas observações).",
+    "; pelo ACOG, porém, HPP é perda cumulativa ≥1.000 mL ou perda com sinais de hipovolemia em 24 h, independentemente da via, ponto passível de recurso."
+   ]
+  ]
  },
  "enare-2024-q075": {
   "subject_id": "go-obstetricia-embriologia-e-fisiologia-da-gestacao",
@@ -807,7 +887,13 @@
  },
  "enare-2024-q077": {
   "subject_id": "go-ginecologia-doenca-inflamatoria-pelvica",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " (acrescentar doxiciclina ao esquema, ver observações).",
+    " (acrescentar doxiciclina ao esquema). Ressalva: a alternativa E omite a doxiciclina, obrigatória no esquema hospitalar do PCDT-IST/CDC, o que a torna passível de recurso por incompletude, embora seja a única defensável; na prática, não usar ceftriaxona + metronidazol sem cobertura para Chlamydia."
+   ]
+  ]
  },
  "enare-2024-q078": {
   "subject_id": "go-ginecologia-afeccoes-da-vulva-cisto-abscesso-da-glandula-de-bartholin",
@@ -823,7 +909,13 @@
  },
  "enare-2024-q081": {
   "subject_id": "ps-epidemiologia-doencas-de-notificacao-compulsoria",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "embora defensável operacionalmente (ver observações).",
+    "embora defensável operacionalmente, pois na prática o profissional notifica a vigilância local (SMS/Sinan) e o compartilhamento entre esferas segue o fluxo da SVS/MS."
+   ]
+  ]
  },
  "enare-2024-q082": {
   "subject_id": "go-obstetricia-pre-natal-assistencia-pre-natal",
@@ -869,7 +961,13 @@
  },
  "enare-2024-q091": {
   "subject_id": "cc-principios-de-cirurgia-fios-suturas",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "ponto passível de recurso (ver observações).",
+    "ponto passível de recurso."
+   ]
+  ]
  },
  "enare-2024-q092": {
   "subject_id": "ps-atencao-primaria-promocao-da-saude",
@@ -881,7 +979,21 @@
  },
  "enare-2024-q094": {
   "subject_id": "cm-infectologia-infeccoes-fungicas-pneumocistose",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "Ver observações: passível de recurso/anulação por dupla resposta.",
+    "Como C e D descrevem o mesmo padrão peri-hilar bilateral, a questão é passível de recurso/anulação por dupla resposta."
+   ],
+   [
+    "Ver observações: passível de recurso/anulação por dupla resposta.",
+    "Por isso, a questão é passível de recurso/anulação por dupla resposta."
+   ],
+   [
+    " Resumo de apoio: https://www.apolomedicina.com.br/apostila/clinica_medica/infectologia/infeccao_por_hiv",
+    ""
+   ]
+  ]
  },
  "enare-2024-q095": {
   "subject_id": "ps-atencao-primaria-atencao-primaria-a-saude-e-estrategia-saude-da-familia",
@@ -919,7 +1031,13 @@
  },
  "enare-2025-q002": {
   "subject_id": "cm-infectologia-hiv-e-aids-hiv-manejo",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "pode ser necessário (ver observações), mas",
+    "pode ser necessário (o corticoide na SIRI tuberculosa deve acompanhar, e não substituir, a investigação microbiológica urgente e o início do tratamento antituberculose quando a TB é provável ou confirmada), mas"
+   ]
+  ]
  },
  "enare-2025-q003": {
   "subject_id": "cc-ortopedia-coluna-vertebral-lombalgia",
@@ -928,6 +1046,10 @@
    [
     "queixouse",
     "queixou-se"
+   ],
+   [
+    "embora defensável na prática (ver observações).",
+    "embora defensável na prática: os achados justificam limiar baixo para ressonância, que se torna urgente diante de fraqueza objetiva/progressiva, anestesia em sela, retenção ou incontinência."
    ]
   ]
  },
@@ -967,7 +1089,13 @@
  },
  "enare-2025-q008": {
   "subject_id": "cm-gastroenterologia-esofagites",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " Ver atualização nas observações.",
+    " Atualização: a diretriz do ACG de 2025 sugere dupilumabe para pacientes ≥12 anos não respondedores a IBP como terapia de step-up em doença difícil, de modo que esta opção não é absurda na prática atual para casos selecionados."
+   ]
+  ]
  },
  "enare-2025-q009": {
   "subject_id": "cm-cardiologia-disturbios-do-ritmo-fibrilacao-atrial",
@@ -999,7 +1127,13 @@
  },
  "enare-2025-q016": {
   "subject_id": "cm-infectologia-sindromes-febris-leptospirose",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " Não se afirma aqui o motivo oficial da anulação, que não foi detalhado no material consultado além do comunicado de retificação.",
+    " O motivo oficial da anulação não foi divulgado além do comunicado de retificação."
+   ]
+  ]
  },
  "enare-2025-q017": {
   "subject_id": "cm-infectologia-botulismo",
@@ -1045,7 +1179,13 @@
  },
  "enare-2025-q026": {
   "subject_id": "cc-ortopedia-umero",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " Ver a divergência nas observações.",
+    " Divergência: na prática baseada em evidências, a maioria das fraturas fechadas isoladas da diáfise umeral, mesmo com algum desvio, é tratada conservadoramente (tala de coaptação seguida de brace funcional), e desvio isolado não é indicação absoluta de cirurgia."
+   ]
+  ]
  },
  "enare-2025-q027": {
   "subject_id": "cc-trauma-trauma-toracico",
@@ -1171,7 +1311,17 @@
  },
  "enare-2025-q056": {
   "subject_id": "cm-infectologia-infeccoes-gastrointestinais-colera",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " Não se afirma aqui o motivo oficial da anulação, não divulgado no material consultado.",
+    " O motivo oficial da anulação não foi divulgado."
+   ],
+   [
+    "não é esquema para cólera em nenhuma recomendação consultada;",
+    "não é esquema recomendado para cólera;"
+   ]
+  ]
  },
  "enare-2025-q057": {
   "subject_id": "ped-hematologia-sindrome-hemolitico-uremica",
@@ -1387,7 +1537,13 @@
  },
  "enare-2025-q097": {
   "subject_id": "cm-reumatologia-vasculites-grandes-vasos",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " Ver observações sobre a divergência.",
+    " Há, portanto, duas afirmações defensáveis; em prova, marque B e, na prática, peça VHS e PCR juntos."
+   ]
+  ]
  },
  "enare-2025-q098": {
   "subject_id": "cm-infectologia-tuberculose-acoes-de-controle-da-tuberculose",
@@ -1477,7 +1633,17 @@
  },
  "enare-2026-q009": {
   "subject_id": "ped-infectologia-sepse-pediatrica",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "sem letra oficial recuperável e sem motivo oficial registrado além da anulação.",
+    "sem letra oficial e sem motivo oficial divulgado além da anulação."
+   ],
+   [
+    "passível de anulação — análise de conteúdo, sem atribuir motivo oficial não documentado.",
+    "passível de anulação."
+   ]
+  ]
  },
  "enare-2026-q010": {
   "subject_id": "cc-cirurgia-geral-hernias-hernias-inguinocrurais",
@@ -1525,7 +1691,13 @@
  },
  "enare-2026-q015": {
   "subject_id": "cm-nefrologia-glomerulopatias-sindrome-nefrotica",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " Síntese: https://www.apolomedicina.com.br/apostila/clinica_medica/nefrologia/sindrome_nefrotica",
+    ""
+   ]
+  ]
  },
  "enare-2026-q016": {
   "subject_id": "ped-neurologia-sindromes-geneticas-sindrome-de-down",
@@ -1637,7 +1809,13 @@
  },
  "enare-2026-q026": {
   "subject_id": "cm-infectologia-arboviroses-dengue",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " Preserva-se o gabarito oficial B no registro, sem endossar sua conduta.",
+    ""
+   ]
+  ]
  },
  "enare-2026-q027": {
   "subject_id": "cc-ortopedia-coluna-vertebral-lombalgia",
@@ -1645,7 +1823,13 @@
  },
  "enare-2026-q028": {
   "subject_id": "ps-atencao-primaria-saude-mental-na-atencao-primaria",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " Preserva-se o gabarito oficial C no registro, sem endossá-lo.",
+    ""
+   ]
+  ]
  },
  "enare-2026-q029": {
   "subject_id": "cm-neurologia-avc-avc-isquemico",
@@ -1663,7 +1847,13 @@
  },
  "enare-2026-q030": {
   "subject_id": "cc-cirurgia-pediatrica-malformacoes-genitourinarias-hipospadia-e-fimose",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " Preserva-se o gabarito oficial B, sem endossá-lo.",
+    ""
+   ]
+  ]
  },
  "enare-2026-q031": {
   "subject_id": "cc-cirurgia-do-aparelho-digestivo-pancreas-cancer-de-pancreas-exocrino",
@@ -1739,7 +1929,29 @@
  },
  "enare-2026-q040": {
   "subject_id": "cm-infectologia-arboviroses-malaria",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "com ressalva importante registrada nas observações.",
+    "com ressalva importante: o Ministério da Saúde não recomenda quimioprofilaxia para moradores ou profissionais de saúde residentes ou atuantes na região amazônica, priorizando proteção contra picadas, diagnóstico rápido e tratamento oportuno."
+   ],
+   [
+    ", conforme orientação do Ministério da Saúde detalhada nas observações.",
+    ", pois o Ministério da Saúde não recomenda quimioprofilaxia nesse contexto."
+   ],
+   [
+    "B, doxiciclina — com ressalva importante registrada nas observações.",
+    "B, doxiciclina — com uma ressalva importante: o Ministério da Saúde não recomenda quimioprofilaxia rotineira para profissionais que atuam na Amazônia brasileira."
+   ],
+   [
+    ", registrada como ANULADA no campo de gabarito; não se trata de anulação por conteúdo e não cabe inventar outro motivo para a exclusão.",
+    " e, por isso, consta como anulada; não se trata de anulação por conteúdo."
+   ],
+   [
+    ", conforme orientação do Ministério da Saúde detalhada nas observações.",
+    ", conforme orientação do Ministério da Saúde."
+   ]
+  ]
  },
  "enare-2026-q041": {
   "subject_id": "cm-endocrinologia-diabetes-mellitus-cetoacidose-diabetica-e-estado-hiperglicemico-hiperosmolar",
@@ -2116,6 +2328,10 @@
    [
     "gama 'T",
     "gama-GT"
+   ],
+   [
+    ", registrada como ANULADA no campo de gabarito; não se trata de anulação por conteúdo, e não há letra oficial a preservar.",
+    " e, por isso, consta como anulada; não se trata de anulação por conteúdo, e não há letra oficial."
    ]
   ]
  },
@@ -2408,11 +2624,23 @@
  },
  "enare-2027-q026": {
   "subject_id": "cm-infectologia-hiv-e-aids-hiv-pep-e-prep",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " (não se afirma aqui o motivo oficial, não divulgado no material consultado).",
+    " (o motivo oficial não foi divulgado)."
+   ]
+  ]
  },
  "enare-2027-q027": {
   "subject_id": "ps-epidemiologia-testes-diagnosticos",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "Resultado do Diabetes Diabetes ausente Total teste rápido presente Teste positivo 80 20 100 Teste negativo 20 180 200 Total 100 200 300",
+    "Resultado do teste rápido | Diabetes presente | Diabetes ausente | Total; Teste positivo | 80 | 20 | 100; Teste negativo | 20 | 180 | 200; Total | 100 | 200 | 300."
+   ]
+  ]
  },
  "enare-2027-q028": {
   "subject_id": "cm-psiquiatria-transtornos-de-personalidade",
@@ -2434,7 +2662,17 @@
  },
  "enare-2027-q031": {
   "subject_id": "cc-anestesiologia-anestesia-local",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "; resumo clínico em: Anestesia regional. https://www.apolomedicina.com.br/apostila/clinica_cirurgica/anestesiologia/anestesia_regional",
+    "."
+   ],
+   [
+    " checklist, revisado em: Bloqueios nervosos. https://www.apolomedicina.com.br/apostila/clinica_cirurgica/anestesiologia/bloqueios_nervosos",
+    " checklist."
+   ]
+  ]
  },
  "enare-2027-q032": {
   "subject_id": "go-obstetricia-diabetes-mellitus-gestacional",
@@ -2474,6 +2712,10 @@
    [
     "; resumo em: https://www.romulopassos.com.br/files/bibliotecas/8ee73934cf2f2b7f22864001e58ab6c8.pdf",
     "."
+   ],
+   [
+    "; texto em: https://pt.scribd.com/document/406383274/CARTILHA-PARA-TRATAMENTO-DE-EMERGENCIA-DAS-QUEIMADURAS-pdf",
+    "."
    ]
   ]
  },
@@ -2493,7 +2735,13 @@
  },
  "enare-2027-q039": {
   "subject_id": "go-obstetricia-infeccoes-na-gestacao-hiv-na-gestacao",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " https://www.scribd.com/document/767501972/Pre-natal-Ua4-Hiv-Na-Gravidez",
+    ""
+   ]
+  ]
  },
  "enare-2027-q040": {
   "subject_id": "cm-cardiologia-sindrome-coronariana-aguda",
@@ -2619,7 +2867,17 @@
  },
  "enare-2027-q060": {
   "subject_id": "cc-trauma-trauma-na-crianca",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "não há alternativa integralmente correta, e é isso que o comentário precisa deixar claro.",
+    "não há alternativa integralmente correta."
+   ],
+   [
+    "plausível para a anulação, sem que se conheça o motivo oficial, que não deve ser inventado.",
+    "plausível para a anulação, embora o motivo oficial não tenha sido divulgado."
+   ]
+  ]
  },
  "enare-2027-q061": {
   "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-hpv-rastreio-do-cancer-de-colo",
@@ -2945,7 +3203,13 @@
  },
  "ses-pe-2023-q022": {
   "subject_id": "cc-cirurgia-do-aparelho-digestivo-estomago-cancer-de-estomago",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Na TC axial (p. 6, imagem impressa sob a questão 21) vê-se",
+    "Na TC axial vê-se"
+   ]
+  ]
  },
  "ses-pe-2023-q023": {
   "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-coledocolitiase",
@@ -2967,11 +3231,23 @@
  },
  "ses-pe-2023-q026": {
   "subject_id": "cc-cirurgia-do-aparelho-digestivo-esofago-cancer-de-esofago",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "No gráfico (p. 7), a linha",
+    "No gráfico da questão, a linha"
+   ]
+  ]
  },
  "ses-pe-2023-q027": {
   "subject_id": "cc-cirurgia-geral-hernias-hernias-inguinocrurais",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " https://www.docsity.com/en/docs/inguinal-and-femoral-hernia-groin-anatomy-lichtenstein-vs-teptapp-summary-mcqs/21543650/ (síntese das diretrizes com a tabela de Nyhus e a recomendação de reparo imediato da femoral)",
+    ""
+   ]
+  ]
  },
  "ses-pe-2023-q028": {
   "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-pancreatite-aguda",
@@ -2995,7 +3271,13 @@
  },
  "ses-pe-2023-q030": {
   "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-cancer-de-vesicula-biliar",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "A TC (p. 8) mostra",
+    "A TC mostra"
+   ]
+  ]
  },
  "ses-pe-2023-q031": {
   "subject_id": "cc-coloproctologia-doencas-anorificiais-benignas-fissura-anal",
@@ -3024,6 +3306,10 @@
    [
     "dDoxiciclina",
     "doxiciclina"
+   ],
+   [
+    " (provável grafia truncada de doxiciclina)",
+    ""
    ]
   ]
  },
@@ -3051,7 +3337,13 @@
  },
  "ses-pe-2023-q041": {
   "subject_id": "go-obstetricia-o-parto-estatica-fetal",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "Mecanismo e períodos do parto: resumo para a residência médica (Apolo Medicina) — https://www.apolomedicina.com.br/apostila/ginecologia_obstetricia/parto_puerperio/mecanismo_e_periodos_do_parto",
+    ""
+   ]
+  ]
  },
  "ses-pe-2023-q042": {
   "subject_id": "go-obstetricia-pre-natal-diagnostico-datacao-da-gestacao",
@@ -3067,7 +3359,13 @@
  },
  "ses-pe-2023-q045": {
   "subject_id": "go-obstetricia-diabetes-mellitus-gestacional",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "Diabetes gestacional: resumo para a residência médica (consenso OPAS/MS/FEBRASGO/SBD e Diretriz SBD) — https://www.apolomedicina.com.br/apostila/ginecologia_obstetricia/obstetricia_patologica/diabetes_gestacional",
+    ""
+   ]
+  ]
  },
  "ses-pe-2023-q046": {
   "subject_id": "go-obstetricia-doenca-hipertensiva-especifica-da-gravidez-dheg-pre-eclampsia",
@@ -3227,7 +3525,13 @@
  },
  "ses-pe-2023-q068": {
   "subject_id": "ped-puericultura-alimentacao-complementar",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "Sociedade Brasileira de Pediatria — alimentação complementar e distribuição do prato do lactente (síntese das recomendações SBP/MS). https://www.passeidireto.com/arquivo/163033625/introducao-alimentar ; ",
+    ""
+   ]
+  ]
  },
  "ses-pe-2023-q069": {
   "subject_id": "ped-puericultura-vacinacao-vacina-da-covid-19",
@@ -3301,7 +3605,13 @@
  },
  "ses-pe-2023-q079": {
   "subject_id": "ped-hematologia-sindrome-hemolitico-uremica",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "=  35.000/mm 3 ;",
+    "= 35.000/mm³;"
+   ]
+  ]
  },
  "ses-pe-2023-q080": {
   "subject_id": "ped-cardiologia-suporte-avancado-de-vida-em-pediatria-pals",
@@ -3435,7 +3745,13 @@
  },
  "ses-pe-2024-q004": {
   "subject_id": "cm-cardiologia-valvopatias-doencas-valvares",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "; semiologia cardiovascular — manobras dinâmicas. https://www.apolomedicina.com.br/apostila/clinica_medica/medicina_interna_geral/semiologia_cardiovascular",
+    "."
+   ]
+  ]
  },
  "ses-pe-2024-q005": {
   "subject_id": "cm-endocrinologia-diabetes-mellitus-dm-2-tratamento-sem-insulina",
@@ -3459,7 +3775,13 @@
  },
  "ses-pe-2024-q010": {
   "subject_id": "cm-infectologia-arboviroses-chikungunya",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    ". https://www.passeidireto.com/arquivo/91169693/chikungunya-novo-protocolo ;",
+    ";"
+   ]
+  ]
  },
  "ses-pe-2024-q011": {
   "subject_id": "cm-geriatria-cuidados-paliativos",
@@ -3541,7 +3863,13 @@
  },
  "ses-pe-2024-q026": {
   "subject_id": "cc-abdome-agudo-abdome-agudo-obstrutivo",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Na imagem da p. 8, há",
+    "Na imagem da questão, há"
+   ]
+  ]
  },
  "ses-pe-2024-q027": {
   "subject_id": "cc-abdome-agudo-abdome-agudo-perfurativo",
@@ -3550,12 +3878,22 @@
    [
     "úlcera gástrica ( 1,5cm)",
     "úlcera gástrica (1,5cm)"
+   ],
+   [
+    "O RX de tórax da p. 8 mostra",
+    "O RX de tórax da questão mostra"
    ]
   ]
  },
  "ses-pe-2024-q028": {
   "subject_id": "cc-principios-de-cirurgia-historia-da-cirurgia",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "A imagem da p. 9 retrata",
+    "A imagem da questão retrata"
+   ]
+  ]
  },
  "ses-pe-2024-q029": {
   "subject_id": "cc-principios-de-cirurgia-protocolo-de-cirurgia-segura",
@@ -3625,7 +3963,13 @@
  },
  "ses-pe-2024-q041": {
   "subject_id": "go-obstetricia-o-parto-estatica-fetal",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "No partograma lido na p. 12, os",
+    "No partograma da questão, os"
+   ]
+  ]
  },
  "ses-pe-2024-q042": {
   "subject_id": "go-obstetricia-sangramentos-da-1-metade-da-gestacao-gestacao-ectopica",
@@ -3715,7 +4059,13 @@
  },
  "ses-pe-2024-q056": {
   "subject_id": "go-ginecologia-ginecologia-endocrina-fisiologia-menstrual",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Female reproductive physiology/ciclo menstrual — eixo hipotálamo-hipófise-ovário, feedback do estradiol, pico de LH e inibinas A/B (síntese consultada). https://www.apolomedicina.com.br/apostila/ciclo_basico/fisiologia/sistema_reprodutor",
+    ""
+   ]
+  ]
  },
  "ses-pe-2024-q057": {
   "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-citologia-cervicovaginal",
@@ -3947,7 +4297,13 @@
  },
  "ses-pe-2024-q098": {
   "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "; síntese em 'Medidas de frequência'. https://www.apolomedicina.com.br/apostila/preventiva_social/epidemiologia/medidas_frequencia",
+    "."
+   ]
+  ]
  },
  "ses-pe-2024-q099": {
   "subject_id": "ps-medicina-legal-etica-e-bioetica-medica",
@@ -4001,7 +4357,13 @@
  },
  "ses-pe-2025-q010": {
   "subject_id": "cm-cardiologia-hipertensao-arterial-sistemica-tratamento-has",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    ", ponto registrado nas observações.",
+    ", e BCC em monoterapia pode não atingir a meta <130/80 mmHg."
+   ]
+  ]
  },
  "ses-pe-2025-q011": {
   "subject_id": "cm-cardiologia-insuficiencia-cardiaca-insuficiencia-cardiaca-ambulatorial",
@@ -4086,16 +4448,32 @@
    [
     "impede passgem",
     "impede passagem"
+   ],
+   [
+    "obstrução clínica estabelecida. Ver observações.",
+    "obstrução clínica estabelecida. Ainda assim, a alternativa se sustenta conceitualmente, o que configura ambiguidade na questão."
    ]
   ]
  },
  "ses-pe-2025-q027": {
   "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-cancer-de-vesicula-biliar",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Na TC (p. 9) há",
+    "Na TC há"
+   ]
+  ]
  },
  "ses-pe-2025-q028": {
   "subject_id": "cc-cirurgia-do-aparelho-digestivo-estomago-ulcera-peptica",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "mas não é a melhor. Ver observações.",
+    "mas não é a melhor."
+   ]
+  ]
  },
  "ses-pe-2025-q029": {
   "subject_id": "cc-cirurgia-do-aparelho-digestivo-estomago-hernia-de-hiato",
@@ -4113,15 +4491,33 @@
  },
  "ses-pe-2025-q030": {
   "subject_id": "cc-cirurgia-do-aparelho-digestivo-pancreas-cancer-de-pancreas-exocrino",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Na TC (p. 9) há",
+    "Na TC há"
+   ]
+  ]
  },
  "ses-pe-2025-q031": {
   "subject_id": "cc-cirurgia-do-aparelho-digestivo-doencas-das-vias-biliares-sindrome-de-mirizzi",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "A colangiorressonância (p. 10) mostra",
+    "A colangiorressonância mostra"
+   ]
+  ]
  },
  "ses-pe-2025-q032": {
   "subject_id": "cc-cirurgia-geral-hernias-hernias-inguinocrurais",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "O desenho (p. 10) delimita",
+    "O desenho da questão delimita"
+   ]
+  ]
  },
  "ses-pe-2025-q033": {
   "subject_id": "cc-cirurgia-geral-hernias-hernias-inguinocrurais",
@@ -4129,11 +4525,23 @@
  },
  "ses-pe-2025-q034": {
   "subject_id": "cc-cirurgia-do-aparelho-digestivo-estomago-cancer-de-estomago",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "As imagens endoscópicas (p. 11) mostram",
+    "As imagens endoscópicas mostram"
+   ]
+  ]
  },
  "ses-pe-2025-q035": {
   "subject_id": "cc-cirurgia-do-aparelho-digestivo-colon-cancer-colorretal",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "A TC (p. 11) mostra",
+    "A TC mostra"
+   ]
+  ]
  },
  "ses-pe-2025-q036": {
   "subject_id": "cm-hepatologia-transplante-hepatico",
@@ -4290,6 +4698,10 @@
    [
     "essa ituação",
     "essa situação"
+   ],
+   [
+    "A TC (p. 18) mostra",
+    "A TC mostra"
    ]
   ]
  },
@@ -4303,7 +4715,13 @@
  },
  "ses-pe-2025-q064": {
   "subject_id": "ped-cardiologia-suporte-avancado-de-vida-em-pediatria-pals",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "O traçado do monitor (p. 19) mostra",
+    "O traçado do monitor mostra"
+   ]
+  ]
  },
  "ses-pe-2025-q065": {
   "subject_id": "ped-puericultura-vacinacao-vacinas-da-poliomielite",
@@ -4335,7 +4753,13 @@
  },
  "ses-pe-2025-q069": {
   "subject_id": "ped-gastroenterologia-constipacao",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    ": https://pt.scribd.com/document/755424454/Constipacao-intestinal-SBP ;",
+    ";"
+   ]
+  ]
  },
  "ses-pe-2025-q070": {
   "subject_id": "ped-reumatologia-doenca-de-kawasaki",
@@ -4395,7 +4819,13 @@
  },
  "ses-pe-2025-q078": {
   "subject_id": "ped-neonatologia-infeccoes-congenitas-citomegalovirus-congenito",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "Infecções congênitas: resumo para a residência médica (quadro comparativo TORCH, CMV, toxoplasmose e rubéola). https://www.apolomedicina.com.br/apostila/pediatria/neonatologia/infeccoes_congenitas",
+    ""
+   ]
+  ]
  },
  "ses-pe-2025-q079": {
   "subject_id": "ped-reumatologia-febre-reumatica",
@@ -4459,11 +4889,23 @@
  },
  "ses-pe-2025-q094": {
   "subject_id": "ps-epidemiologia-desenhos-de-estudo",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " https://www.apolomedicina.com.br/apostila/preventiva_social/epidemiologia/metodologia_amostragem",
+    ""
+   ]
+  ]
  },
  "ses-pe-2025-q095": {
   "subject_id": "cm-infectologia-infeccoes-fungicas-criptococose",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "Motivo oficial da anulação não localizado — não inventar.",
+    "O motivo oficial da anulação não foi divulgado."
+   ]
+  ]
  },
  "ses-pe-2025-q096": {
   "subject_id": "ped-puericultura-vacinacao-vacina-do-hpv",
@@ -4488,6 +4930,10 @@
    [
     "McWhinney. GRUPO 01 - ÁREAS BÁSICAS COM ACESSO DIRETO -",
     "McWhinney."
+   ],
+   [
+    " https://www.apolomedicina.com.br/apostila/preventiva_social/epidemiologia/historia_natural_da_doenca",
+    ""
    ]
   ]
  },
@@ -4763,11 +5209,23 @@
  },
  "ses-pe-2026-q060": {
   "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-citologia-cervicovaginal",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " https://www.apolomedicina.com.br/apostila/ginecologia_obstetricia/oncologia_ginecologica/cancer_colo_utero",
+    ""
+   ]
+  ]
  },
  "ses-pe-2026-q061": {
   "subject_id": "ped-neonatologia-desconforto-respiratorio-do-rn-sindrome-do-desconforto-respiratorio-do-rn",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "No RX da p.16 veem-se",
+    "No RX da questão veem-se"
+   ]
+  ]
  },
  "ses-pe-2026-q062": {
   "subject_id": "ped-oncologia-neoplasias-pediatricas",
@@ -5011,12 +5469,22 @@
    [
     "(imagens a seguir) ] Qual",
     "(imagens a seguir). Qual"
+   ],
+   [
+    "Na foto (p. 5) vê-se",
+    "Na foto vê-se"
    ]
   ]
  },
  "usp-sp-2023-q005": {
   "subject_id": "cc-abdome-agudo-abdome-agudo-inflamatorio-apendicite",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "As imagens intraoperatórias (p. 5) mostram",
+    "As imagens intraoperatórias mostram"
+   ]
+  ]
  },
  "usp-sp-2023-q006": {
   "subject_id": "cc-principios-de-cirurgia-complicacoes-pos-operatorias-infeccao-de-sitio-cirurgico-e-antibioticoprofilaxia",
@@ -5025,6 +5493,10 @@
    [
     "encontra- se",
     "encontra-se"
+   ],
+   [
+    "A foto (p. 5) mostra",
+    "A foto mostra"
    ]
   ]
  },
@@ -5035,12 +5507,22 @@
    [
     "pré- aponeurótica",
     "pré-aponeurótica"
+   ],
+   [
+    "O ultrassom (p. 5) mostra",
+    "O ultrassom mostra"
    ]
   ]
  },
  "usp-sp-2023-q008": {
   "subject_id": "cc-principios-de-cirurgia-tecnica-operatoria-sondas-drenos-cateteres",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "A foto (p. 6) mostra",
+    "A foto mostra"
+   ]
+  ]
  },
  "usp-sp-2023-q009": {
   "subject_id": "cc-trauma-trauma-toracico",
@@ -5049,6 +5531,10 @@
    [
     "saturação de O 85%, colar cervical; 2 II –",
     "saturação de O2 85%, colar cervical; II –"
+   ],
+   [
+    "A TC de tórax (p. 6, coronal e axiais) mostra",
+    "A TC de tórax (cortes coronal e axiais) mostra"
    ]
   ]
  },
@@ -5085,6 +5571,10 @@
    [
     "17.223/mm 3 ;",
     "17.223/mm³;"
+   ],
+   [
+    "A TC (pp. 7–8) mostra",
+    "A TC mostra"
    ]
   ]
  },
@@ -5098,15 +5588,33 @@
  },
  "usp-sp-2023-q018": {
   "subject_id": "cc-trauma-trauma-urologico-trauma-renal",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "confirmada na TC (pp. 8–9), que mostra",
+    "confirmada na TC, que mostra"
+   ]
+  ]
  },
  "usp-sp-2023-q019": {
   "subject_id": "cc-ortopedia-quadril",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "A radiografia da pelve (p. 9) mostra",
+    "A radiografia da pelve mostra"
+   ]
+  ]
  },
  "usp-sp-2023-q020": {
   "subject_id": "cc-ortopedia-tumores-osseos",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "As radiografias (p. 9, frente e perfil)",
+    "As radiografias (frente e perfil)"
+   ]
+  ]
  },
  "usp-sp-2023-q021": {
   "subject_id": "go-ginecologia-mastologia-lesoes-benignas-da-mama",
@@ -5128,7 +5636,13 @@
  },
  "usp-sp-2023-q024": {
   "subject_id": "go-ginecologia-ginecologia-endocrina-sindrome-dos-ovarios-policisticos",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " Ver observação sobre a equivalência lógica das redações A e B.",
+    " Ressalva: 'FSH baixo em relação ao LH' (A) e 'LH elevado em relação ao FSH' (B) são logicamente equivalentes como comparações relativas; o gabarito B se sustenta pela fisiopatologia (hipersecreção de LH com FSH normal)."
+   ]
+  ]
  },
  "usp-sp-2023-q025": {
   "subject_id": "go-ginecologia-hiperplasia-cancer-de-endometrio",
@@ -5145,6 +5659,10 @@
    [
     "pós- início da menstruação, com",
     "pós-início da menstruação, com"
+   ],
+   [
+    "Ressalva importante (ver observações):",
+    "Ressalva importante:"
    ]
   ]
  },
@@ -5180,7 +5698,13 @@
  },
  "usp-sp-2023-q034": {
   "subject_id": "go-obstetricia-pre-natal-rastreamento-de-cromossomopatias",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Lidas as imagens da página 12:",
+    "Nas imagens da questão:"
+   ]
+  ]
  },
  "usp-sp-2023-q035": {
   "subject_id": "go-obstetricia-sangramentos-da-1-metade-da-gestacao-abortamento",
@@ -5212,7 +5736,13 @@
  },
  "usp-sp-2023-q037": {
   "subject_id": "go-obstetricia-vitalidade-fetal-e-restricao-de-crescimento-intrauterino-cardiotocografia",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Lido o traçado da página 13:",
+    "No traçado da questão:"
+   ]
+  ]
  },
  "usp-sp-2023-q038": {
   "subject_id": "go-obstetricia-trabalho-de-parto-prematuro",
@@ -5258,7 +5788,13 @@
  },
  "usp-sp-2023-q044": {
   "subject_id": "cm-infectologia-hanseniase",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "na foto do tronco (p. 15),",
+    "na foto do tronco,"
+   ]
+  ]
  },
  "usp-sp-2023-q045": {
   "subject_id": "cc-cirurgia-vascular-insuficiencia-venosa-cronica",
@@ -5282,7 +5818,13 @@
  },
  "usp-sp-2023-q047": {
   "subject_id": "cm-cardiologia-doencas-do-pericardio-tamponamento-cardiaco",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "a radiografia (p. 16) mostra",
+    "a radiografia mostra"
+   ]
+  ]
  },
  "usp-sp-2023-q048": {
   "subject_id": "cm-geriatria-delirium",
@@ -5295,12 +5837,22 @@
    [
     "Rivsastigmina",
     "Rivastigmina"
+   ],
+   [
+    " (grafada 'Rivastigmina' na prova)",
+    ""
    ]
   ]
  },
  "usp-sp-2023-q050": {
   "subject_id": "cm-cardiologia-disturbios-do-ritmo-fibrilacao-atrial",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "No ECG da p. 17,",
+    "No ECG da questão,"
+   ]
+  ]
  },
  "usp-sp-2023-q051": {
   "subject_id": "cm-cardiologia-disturbios-do-ritmo-bradiarritmias",
@@ -5336,11 +5888,23 @@
  },
  "usp-sp-2023-q055": {
   "subject_id": "cm-hematologia-oncohematologia-principios-da-oncologia",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "A TC de tórax (p. 18) mostra",
+    "A TC de tórax mostra"
+   ]
+  ]
  },
  "usp-sp-2023-q056": {
   "subject_id": "cc-ortopedia-joelho",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "A foto (p. 19) mostra",
+    "A foto mostra"
+   ]
+  ]
  },
  "usp-sp-2023-q057": {
   "subject_id": "cm-infectologia-infeccoes-do-sistema-nervoso-central-encefalite-herpetica",
@@ -5365,6 +5929,14 @@
    [
     "pO 68 mmHg; 2 pCO 55 mmHg. Radiografia de tórax com provável 2 broncopneumonia",
     "pO2 68 mmHg; pCO2 55 mmHg. Radiografia de tórax com provável broncopneumonia"
+   ],
+   [
+    "; ver observações sobre os limites dessa leitura.",
+    "; essa leitura, porém, não explica a fatigabilidade, a fraqueza proximal simétrica nem os reflexos e a sensibilidade normais, e D deve ser a hipótese principal."
+   ],
+   [
+    "Ressalva essencial nas observações:",
+    "Ressalva essencial:"
    ]
   ]
  },
@@ -5442,7 +6014,13 @@
  },
  "usp-sp-2023-q075": {
   "subject_id": "ps-atencao-primaria-rastreamento-e-niveis-de-prevencao",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "Prevenção e promoção: níveis de prevenção e prevenção quaternária. https://www.apolomedicina.com.br/apostila/preventiva_social/atencao_primaria/prevencao_e_promocao | ",
+    ""
+   ]
+  ]
  },
  "usp-sp-2023-q076": {
   "subject_id": "ps-atencao-primaria-promocao-da-saude",
@@ -5544,15 +6122,33 @@
  },
  "usp-sp-2023-q091": {
   "subject_id": "ped-neonatologia-cuidados-pos-natais-testes-de-triagem-neonatal",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " (caderno, Q91–100, p. 29–31)",
+    ""
+   ]
+  ]
  },
  "usp-sp-2023-q092": {
   "subject_id": "ped-neonatologia-ictericia-neonatal",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " (caderno, Q91–100, p. 29–31)",
+    ""
+   ]
+  ]
  },
  "usp-sp-2023-q093": {
   "subject_id": "ped-neurologia-convulsao-febril",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " (caderno, Q91–100, p. 29–31)",
+    ""
+   ]
+  ]
  },
  "usp-sp-2023-q094": {
   "subject_id": "ped-puericultura-vacinacao-vacina-do-rotavirus",
@@ -5561,6 +6157,10 @@
    [
     "broncodiltador",
     "broncodilatador"
+   ],
+   [
+    " (caderno, Q91–100, p. 29–31)",
+    ""
    ]
   ]
  },
@@ -5584,7 +6184,13 @@
  },
  "usp-sp-2023-q096": {
   "subject_id": "ped-puericultura-vacinacao-bcg",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " (caderno, Q91–100, p. 29–31)",
+    ""
+   ]
+  ]
  },
  "usp-sp-2023-q097": {
   "subject_id": "ped-infectologia-infeccoes-de-vias-aereas-superiores-otite",
@@ -5612,7 +6218,13 @@
  },
  "usp-sp-2023-q099": {
   "subject_id": "cm-hematologia-hemoglobinopatias-doenca-falciforme",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " (caderno, Q91–100, p. 29–31)",
+    ""
+   ]
+  ]
  },
  "usp-sp-2023-q100": {
   "subject_id": "ped-neurologia-paralisia-cerebral",
@@ -5620,6 +6232,10 @@
   "text_fixes": [
    [
     " Caso 1 (Questões 101 e 102) Mulher, 65 anos, queixa-se de dor crônica em joelhos quando anda, com piora ao longo do dia. Nega febre ou perda de peso. Apresenta antecedente de diabetes, dislipidemia e hipertensão, em controle clínico regular. No exame clínico, encontra-se com índice de massa corpórea de 32 kg/m 2 e hipotrofia dos quadríceps bilateralmente. Há aumento de volume dos joelhos com crepitações na flexão ativa e discreto varismo. No joelho direito, há leve aumento de temperatura e derrame discreto. Exames complementares mostraram hemograma sem alterações e proteína C-Reativa de 8 mg/L.",
+    ""
+   ],
+   [
+    " (caderno, Q91–100, p. 29–31)",
     ""
    ]
   ]
@@ -5635,6 +6251,14 @@
    [
     "Leucócitos Polimorfo- (/mm 3 ) nucleares (%)",
     "Colunas: Viscosidade; Coloração; Leucócitos (/mm³); Polimorfonucleares (%)."
+   ],
+   [
+    "menos típico da alternativa (ver observações), mas",
+    "menos típico da alternativa (muitas tabelas descrevem viscosidade alta/preservada no líquido não inflamatório da OA), mas"
+   ],
+   [
+    "(C) Alta Incolor < 200 <50% Amarela | (D) Diminuída 200 a 2.000 <50% clara",
+    "(C) Alta Incolor < 200 <50% | (D) Diminuída Amarela clara 200 a 2.000 <50%"
    ]
   ]
  },
@@ -5661,6 +6285,10 @@
    [
     "índice de massa corpórea de 32 kg/m 2 e",
     "índice de massa corpórea de 32 kg/m² e"
+   ],
+   [
+    "Na monitorização (p. 33),",
+    "Na monitorização,"
    ]
   ]
  },
@@ -5671,6 +6299,14 @@
    [
     "SatO 98%",
     "SatO2 98%"
+   ],
+   [
+    "o ECG da p. 33 mostra",
+    "o ECG da questão mostra"
+   ],
+   [
+    "prosseguir a investigação (ver observações).",
+    "prosseguir a investigação. Divergência atual: a ultrassonografia de compressão é prioritária quando há sinais de TVP, não descritos no enunciado; sem eles, diretrizes atuais (YEARS adaptado à gestação) aplicam D-dímero e, acima do limiar, angio-TC."
    ]
   ]
  },
@@ -5685,6 +6321,10 @@
    [
     " Caso 3 (Questões 105 e 106)",
     ""
+   ],
+   [
+    "Nas curvas da p. 34,",
+    "Nas curvas da questão,"
    ]
   ]
  },
@@ -5847,11 +6487,23 @@
  },
  "usp-sp-2024-q001": {
   "subject_id": "ped-infectologia-infeccoes-respiratorias-bronquiolite",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "A radiografia lida na p. 3 mostra",
+    "A radiografia da questão mostra"
+   ]
+  ]
  },
  "usp-sp-2024-q002": {
   "subject_id": "ped-infectologia-infeccoes-respiratorias-bronquiolite",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Nas fotografias da p. 4,",
+    "Nas fotografias da questão,"
+   ]
+  ]
  },
  "usp-sp-2024-q003": {
   "subject_id": "cm-pneumologia-asma-exacerbacao-da-asma-no-adulto-e-na-crianca",
@@ -5879,7 +6531,13 @@
  },
  "usp-sp-2024-q009": {
   "subject_id": "cm-exposicoes-ambientais-intoxicacoes-exogenas-sindrome-anticolinergica",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "na fotografia da p. 6,",
+    "na fotografia da questão,"
+   ]
+  ]
  },
  "usp-sp-2024-q010": {
   "subject_id": "ped-neurologia-malformacoes-cerebrais-cranianas-hidrocefalia",
@@ -5893,7 +6551,13 @@
  },
  "usp-sp-2024-q011": {
   "subject_id": "ped-reumatologia-vasculite-por-iga",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "na imagem da p. 6,",
+    "na imagem da questão,"
+   ]
+  ]
  },
  "usp-sp-2024-q012": {
   "subject_id": "ped-neonatologia-cuidados-pos-natais-reanimacao-neonatal",
@@ -5909,7 +6573,13 @@
  },
  "usp-sp-2024-q015": {
   "subject_id": "ped-neonatologia-infeccoes-congenitas-sifilis-congenita",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "radiografias de ossos longos (p. 8):",
+    "radiografias de ossos longos:"
+   ]
+  ]
  },
  "usp-sp-2024-q016": {
   "subject_id": "ped-cardiologia-choque-na-pediatria",
@@ -5925,7 +6595,13 @@
  },
  "usp-sp-2024-q019": {
   "subject_id": "ped-infectologia-sepse-pediatrica",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "monitor (p. 9) com",
+    "monitor com"
+   ]
+  ]
  },
  "usp-sp-2024-q020": {
   "subject_id": "ped-neurologia-convulsao-febril",
@@ -5949,11 +6625,23 @@
  },
  "usp-sp-2024-q025": {
   "subject_id": "cc-cirurgia-do-aparelho-digestivo-colon-cancer-colorretal",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "abdome superior (p. 10) mostra",
+    "abdome superior mostra"
+   ]
+  ]
  },
  "usp-sp-2024-q026": {
   "subject_id": "cc-cirurgia-do-aparelho-digestivo-megaesofago-megacolon-chagasico",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "As imagens da p. 11 (escanograma",
+    "As imagens da questão (escanograma"
+   ]
+  ]
  },
  "usp-sp-2024-q027": {
   "subject_id": "cc-cirurgia-do-aparelho-digestivo-pancreas-cancer-de-pancreas-exocrino",
@@ -5965,7 +6653,13 @@
  },
  "usp-sp-2024-q029": {
   "subject_id": "cc-urologia-urgencias-urologicas-gangrena-de-fournier",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "As fotos da p. 12 mostram",
+    "As fotos da questão mostram"
+   ]
+  ]
  },
  "usp-sp-2024-q030": {
   "subject_id": "cc-trauma-trauma-abdominal-e-pelvico-trauma-abdominal-penetrante",
@@ -6071,7 +6765,13 @@
  },
  "usp-sp-2024-q054": {
   "subject_id": "cm-cardiologia-classificacao-e-hemodinamica-do-choque",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "é atípica (ver observações), mas",
+    "é atípica, mas"
+   ]
+  ]
  },
  "usp-sp-2024-q055": {
   "subject_id": "cm-cardiologia-disturbios-do-ritmo-fibrilacao-atrial",
@@ -6093,7 +6793,13 @@
  },
  "usp-sp-2024-q056": {
   "subject_id": "cm-hepatologia-insuficiencia-hepatica-complicacoes-peritonite-bacteriana-espontanea",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "— detalhado na justificativa e nas observações;",
+    "— contraindicado diante de encefalopatia, Na+ 128 e creatinina 1,5, quando o correto é suspender o diurético;"
+   ]
+  ]
  },
  "usp-sp-2024-q057": {
   "subject_id": "cm-cardiologia-hipertensao-arterial-sistemica-hipertensao-resistente-e-refrataria",
@@ -6111,7 +6817,13 @@
  },
  "usp-sp-2024-q059": {
   "subject_id": "cm-infectologia-hanseniase",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "(fotografia da p.21: placa",
+    "(fotografia: placa"
+   ]
+  ]
  },
  "usp-sp-2024-q060": {
   "subject_id": "cm-infectologia-hanseniase",
@@ -6119,7 +6831,17 @@
  },
  "usp-sp-2024-q061": {
   "subject_id": "cm-dermatologia-dermatoses-infecciosas-dermatoses-fungicas",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Na foto (p.21) há",
+    "Na foto há"
+   ],
+   [
+    "o caderno grafa",
+    "a prova grafa"
+   ]
+  ]
  },
  "usp-sp-2024-q062": {
   "subject_id": "cm-dermatologia-dermatoses-infecciosas-dermatoses-fungicas",
@@ -6127,11 +6849,23 @@
  },
  "usp-sp-2024-q063": {
   "subject_id": "cm-pneumologia-ultrassonografia-pulmonar",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "No POCUS (p.22),",
+    "No POCUS,"
+   ]
+  ]
  },
  "usp-sp-2024-q064": {
   "subject_id": "cm-infectologia-sepse-e-choque-septico",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "na imagem da p.22,",
+    "na imagem da questão,"
+   ]
+  ]
  },
  "usp-sp-2024-q065": {
   "subject_id": "cm-exposicoes-ambientais-intoxicacoes-exogenas-intoxicacao-por-metanol-e-etilenoglicol",
@@ -6189,7 +6923,13 @@
  },
  "usp-sp-2024-q077": {
   "subject_id": "ps-epidemiologia-doencas-de-notificacao-compulsoria",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "O gráfico (p. 25, fonte Sinan",
+    "O gráfico (fonte Sinan"
+   ]
+  ]
  },
  "usp-sp-2024-q078": {
   "subject_id": "ps-epidemiologia-indicadores-de-saude",
@@ -6197,7 +6937,13 @@
  },
  "usp-sp-2024-q079": {
   "subject_id": "ps-epidemiologia-imunizacao-e-calendario-vacinal",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "; motivo oficial não informado no material, e não deve ser inventado.",
+    "; motivo oficial não divulgado."
+   ]
+  ]
  },
  "usp-sp-2024-q080": {
   "subject_id": "ps-sus-legislacao-do-sus",
@@ -6255,11 +7001,23 @@
  },
  "usp-sp-2024-q092": {
   "subject_id": "ps-atencao-primaria-rastreamento-e-niveis-de-prevencao",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "Na figura lida na página,",
+    "Na figura da questão,"
+   ]
+  ]
  },
  "usp-sp-2024-q093": {
   "subject_id": "ps-epidemiologia-epidemiologia-clinica",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "Na tabela lida na página,",
+    "Na tabela da questão,"
+   ]
+  ]
  },
  "usp-sp-2024-q094": {
   "subject_id": "ps-atencao-primaria-saude-mental-na-atencao-primaria",
@@ -6400,6 +7158,10 @@
    [
     "ABO- RH",
     "ABO-RH"
+   ],
+   [
+    " [imagem de ultrassonografia apresentada no texto comum]",
+    ""
    ]
   ]
  },
@@ -6430,6 +7192,14 @@
    [
     "ABO- RH",
     "ABO-RH"
+   ],
+   [
+    " [imagem de ultrassonografia apresentada no texto comum]",
+    ""
+   ],
+   [
+    "em gestação gemelar, ",
+    ""
    ]
   ]
  },
@@ -6469,7 +7239,13 @@
  },
  "usp-sp-2025-q003": {
   "subject_id": "cm-neurologia-avc-hemorragia-subaracnoidea",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "sem contraste da página 3 confirma",
+    "sem contraste da questão confirma"
+   ]
+  ]
  },
  "usp-sp-2025-q004": {
   "subject_id": "cm-hematologia-hemoterapia",
@@ -6493,11 +7269,23 @@
  },
  "usp-sp-2025-q006": {
   "subject_id": "cm-infectologia-herpes-herpes-simplex",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "A fotografia da página 4 mostra",
+    "A fotografia da questão mostra"
+   ]
+  ]
  },
  "usp-sp-2025-q007": {
   "subject_id": "cm-cardiologia-disturbios-do-ritmo-abordagem-da-sincope",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "O ECG da página 5 sustenta",
+    "O ECG da questão sustenta"
+   ]
+  ]
  },
  "usp-sp-2025-q008": {
   "subject_id": "cm-cardiologia-insuficiencia-cardiaca-insuficiencia-cardiaca-ambulatorial",
@@ -6509,7 +7297,13 @@
  },
  "usp-sp-2025-q010": {
   "subject_id": "cc-cirurgia-vascular-disseccao-de-aorta-e-outras-sindromes-aorticas",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "A radiografia de tórax da página 6 (decúbito dorsal)",
+    "A radiografia de tórax da questão (decúbito dorsal)"
+   ]
+  ]
  },
  "usp-sp-2025-q011": {
   "subject_id": "cm-psiquiatria-psicofarmacologia",
@@ -6553,7 +7347,13 @@
  },
  "usp-sp-2025-q018": {
   "subject_id": "cm-cardiologia-doencas-do-pericardio-pericardite-aguda",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "no ECG da p. 10,",
+    "no ECG da questão,"
+   ]
+  ]
  },
  "usp-sp-2025-q019": {
   "subject_id": "cm-dermatologia-farmacodermias",
@@ -6561,7 +7361,13 @@
  },
  "usp-sp-2025-q020": {
   "subject_id": "cm-cardiologia-disturbios-do-ritmo-taquiarritmias",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Primeiro leia o ECG da p. 11:",
+    "Primeiro leia o ECG da questão:"
+   ]
+  ]
  },
  "usp-sp-2025-q021": {
   "subject_id": "cm-hematologia-oncohematologia-leucemias",
@@ -6569,11 +7375,23 @@
  },
  "usp-sp-2025-q022": {
   "subject_id": "cm-pneumologia-doenca-pulmonar-obstrutiva-cronica-dpoc-diagnostico-e-tratamento",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "Na tabela da p. 12,",
+    "Na tabela da questão,"
+   ]
+  ]
  },
  "usp-sp-2025-q023": {
   "subject_id": "cm-pneumologia-doenca-pulmonar-obstrutiva-cronica-dpoc-exacerbacoes",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "Na tabela da p. 12,",
+    "Na tabela da questão,"
+   ]
+  ]
  },
  "usp-sp-2025-q024": {
   "subject_id": "cc-ortopedia-infeccoes-osteoarticulares-artrite-septica",
@@ -6585,11 +7403,27 @@
  },
  "usp-sp-2025-q026": {
   "subject_id": "ps-sus-financiamento-do-sus",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "com ressalva de denominador (ver observações).",
+    "com ressalva de denominador: os 63,7% referem-se aos gastos das famílias, não ao gasto total nacional (36,5%)."
+   ],
+   [
+    "gastos das famílias (ver observações).",
+    "gastos das famílias."
+   ]
+  ]
  },
  "usp-sp-2025-q027": {
   "subject_id": "ps-epidemiologia-indicadores-de-saude",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "Na tabela da p. 13,",
+    "Na tabela da questão,"
+   ]
+  ]
  },
  "usp-sp-2025-q028": {
   "subject_id": "cm-infectologia-ulceras-genitais-sifilis",
@@ -6619,7 +7453,13 @@
  },
  "usp-sp-2025-q032": {
   "subject_id": "ps-epidemiologia-epidemiologia-clinica",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "Apolo Medicina. Vieses de estudos. https://www.apolomedicina.com.br/apostila/preventiva_social/bioestatistica/vieses_estudos | ",
+    ""
+   ]
+  ]
  },
  "usp-sp-2025-q033": {
   "subject_id": "cm-hepatologia-hepatites-virais-hepatite-a",
@@ -6631,7 +7471,13 @@
  },
  "usp-sp-2025-q035": {
   "subject_id": "ps-atencao-primaria-rastreamento-e-niveis-de-prevencao",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    " | Apolo Medicina. Medidas de prevenção. https://www.apolomedicina.com.br/apostila/preventiva_social/epidemiologia/medidas_prevencao",
+    ""
+   ]
+  ]
  },
  "usp-sp-2025-q036": {
   "subject_id": "ps-atencao-primaria-atencao-primaria-a-saude-e-estrategia-saude-da-familia",
@@ -6647,7 +7493,13 @@
  },
  "usp-sp-2025-q039": {
   "subject_id": "ps-epidemiologia-vigilancia-em-saude",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "No gráfico lido na p. 16 (",
+    "No gráfico da questão ("
+   ]
+  ]
  },
  "usp-sp-2025-q040": {
   "subject_id": "cm-geriatria-cuidados-paliativos",
@@ -6663,11 +7515,27 @@
  },
  "usp-sp-2025-q043": {
   "subject_id": "ps-epidemiologia-medidas-de-frequencia-e-de-associacao",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "Na tabela lida na p. 17,",
+    "Na tabela da questão,"
+   ],
+   [
+    "mas não pode ser ensinada como falsa; ver observações.",
+    "mas não pode ser ensinada como falsa; a questão admite duas respostas defensáveis (A e D)."
+   ]
+  ]
  },
  "usp-sp-2025-q044": {
   "subject_id": "ps-epidemiologia-indicadores-de-saude",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "Contas da tabela (p. 17):",
+    "Contas da tabela:"
+   ]
+  ]
  },
  "usp-sp-2025-q045": {
   "subject_id": "ps-atencao-primaria-atencao-primaria-a-saude-e-estrategia-saude-da-familia",
@@ -6687,7 +7555,13 @@
  },
  "usp-sp-2025-q049": {
   "subject_id": "cc-trauma-trauma-toracico",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Na fotografia da p. 18,",
+    "Na fotografia da questão,"
+   ]
+  ]
  },
  "usp-sp-2025-q050": {
   "subject_id": "cc-cirurgia-geral-hernias-hernias-inguinocrurais",
@@ -6845,7 +7719,13 @@
  },
  "usp-sp-2025-q074": {
   "subject_id": "go-ginecologia-uroginecologia-incontinencia-urinaria",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "As imagens lidas na p. 27 mostram",
+    "As imagens da questão mostram"
+   ]
+  ]
  },
  "usp-sp-2025-q075": {
   "subject_id": "go-ginecologia-mastologia-mastalgia",
@@ -6853,7 +7733,17 @@
  },
  "usp-sp-2025-q076": {
   "subject_id": "go-ginecologia-ginecologia-endocrina-sindrome-dos-ovarios-policisticos",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "a foto da face na p. 28 mostra",
+    "a foto da face mostra"
+   ],
+   [
+    "Na p. 28, a imagem B mostra",
+    "A imagem B mostra"
+   ]
+  ]
  },
  "usp-sp-2025-q077": {
   "subject_id": "go-ginecologia-ginecologia-endocrina-sindrome-dos-ovarios-policisticos",
@@ -6861,11 +7751,23 @@
  },
  "usp-sp-2025-q078": {
   "subject_id": "go-ginecologia-ginecologia-endocrina-hiperandrogenismo",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "A acne da foto (p. 28) é",
+    "A acne da foto é"
+   ]
+  ]
  },
  "usp-sp-2025-q079": {
   "subject_id": "go-ginecologia-sangramento-uterino-anormal-adenomiose",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "em corte longitudinal lida na p. 29 mostra",
+    "em corte longitudinal da questão mostra"
+   ]
+  ]
  },
  "usp-sp-2025-q080": {
   "subject_id": "go-ginecologia-vulvovaginites-vaginose-citolitica",
@@ -6885,11 +7787,27 @@
  },
  "usp-sp-2025-q084": {
   "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-hpv-rastreio-do-cancer-de-colo",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Imagens lidas na p. 30: (A)",
+    "Imagens da questão: (A)"
+   ]
+  ]
  },
  "usp-sp-2025-q085": {
   "subject_id": "go-obstetricia-sangramentos-da-1-metade-da-gestacao-gestacao-ectopica",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Imagens lidas na p. 30: ultrassonografia",
+    "Imagens da questão: ultrassonografia"
+   ],
+   [
+    "). https://www.passeidireto.com/arquivo/98915539/gravidez-ectopica-protocolo-febrasgo-2021 ;",
+    ");"
+   ]
+  ]
  },
  "usp-sp-2025-q086": {
   "subject_id": "go-obstetricia-o-parto-distocias",
@@ -6921,7 +7839,13 @@
  },
  "usp-sp-2025-q088": {
   "subject_id": "go-obstetricia-diabetes-mellitus-gestacional",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "Tabela lida na p. 32:",
+    "Tabela da questão:"
+   ]
+  ]
  },
  "usp-sp-2025-q089": {
   "subject_id": "go-obstetricia-pre-natal-aloimunizacao-rh",
@@ -6949,11 +7873,23 @@
  },
  "usp-sp-2025-q092": {
   "subject_id": "go-obstetricia-doencas-intercorrentes-na-gestacao-cardiopatias",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Na imagem da cardiotocografia (p. 33),",
+    "Na imagem da cardiotocografia,"
+   ]
+  ]
  },
  "usp-sp-2025-q093": {
   "subject_id": "go-obstetricia-vitalidade-fetal-e-restricao-de-crescimento-intrauterino-restricao-de-crescimento-intrauterino",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Nas imagens (p. 34),",
+    "Nas imagens da questão,"
+   ]
+  ]
  },
  "usp-sp-2025-q094": {
   "subject_id": "go-obstetricia-o-parto-inducao-do-trabalho-de-parto",
@@ -6961,11 +7897,23 @@
  },
  "usp-sp-2025-q095": {
   "subject_id": "go-obstetricia-o-parto-estatica-fetal",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Na imagem (p. 34),",
+    "Na imagem da questão,"
+   ]
+  ]
  },
  "usp-sp-2025-q096": {
   "subject_id": "go-obstetricia-puerperio-infeccoes-puerperais",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "As imagens (p. 35) mostram",
+    "As imagens da questão mostram"
+   ]
+  ]
  },
  "usp-sp-2025-q097": {
   "subject_id": "ped-neonatologia-cuidados-pos-natais-reanimacao-neonatal",
@@ -6983,15 +7931,33 @@
  },
  "usp-sp-2025-q099": {
   "subject_id": "ped-infectologia-doencas-exantematicas-mao-pe-boca-herpangina",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Nas imagens (p. 36),",
+    "Nas imagens da questão,"
+   ]
+  ]
  },
  "usp-sp-2025-q100": {
   "subject_id": "ped-cardiologia-choque-na-pediatria",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "O monitor (p. 36) mostra",
+    "O monitor da imagem mostra"
+   ]
+  ]
  },
  "usp-sp-2025-q101": {
   "subject_id": "cm-hematologia-disturbios-da-hemostasia-purpura-trombocitopenica-imune-pti",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "O hemograma da imagem (p.37) mostra",
+    "O hemograma da imagem mostra"
+   ]
+  ]
  },
  "usp-sp-2025-q102": {
   "subject_id": "ped-infectologia-infeccoes-respiratorias-bronquiolite",
@@ -7008,16 +7974,36 @@
    [
     "O 2 de 99%",
     "O2 de 99%"
+   ],
+   [
+    "A radiografia de tórax AP da imagem (p.38) não",
+    "A radiografia de tórax AP da imagem não"
    ]
   ]
  },
  "usp-sp-2025-q105": {
   "subject_id": "ped-neonatologia-doenca-hemorragica-do-recem-nascido",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "; imagem p.38: tubo",
+    "; imagem: tubo"
+   ],
+   [
+    "com conteúdo apresentado na imagem a seguir: [Imagem: tubo com conteúdo de lavagem gástrica acastanhado, com material sanguinolento]",
+    "com conteúdo acastanhado e material sanguinolento."
+   ]
+  ]
  },
  "usp-sp-2025-q106": {
   "subject_id": "cm-nefrologia-disturbios-hidroeletroliticos-disturbios-do-potassio",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "O ECG da imagem (p.39) é",
+    "O ECG da imagem é"
+   ]
+  ]
  },
  "usp-sp-2025-q107": {
   "subject_id": "cc-oftalmologia-glaucoma",
@@ -7029,11 +8015,23 @@
  },
  "usp-sp-2025-q109": {
   "subject_id": "cm-pneumologia-atelectasia",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "RX de admissão (p.40):",
+    "RX de admissão:"
+   ]
+  ]
  },
  "usp-sp-2025-q110": {
   "subject_id": "cm-dermatologia-dermatoses-infecciosas-dermatoses-fungicas",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "a foto (p.40) mostra",
+    "a foto mostra"
+   ]
+  ]
  },
  "usp-sp-2025-q111": {
   "subject_id": "cc-cirurgia-pediatrica-malformacoes-genitourinarias-criptorquidia",
@@ -7041,7 +8039,13 @@
  },
  "usp-sp-2025-q112": {
   "subject_id": "ped-cardiologia-suporte-avancado-de-vida-em-pediatria-pals",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Na imagem do monitor (p. 41) lê-se",
+    "Na imagem do monitor lê-se"
+   ]
+  ]
  },
  "usp-sp-2025-q113": {
   "subject_id": "ped-nefrologia-sindrome-nefrotica-na-crianca",
@@ -7063,7 +8067,13 @@
  },
  "usp-sp-2025-q114": {
   "subject_id": "cm-dermatologia-dermatoses-infecciosas-dermatoses-virais",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Lidas as quatro fotografias da p. 41: a imagem C",
+    "Nas quatro fotografias da questão, a imagem C"
+   ]
+  ]
  },
  "usp-sp-2025-q115": {
   "subject_id": "cm-nefrologia-disturbios-do-equilibrio-acido-basico-acidose-metabolica",
@@ -7080,6 +8090,10 @@
    [
     "138 de bpm",
     "138 bpm"
+   ],
+   [
+    "Na imagem da fossa antecubital (p. 43) veem-se",
+    "Na imagem da fossa antecubital veem-se"
    ]
   ]
  },
@@ -7103,11 +8117,23 @@
  },
  "usp-sp-2025-q119": {
   "subject_id": "ped-neonatologia-cuidados-pos-natais-testes-de-triagem-neonatal",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Confirmados visualmente os esquemas da p. 45: em A",
+    "Nos esquemas da questão, em A"
+   ]
+  ]
  },
  "usp-sp-2025-q120": {
   "subject_id": "ped-neonatologia-cuidados-pos-natais-testes-de-triagem-neonatal",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "Nas imagens do texto comum (p. 44):",
+    "Nas imagens do texto comum:"
+   ]
+  ]
  },
  "usp-sp-2026-q001": {
   "subject_id": "cm-cardiologia-insuficiencia-cardiaca-insuficiencia-cardiaca-descompensada",
@@ -7251,11 +8277,23 @@
  },
  "usp-sp-2026-q026": {
   "subject_id": "cc-abdome-agudo-abdome-agudo-obstrutivo",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "A tomografia da página 11 confirma:",
+    "A tomografia da questão confirma:"
+   ]
+  ]
  },
  "usp-sp-2026-q027": {
   "subject_id": "cc-trauma-trauma-abdominal-e-pelvico-trauma-mesenterico",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "A tomografia da página 12 mostra",
+    "A tomografia da questão mostra"
+   ]
+  ]
  },
  "usp-sp-2026-q028": {
   "subject_id": "cc-cirurgia-do-aparelho-digestivo-cirurgia-bariatrica",
@@ -7272,6 +8310,14 @@
    [
     "1,4 mgdL",
     "1,4 mg/dL"
+   ],
+   [
+    "unidade impressa incorretamente",
+    "unidade grafada incorretamente no enunciado"
+   ],
+   [
+    "A tomografia da página 13 fecha",
+    "A tomografia da questão fecha"
    ]
   ]
  },
@@ -7359,11 +8405,23 @@
  },
  "usp-sp-2026-q044": {
   "subject_id": "cc-cirurgia-toracica-drenagem-toracica",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "radiografia de tórax (p.17) com",
+    "radiografia de tórax com"
+   ]
+  ]
  },
  "usp-sp-2026-q045": {
   "subject_id": "cc-trauma-trauma-abdominal-e-pelvico-trauma-intestinal",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "FAST (p.18) mostrando",
+    "FAST mostrando"
+   ]
+  ]
  },
  "usp-sp-2026-q046": {
   "subject_id": "cc-cirurgia-do-aparelho-digestivo-estomago-hernia-de-hiato",
@@ -7375,7 +8433,13 @@
  },
  "usp-sp-2026-q048": {
   "subject_id": "cc-trauma-trauma-de-extremidades",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "imagem radiológica/arteriográfica da p.18 (fratura",
+    "imagem radiológica/arteriográfica da questão (fratura"
+   ]
+  ]
  },
  "usp-sp-2026-q049": {
   "subject_id": "cc-trauma-trauma-na-crianca",
@@ -7383,7 +8447,13 @@
  },
  "usp-sp-2026-q050": {
   "subject_id": "ped-puericultura-abuso-infantil",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "A TC de crânio (p.19) mostra",
+    "A TC de crânio mostra"
+   ]
+  ]
  },
  "usp-sp-2026-q051": {
   "subject_id": "cm-nefrologia-disturbios-do-equilibrio-acido-basico-acidose-respiratoria",
@@ -7452,12 +8522,22 @@
    [
     "imagem mamária visível no caderno —",
     "imagem mamária da questão —"
+   ],
+   [
+    "na imagem removida (ver observações).",
+    "na imagem removida."
    ]
   ]
  },
  "usp-sp-2026-q063": {
   "subject_id": "cm-pneumologia-asma-asma-ambulatorial-no-adulto-e-na-crianca",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "na imagem removida (ver observações).",
+    "na imagem removida."
+   ]
+  ]
  },
  "usp-sp-2026-q064": {
   "subject_id": "cc-cirurgia-pediatrica-hernias-na-infancia",
@@ -7883,7 +8963,13 @@
  },
  "usp-sp-2027-q021": {
   "subject_id": "go-obstetricia-sangramentos-da-2-metade-da-gestacao-placenta-previa-e-acretismo-placentario",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "O cartão de pré-natal (imagem integral, p. 7) traz",
+    "O cartão de pré-natal traz"
+   ]
+  ]
  },
  "usp-sp-2027-q022": {
   "subject_id": "go-obstetricia-o-parto-assistencia-ao-trabalho-de-parto",
@@ -7892,6 +8978,10 @@
    [
     "comaprece",
     "comparece"
+   ],
+   [
+    "A cardiotocografia (p. 8) mostra",
+    "A cardiotocografia mostra"
    ]
   ]
  },
@@ -7906,6 +8996,10 @@
    [
     "Queixa- se",
     "Queixa-se"
+   ],
+   [
+    "A ultrassonografia transvaginal (imagem, p. 9) mostra",
+    "A ultrassonografia transvaginal mostra"
    ]
   ]
  },
@@ -7915,15 +9009,33 @@
  },
  "usp-sp-2027-q026": {
   "subject_id": "go-obstetricia-adaptacoes-queixas-da-gestacao",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "A fotografia dos membros inferiores (imagem, p. 9) mostra",
+    "A fotografia dos membros inferiores mostra"
+   ]
+  ]
  },
  "usp-sp-2027-q027": {
   "subject_id": "go-obstetricia-infeccoes-na-gestacao-influenza-na-gestacao",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "As imagens (p. 10) mostram:",
+    "As imagens mostram:"
+   ]
+  ]
  },
  "usp-sp-2027-q028": {
   "subject_id": "go-obstetricia-o-parto-distocias",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "A cardiotocografia (imagem, p. 11) é",
+    "A cardiotocografia é"
+   ]
+  ]
  },
  "usp-sp-2027-q029": {
   "subject_id": "go-obstetricia-rotura-prematura-de-membranas-ovulares",
@@ -7947,7 +9059,13 @@
  },
  "usp-sp-2027-q034": {
   "subject_id": "go-ginecologia-patologias-anexiais-endometriose",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "cm3 ,",
+    "cm³,"
+   ]
+  ]
  },
  "usp-sp-2027-q035": {
   "subject_id": "go-ginecologia-sangramento-uterino-anormal-leiomiomas",
@@ -7955,7 +9073,13 @@
  },
  "usp-sp-2027-q036": {
   "subject_id": "go-ginecologia-ginecologia-endocrina-climaterio-e-menopausa",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "kg/m2 ,",
+    "kg/m²,"
+   ]
+  ]
  },
  "usp-sp-2027-q037": {
   "subject_id": "go-ginecologia-hpv-e-cancer-de-colo-do-utero-colposcopia-cervical",
@@ -7967,11 +9091,23 @@
  },
  "usp-sp-2027-q039": {
   "subject_id": "go-ginecologia-ginecologia-endocrina-sindrome-dos-ovarios-policisticos",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "kg/m2 .",
+    "kg/m²."
+   ]
+  ]
  },
  "usp-sp-2027-q040": {
   "subject_id": "go-ginecologia-patologias-anexiais-tumores-de-ovario",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "cm3 ;",
+    "cm³;"
+   ]
+  ]
  },
  "usp-sp-2027-q041": {
   "subject_id": "cm-infectologia-tuberculose-infeccao-latente-por-tuberculose-iltb",
@@ -8003,7 +9139,13 @@
  },
  "usp-sp-2027-q044": {
   "subject_id": "cm-cardiologia-sindrome-coronariana-aguda",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "O ECG da admissão (imagem lida, p. 15) mostra",
+    "O ECG da admissão mostra"
+   ]
+  ]
  },
  "usp-sp-2027-q045": {
   "subject_id": "cm-alergia-e-imunologia-reacoes-de-hipersensibilidade",
@@ -8029,7 +9171,13 @@
  },
  "usp-sp-2027-q048": {
   "subject_id": "cm-cardiologia-insuficiencia-cardiaca-insuficiencia-cardiaca-ambulatorial",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "A tabela do ecocardiograma (conferida na p. 16) mostra",
+    "A tabela do ecocardiograma mostra"
+   ]
+  ]
  },
  "usp-sp-2027-q049": {
   "subject_id": "cm-reumatologia-sindrome-do-anticorpo-antifosfolipide",
@@ -8038,6 +9186,10 @@
    [
     "anti- beta2",
     "anti-beta2"
+   ],
+   [
+    "A fotografia (imagem lida, p. 17) mostra",
+    "A fotografia mostra"
    ]
   ]
  },
@@ -8048,6 +9200,10 @@
    [
     "pulmonar releva",
     "pulmonar revela"
+   ],
+   [
+    "A tomografia de tórax (imagem lida, p. 17) mostra",
+    "A tomografia de tórax mostra"
    ]
   ]
  },
@@ -8079,7 +9235,13 @@
  },
  "usp-sp-2027-q056": {
   "subject_id": "cm-infectologia-infeccoes-fungicas-candidiase",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "a fotografia (p. 19) mostra",
+    "a fotografia mostra"
+   ]
+  ]
  },
  "usp-sp-2027-q057": {
   "subject_id": "cm-cardiologia-disturbios-do-ritmo-fibrilacao-atrial",
@@ -8087,7 +9249,13 @@
  },
  "usp-sp-2027-q058": {
   "subject_id": "cm-pneumologia-asma-asma-ambulatorial-no-adulto-e-na-crianca",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "As ilustrações (p. 20) mostram",
+    "As ilustrações mostram"
+   ]
+  ]
  },
  "usp-sp-2027-q059": {
   "subject_id": "cm-hematologia-oncohematologia-leucemias",
@@ -8101,7 +9269,13 @@
  },
  "usp-sp-2027-q060": {
   "subject_id": "cm-cardiologia-disturbios-do-ritmo-bradiarritmias",
-  "depends_on_image": true
+  "depends_on_image": true,
+  "text_fixes": [
+   [
+    "O ECG (p. 21) mostra",
+    "O ECG mostra"
+   ]
+  ]
  },
  "usp-sp-2027-q061": {
   "subject_id": "ps-sus-principios-e-diretrizes-do-sus",
@@ -8289,7 +9463,13 @@
  },
  "usp-sp-2027-q086": {
   "subject_id": "cm-hematologia-hemoglobinopatias-doenca-falciforme",
-  "depends_on_image": false
+  "depends_on_image": false,
+  "text_fixes": [
+   [
+    "/mm3 .",
+    "/mm³."
+   ]
+  ]
  },
  "usp-sp-2027-q087": {
   "subject_id": "ped-neonatologia-ictericia-neonatal",

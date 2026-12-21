@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import type { CatalogNodeRef } from '../acervo-import';
@@ -11,6 +14,7 @@ import {
   parseCommentedDataset,
   parseCsv,
   parseExamBoards,
+  parseSubjectLinks,
   planCommentedImport,
   type CommentedQuestion,
   type CommentedSubjectLink,
@@ -344,7 +348,7 @@ describe('data corrections and source safety', () => {
     expect(plan.rows).toEqual([]);
     expect(plan.rejected.map((rejection) => rejection.reason)).toEqual([
       'annulled-image-dependent',
-      'non-leaf-subject',
+      'subject-has-children',
     ]);
   });
 
@@ -374,6 +378,9 @@ describe('data corrections and source safety', () => {
       '[Caso da questão 82] Caso clínico do paciente.\n\nAinda sobre o caso da questão anterior, a conduta é',
     );
     expect(childRow?.status).toBe('annulled');
+    expect(childRow?.commentary?.correctExplanation).toMatch(
+      /^Questão excluída do cálculo do resultado pela banca\. A letra divulgada como gabarito era C,/,
+    );
     expect(plan.warnings).toContainEqual({
       key: 'enare-2023-q084',
       detail: 'enunciado cita outra questão e não tem context_from',
@@ -394,5 +401,68 @@ describe('data corrections and source safety', () => {
       'comentário contém nota interna de produção',
       'comentário cita cursinho ou site comercial',
     ]);
+  });
+
+  it('warns about booklet page references, pointers to hidden notes and pirated copies', () => {
+    const question = commented({
+      comentario_alternativa_correta: 'Na imagem da p. 8 há consolidação; ver observações.',
+      referencias_bibliograficas: 'Apostila em https://pt.scribd.com/document/1',
+    });
+    const plan = planCommentedImport(
+      [question],
+      new Map([[commentedQuestionKey(question), link('cc-principios-ferida')]]),
+      nodes,
+    );
+    expect(plan.warnings.map((warning) => warning.detail)).toEqual([
+      'comentário contém nota interna de produção',
+      'comentário remete às observações, que o aluno não vê',
+      'comentário cita cursinho ou site comercial',
+    ]);
+  });
+
+  it('reads every optional field of the subject mapping', () => {
+    const links = parseSubjectLinks(
+      JSON.stringify({
+        'enare-2023-q083': {
+          subject_id: 'cc-principios-ferida',
+          depends_on_image: true,
+          exclude: 'itens vazaram para a questão seguinte',
+          explanation_order: ['b', 'a', 'c', 'd', 'e'],
+          hidden_explanations: ['c'],
+          text_fixes: [['antes', 'depois']],
+          answer_override: 'ANULADA',
+          context_from: 'enare-2023-q082',
+          context_until: 'Qual o diagnóstico',
+        },
+      }),
+    );
+    expect(links.get('enare-2023-q083')).toEqual({
+      subjectId: 'cc-principios-ferida',
+      dependsOnImage: true,
+      exclude: 'itens vazaram para a questão seguinte',
+      explanationOrder: ['b', 'a', 'c', 'd', 'e'],
+      hiddenExplanations: ['c'],
+      textFixes: [['antes', 'depois']],
+      answerOverride: 'ANULADA',
+      contextFrom: 'enare-2023-q082',
+      contextUntil: 'Qual o diagnóstico',
+    });
+  });
+
+  it('keeps the committed mapping pointed at catalog subjects and existing cases', () => {
+    const tree = JSON.parse(readFileSync(path.resolve('catalog/tree.json'), 'utf8')) as {
+      nodes: { id: string; parent_id: string | null }[];
+    };
+    const ids = new Set(tree.nodes.map((node) => node.id));
+    const parents = new Set(tree.nodes.map((node) => node.parent_id));
+    const links = parseSubjectLinks(
+      readFileSync(path.resolve('scripts/data/commented-questions-subjects.json'), 'utf8'),
+    );
+    for (const [key, mapped] of links) {
+      if (mapped.exclude) continue;
+      expect(ids.has(mapped.subjectId), `${key} -> ${mapped.subjectId}`).toBe(true);
+      expect(parents.has(mapped.subjectId), `${key} -> ${mapped.subjectId}`).toBe(false);
+      if (mapped.contextFrom) expect(links.has(mapped.contextFrom), `${key} context`).toBe(true);
+    }
   });
 });

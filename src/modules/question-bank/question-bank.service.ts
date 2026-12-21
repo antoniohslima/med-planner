@@ -671,15 +671,20 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     return settled;
   }
 
-  function attemptHistory(attempts: QuestionAttemptRow[]) {
-    return attempts.map((attempt) => ({
-      questionId: attempt.questionId,
-      correct: attempt.correct,
-      metacognition: attempt.metacognition,
-      logicalDay: attempt.logicalDay,
-      nextReviewDay: attempt.nextReviewDay,
-      createdAt: attempt.createdAt.toISOString(),
-    }));
+  function attemptHistory(attempts: QuestionAttemptRow[], questions: QuestionRow[] = []) {
+    const annulledIds = new Set(
+      questions.filter((question) => !countsForProgress(question)).map((question) => question.id),
+    );
+    return attempts
+      .filter((attempt) => !annulledIds.has(attempt.questionId))
+      .map((attempt) => ({
+        questionId: attempt.questionId,
+        correct: attempt.correct,
+        metacognition: attempt.metacognition,
+        logicalDay: attempt.logicalDay,
+        nextReviewDay: attempt.nextReviewDay,
+        createdAt: attempt.createdAt.toISOString(),
+      }));
   }
 
   function guidedSubjectView(allocation: GuidedDayAllocation): GuidedDaySubjectView {
@@ -835,7 +840,9 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       status: session.status,
       totalQuestions: session.totalQuestions,
       answeredCount: questions.filter((question) => question.answered).length,
-      correctCount: questions.filter((question) => question.correct === true).length,
+      correctCount: questions.filter(
+        (question) => question.correct === true && question.status !== 'annulled',
+      ).length,
       currentPosition: clampPosition(session.currentPosition, session.totalQuestions),
       elapsedSeconds,
       averageSecondsPerQuestion: averageSecondsPerQuestion(sessionAttempts, elapsedSeconds),
@@ -867,7 +874,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         : deps.now().toISOString().slice(0, 10);
       const availability = subjectQuestionAvailability(
         eligible,
-        attemptHistory(attempts),
+        attemptHistory(attempts, questions),
         logicalDay,
       );
       const totals = availability.reduce(
@@ -929,7 +936,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
       const order = input.order ?? 'random';
       const selectedIds = selectManualQuestionIds({
         candidates: eligible,
-        attempts: attemptHistory(attempts),
+        attempts: attemptHistory(attempts, questions),
         mode,
         quantity,
         logicalDay,
@@ -1004,7 +1011,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         dailyGoal: preferences.dailyGoal,
         subjects: pendingSubjects,
         candidates: questions,
-        attempts: attemptHistory(attempts),
+        attempts: attemptHistory(attempts, questions),
       });
       const allocations = selection.allocations.map(guidedSubjectView);
       const guided: GuidedDayView = {
@@ -1062,9 +1069,10 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
     },
 
     async listOngoingSessions(userId) {
-      const [storedSessions, attempts] = await Promise.all([
+      const [storedSessions, attempts, annulledIds] = await Promise.all([
         repository.listSessionsByUser(userId),
         repository.listAttempts(userId),
+        repository.listAnnulledQuestionIds(),
       ]);
       const attemptsBySession = new Map<string, QuestionAttemptRow[]>();
       for (const attempt of attempts) {
@@ -1087,7 +1095,9 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
           status: session.status,
           totalQuestions: session.totalQuestions,
           answeredCount: sessionAttempts.length,
-          correctCount: sessionAttempts.filter((attempt) => attempt.correct).length,
+          correctCount: sessionAttempts.filter(
+            (attempt) => attempt.correct && !annulledIds.has(attempt.questionId),
+          ).length,
           currentPosition: clampPosition(session.currentPosition, session.totalQuestions),
           elapsedSeconds,
           averageSecondsPerQuestion: averageSecondsPerQuestion(sessionAttempts, elapsedSeconds),
@@ -1244,9 +1254,7 @@ export function createQuestionBankService(deps: QuestionBankServiceDeps): Questi
         normalizedMetacognition,
         nextReviewDay,
       );
-      const answeredQuestion = (await repository.listQuestions()).find(
-        (candidate) => candidate.id === questionId,
-      );
+      const answeredQuestion = await repository.getQuestion(questionId);
       if (!answeredQuestion || countsForProgress(answeredQuestion)) {
         await subjectProgress.setNextReviewDay(userId, attempt.subjectId, nextReviewDay);
       }

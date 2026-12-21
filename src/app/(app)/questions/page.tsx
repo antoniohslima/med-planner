@@ -832,7 +832,9 @@ export default function QuestionsPage() {
                 ? current.answeredCount
                 : current.answeredCount + 1,
               correctCount:
-                !current.questions[currentIndex]?.answered && result.correct
+                !current.questions[currentIndex]?.answered &&
+                result.correct &&
+                current.questions[currentIndex]?.status !== 'annulled'
                   ? current.correctCount + 1
                   : current.correctCount,
               questions: current.questions.map((question, index) =>
@@ -1487,7 +1489,7 @@ export default function QuestionsPage() {
                 }
               >
                 {currentQuestion.status === 'annulled'
-                  ? 'Questão anulada.'
+                  ? 'Questão anulada ou excluída do cálculo.'
                   : feedback.correct
                     ? 'Você acertou.'
                     : 'Você errou.'}
@@ -1500,49 +1502,63 @@ export default function QuestionsPage() {
                 answerKey={feedback.answerKey}
                 status={currentQuestion.status}
               />
-              <p className="text-sm font-semibold">Como foi essa resposta?</p>
-              <div className="flex flex-wrap gap-2">
-                {feedback.correct ? (
-                  <>
-                    <Button
-                      variant="secondary"
-                      disabled={busy}
-                      onClick={() => void registerMetacognition('correct')}
-                    >
-                      Acertei
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      disabled={busy}
-                      onClick={() => void registerMetacognition('guessed')}
-                    >
-                      Chutei
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button
-                      variant="secondary"
-                      disabled={busy}
-                      onClick={() => void registerMetacognition('wrong')}
-                    >
-                      Errei
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      disabled={busy}
-                      onClick={() => void registerMetacognition('guessed')}
-                    >
-                      Chutei
-                    </Button>
-                  </>
-                )}
-              </div>
-              <p className="text-xs text-[var(--muted)]">
-                Errei volta em {PROVISIONAL_REVIEW_INTERVAL_CONFIG.wrongDays} dias e Chutei em{' '}
-                {PROVISIONAL_REVIEW_INTERVAL_CONFIG.guessedDays} dias. Acertei segue a
-                cadência do assunto.
-              </p>
+              {currentQuestion.status === 'annulled' ? (
+                <div>
+                  <Button
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() => void registerMetacognition('correct')}
+                  >
+                    Seguir
+                  </Button>
+                </div>
+              ) : (
+                <>
+                  <p className="text-sm font-semibold">Como foi essa resposta?</p>
+                  <div className="flex flex-wrap gap-2">
+                    {feedback.correct ? (
+                      <>
+                        <Button
+                          variant="secondary"
+                          disabled={busy}
+                          onClick={() => void registerMetacognition('correct')}
+                        >
+                          Acertei
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          disabled={busy}
+                          onClick={() => void registerMetacognition('guessed')}
+                        >
+                          Chutei
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Button
+                          variant="secondary"
+                          disabled={busy}
+                          onClick={() => void registerMetacognition('wrong')}
+                        >
+                          Errei
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          disabled={busy}
+                          onClick={() => void registerMetacognition('guessed')}
+                        >
+                          Chutei
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                  <p className="text-xs text-[var(--muted)]">
+                    Errei volta em {PROVISIONAL_REVIEW_INTERVAL_CONFIG.wrongDays} dias e Chutei em{' '}
+                    {PROVISIONAL_REVIEW_INTERVAL_CONFIG.guessedDays} dias. Acertei segue a
+                    cadência do assunto.
+                  </p>
+                </>
+              )}
             </div>
           )}
           {notesOpen && (

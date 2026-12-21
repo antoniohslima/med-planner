@@ -69,8 +69,8 @@ export function QuestionCommentary({
     <div className="flex flex-col gap-2.5">
       {status === 'annulled' && (
         <p className="rounded-[10px] bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--muted)]">
-          Anulada pela banca: não há gabarito, e na prova todos ganharam o ponto. Esta resposta
-          não entra no seu desempenho nem no agendamento de revisões.
+          Anulada ou excluída do cálculo pela banca: não há gabarito valendo. Esta resposta não
+          entra no seu desempenho, nos acertos da sessão nem no agendamento de revisões.
         </p>
       )}
       {answerKey === 'preliminary' && (

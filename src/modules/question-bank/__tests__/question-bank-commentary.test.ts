@@ -194,11 +194,22 @@ describe('answer keys and commentary', () => {
     const session = await startSession(service);
     await service.answerQuestion('user-1', session.id, 'annulled', 2, 20);
     await service.registerMetacognition('user-1', session.id, 'annulled', 'correct');
-    await service.answerQuestion('user-1', session.id, 'double', 0, 20);
-    expect(progressCalls).toEqual([{ subjectId: 'cm-a', correct: false }]);
     expect(reviewDayCalls).toEqual([]);
+    await service.answerQuestion('user-1', session.id, 'double', 0, 20);
+    await service.registerMetacognition('user-1', session.id, 'double', 'wrong');
+    expect(progressCalls).toEqual([{ subjectId: 'cm-a', correct: false }]);
+    expect(reviewDayCalls).toEqual(['cm-a']);
     const statistics = await service.getStatistics('user-1');
     expect(statistics).toMatchObject({ totalAttempted: 1, totalCorrect: 0 });
+  });
+
+  it('does not count annulled answers as hits in the session counters', async () => {
+    const { service } = makeService();
+    const session = await startSession(service);
+    await service.answerQuestion('user-1', session.id, 'annulled', 2, 20);
+    await service.answerQuestion('user-1', session.id, 'double', 1, 20);
+    const [ongoing] = await service.listOngoingSessions('user-1');
+    expect(ongoing).toMatchObject({ answeredCount: 2, correctCount: 1 });
   });
 
   it('can leave out questions with a preliminary answer key', async () => {
@@ -206,5 +217,11 @@ describe('answer keys and commentary', () => {
     const session = await startSession(service, { excludePreliminary: true });
     expect(session.questions.map((question) => question.id)).not.toContain('preliminary');
     expect(session.questions.find((question) => question.id === 'double')?.answerKey).toBe('final');
+  });
+
+  it('keeps questions with a preliminary answer key by default', async () => {
+    const { service } = makeService();
+    const session = await startSession(service);
+    expect(session.questions.map((question) => question.id)).toContain('preliminary');
   });
 });

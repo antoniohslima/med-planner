@@ -22,9 +22,11 @@ const LINE_BREAK_HYPHEN_PATTERN = /(\p{L}+)- (?!(?:e|ou|a|ao)\s)(\p{L})/gu;
 const UNRESOLVED_REFERENCE_PATTERN =
   /quest[ãa]o anterior|quest[ãa]o \(?\d+|\(caso acima\)|do caso acima|caso anterior|ainda sobre (?:o|a) (?:caso|paciente)/i;
 const PRODUCTION_NOTE_PATTERN =
-  /do PDF|lida antes deste coment|conferid[ao] visualmente|renderizad|p\. ?\d+ impressa|na extra[çc][ãa]o/i;
+  /do PDF|lida antes deste coment|conferid[ao]s? (?:visualmente|na p)|confirmad[ao]s? visualmente|renderizad|na extra[çc][ãa]o|\((?:[^()]{0,40}[,;] ?)?p\. ?\d|\b(?:na|da|nas|das) p\. ?\d|\bp[áa]gina \d|lid[ao]s? na p|imagem lida|\bo caderno\b|n[ãa]o inventar|n[ãa]o deve ser inventad|n[ãa]o cabe inventar|campo de gabarito|letra oficial recuper[áa]vel|material consultado/i;
+const HIDDEN_NOTES_POINTER_PATTERN = /ver observa[çc]|nas observa[çc][õo]es/i;
 const COMMERCIAL_SOURCE_PATTERN =
-  /medway|osce ?labs|estrat[ée]gia ?med|med\.estrategia|afya|sanarmed|sanar\.com|medcel|medcof|qconcursos/i;
+  /medway|osce ?labs|estrat[ée]gia ?med|med\.estrategia|afya|sanarmed|sanar\.com|medcel|medcof|qconcursos|apolo ?medicina|scribd|passeidireto|passei direto|docsity|romulopassos/i;
+const SCORING_EXCLUSION_PATTERN = /anula|exclu[íi]da do c[áa]lculo|desconsiderad/i;
 
 const commentedRowSchema = z.object({
   banca: z.string().trim().min(1).max(100),
@@ -431,7 +433,7 @@ export type CommentedRejectionReason =
   | 'unknown-subject'
   | 'unparseable-alternatives'
   | 'invalid-answer'
-  | 'non-leaf-subject'
+  | 'subject-has-children'
   | 'annulled-image-dependent'
   | 'missing-context';
 
@@ -514,7 +516,7 @@ export function planCommentedImport(
       continue;
     }
     if (parentIds.has(link.subjectId)) {
-      plan.rejected.push({ key, reason: 'non-leaf-subject', detail: link.subjectId });
+      plan.rejected.push({ key, reason: 'subject-has-children', detail: link.subjectId });
       continue;
     }
     const question = applyTextFixes(sourceQuestion, link.textFixes);
@@ -559,7 +561,21 @@ export function planCommentedImport(
     if (!context && UNRESOLVED_REFERENCE_PATTERN.test(question.enunciado_original) && status === 'valid') {
       plan.warnings.push({ key, detail: 'enunciado cita outra questão e não tem context_from' });
     }
-    const commentary = buildCommentary(question, alternatives.length, link);
+    const builtCommentary = buildCommentary(question, alternatives.length, link);
+    const officialLetter = question.gabarito_oficial.trim().toUpperCase();
+    const commentary =
+      link.answerOverride &&
+      answer.kind === 'annulled' &&
+      /^[A-E]$/.test(officialLetter) &&
+      !SCORING_EXCLUSION_PATTERN.test(builtCommentary.correctExplanation)
+        ? {
+            ...builtCommentary,
+            correctExplanation:
+              `Questão excluída do cálculo do resultado pela banca. A letra divulgada como gabarito era ${officialLetter}, ` +
+              `e o comentário abaixo discute essa alternativa, mas nenhuma resposta vale ponto.\n\n` +
+              builtCommentary.correctExplanation,
+          }
+        : builtCommentary;
     const visibleCommentary = [
       commentary.correctExplanation,
       ...commentary.alternativeExplanations,
@@ -569,6 +585,9 @@ export function planCommentedImport(
     ].join('\n');
     if (PRODUCTION_NOTE_PATTERN.test(visibleCommentary)) {
       plan.warnings.push({ key, detail: 'comentário contém nota interna de produção' });
+    }
+    if (HIDDEN_NOTES_POINTER_PATTERN.test(visibleCommentary)) {
+      plan.warnings.push({ key, detail: 'comentário remete às observações, que o aluno não vê' });
     }
     if (COMMERCIAL_SOURCE_PATTERN.test(visibleCommentary)) {
       plan.warnings.push({ key, detail: 'comentário cita cursinho ou site comercial' });

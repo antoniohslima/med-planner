@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -6,23 +6,31 @@ import { desc, eq } from 'drizzle-orm';
 
 import { getDatabase } from '../../src/db/client';
 import { catalogNode, catalogVersion } from '../../src/db/schema';
+import {
+  isKnownProductionDatabase,
+  postgresUrlsFromEnvText,
+} from '../../src/modules/question-bank/acervo-database-guard';
 import type { CatalogNodeRef } from '../../src/modules/question-bank/acervo-import';
 
-const PRODUCTION_ENV_FILES = ['.env', '.env.local', '.env.production', '.env.production.local'];
+const ENV_FILE_PATTERN = /^\.env(?:\..+)?$/;
+const ENV_FILES_WITHOUT_SECRETS = new Set(['.env.example', '.env.sample', '.env.template']);
 
 const knownProductionUrls: string[] = [];
 
-const POSTGRES_URL_PATTERN = /^\s*(?:export\s+)?[A-Z0-9_]+\s*=\s*["']?(postgres(?:ql)?:\/\/[^"'\s]+)/i;
-const SUPABASE_DIRECT_HOST = /^db\.([a-z0-9]+)\.supabase\.co$/i;
-const SUPABASE_POOLER_USER = /^[^.]+\.([a-z0-9]+)$/i;
+function envFileNames(): string[] {
+  try {
+    return readdirSync(process.cwd()).filter(
+      (file) => ENV_FILE_PATTERN.test(file) && !ENV_FILES_WITHOUT_SECRETS.has(file),
+    );
+  } catch {
+    return [];
+  }
+}
 
 function databaseUrlsFromEnvFiles(): string[] {
-  return PRODUCTION_ENV_FILES.flatMap((file) => {
+  return envFileNames().flatMap((file) => {
     try {
-      return readFileSync(path.resolve(process.cwd(), file), 'utf8')
-        .split('\n')
-        .map((line) => POSTGRES_URL_PATTERN.exec(line)?.[1])
-        .filter((value): value is string => Boolean(value));
+      return postgresUrlsFromEnvText(readFileSync(path.resolve(process.cwd(), file), 'utf8'));
     } catch {
       return [];
     }
@@ -33,42 +41,6 @@ function databaseUrlsFromEnvironment(): string[] {
   return Object.entries(process.env)
     .filter(([name, value]) => name !== 'ACERVO_TEST_DATABASE_URL' && /^postgres(?:ql)?:\/\//i.test(value ?? ''))
     .map(([, value]) => value as string);
-}
-
-export function supabaseProjectRef(url: string): string | null {
-  try {
-    const parsed = new URL(url);
-    const direct = SUPABASE_DIRECT_HOST.exec(parsed.hostname);
-    if (direct) return direct[1].toLowerCase();
-    if (!parsed.hostname.toLowerCase().endsWith('.supabase.com')) return null;
-    return SUPABASE_POOLER_USER.exec(decodeURIComponent(parsed.username))?.[1].toLowerCase() ?? null;
-  } catch {
-    return null;
-  }
-}
-
-export function databaseIdentity(url: string): string | null {
-  try {
-    const parsed = new URL(url);
-    const port = parsed.port || '5432';
-    return `${parsed.hostname.toLowerCase()}:${port}${parsed.pathname.replace(/\/+$/, '') || '/postgres'}`;
-  } catch {
-    return null;
-  }
-}
-
-export function isKnownProductionDatabase(url: string, productionUrls: string[]): boolean {
-  const target = databaseIdentity(url);
-  if (target === null) return true;
-  const targetRef = supabaseProjectRef(url);
-  const targetHost = target.split(':')[0];
-  return productionUrls.some((productionUrl) => {
-    const production = databaseIdentity(productionUrl);
-    if (production === null) return false;
-    const productionRef = supabaseProjectRef(productionUrl);
-    if (targetRef !== null && productionRef !== null) return targetRef === productionRef;
-    return production === target || production.split(':')[0] === targetHost;
-  });
 }
 
 export function selectTestDatabase(): string | undefined {
@@ -95,7 +67,7 @@ export function refuseProductionDatabase(testDatabaseUrl: string): void {
   if (isKnownProductionDatabase(testDatabaseUrl, knownProductionUrls)) {
     throw new Error(
       'Trava de teste: ACERVO_TEST_DATABASE_URL aponta para um banco de produção conhecido (mesmo projeto Supabase ' +
-        'ou mesmo host de uma URL Postgres do ambiente/.env*) ou é inválida. Use um banco de teste separado.',
+        'ou mesmo host de uma URL Postgres do ambiente ou de um arquivo .env*; em localhost, mesma porta e banco) ou é inválida. Use um banco de teste separado.',
     );
   }
 }

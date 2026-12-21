@@ -285,6 +285,15 @@ export function makeFakeQuestionBankRepository(): FakeQuestionBankRepository {
     async listQuestions() {
       return questions.map((question) => ({ ...question }));
     },
+    async getQuestion(questionId) {
+      const found = questions.find((question) => question.id === questionId);
+      return found ? { ...found } : null;
+    },
+    async listAnnulledQuestionIds() {
+      return new Set(
+        questions.filter((question) => question.status === 'annulled').map((question) => question.id),
+      );
+    },
     commentaries,
     async listCommentaries(questionIds) {
       return new Map(
